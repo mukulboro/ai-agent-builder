@@ -1,146 +1,158 @@
-import { useState, useEffect } from 'react'
+import { ConfigurationPanel } from "@/components/ConfigurationPanel";
+import { PreviewPanel } from "@/components/PreviewPanel";
+import { SavedAgentsList } from "@/components/SavedAgentsList";
+import {
+  AlertCircle,
+  Clock,
+  Cpu,
+  FileText,
+  Layers,
+  Loader2,
+  RotateCcw,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import type {
+  AgentData,
+  AgentProfile,
+  Layer,
+  SavedAgent,
+  Skill,
+} from "./types";
 
-// Define the types based on data.json
-interface AgentProfile {
-  id: string
-  name: string
-  description: string
-}
+import Swal from "sweetalert2";
+import withReactContent from "sweetalert2-react-content";
 
-interface Skill {
-  id: string
-  name: string
-  category: string
-  description: string
-}
-
-interface Layer {
-  id: string
-  name: string
-  type: string
-  description: string
-}
-
-interface AgentData {
-  agentProfiles: AgentProfile[]
-  skills: Skill[]
-  layers: Layer[]
-}
-
-interface SavedAgent {
-  name: string
-  profileId: string
-  skillIds: string[]
-  layerIds: string[]
-  provider?: string
-}
+const MySwal = withReactContent(Swal);
 
 function App() {
-  const [data, setData] = useState<AgentData | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [data, setData] = useState<AgentData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Selection states
-  const [selectedProfile, setSelectedProfile] = useState<string>('')
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([])
-  const [selectedLayers, setSelectedLayers] = useState<string[]>([])
+  const [selectedProfile, setSelectedProfile] = useState<string>("");
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [selectedLayers, setSelectedLayers] = useState<string[]>([]);
 
   // Saving states
-  const [agentName, setAgentName] = useState('')
-  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
-  const [selectedProvider, setSelectedProvider] = useState<string>('')
-
-  const handleDeleteAgent = (indexToRemove: number) => {
-    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-  }
-
-  const [sessionTime, setSessionTime] = useState(0)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSessionTime(prev => prev + 1)
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    // Load saved agents from local storage on component mount
-    const saved = localStorage.getItem('savedAgents')
+  const [agentName, setAgentName] = useState("");
+  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>(() => {
+    const saved = localStorage.getItem("savedAgents");
     if (saved) {
       try {
-        setSavedAgents(JSON.parse(saved))
+        return JSON.parse(saved);
       } catch (e) {
-        console.error('Failed to parse saved agents', e)
+        console.error("Failed to parse saved agents", e);
       }
     }
-  }, [])
+    return [];
+  });
+  const [selectedProvider, setSelectedProvider] = useState<string>("");
+
+  const handleDeleteAgent = (indexToRemove: number) => {
+    setSavedAgents((prev) =>
+      prev.filter((_, index) => index !== indexToRemove),
+    );
+  };
+
+  const [sessionTime, setSessionTime] = useState(0);
 
   useEffect(() => {
-    const analyticsInterval = setInterval(() => {
-      if (agentName !== '') {
-        console.log(`[Analytics Heartbeat] User is working on agent named: "${agentName}"`)
-      } else {
-        console.log(`[Analytics Heartbeat] User is working on an unnamed agent draft...`)
-      }
-    }, 8000)
+    const startTime = Date.now();
+    const interval = setInterval(() => {
+      setSessionTime(Math.floor((Date.now() - startTime) / 1000));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
-    return () => clearInterval(analyticsInterval)
-  }, [])
+  useEffect(() => {
+    if (agentName.trim()) {
+      console.log(`[Analytics] User started working on agent: "${agentName}"`);
+    }
+  }, [agentName === "" ? null : agentName]);
+
+  useEffect(() => {
+    localStorage.setItem("savedAgents", JSON.stringify(savedAgents));
+  }, [savedAgents]);
 
   const fetchAPI = async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      // Simulate network delay and randomness (1 to 3 seconds)
-      const delay = Math.floor(Math.random() * 2000) + 1000
-      await new Promise((resolve) => setTimeout(resolve, delay))
-
-      const response = await fetch('/data.json')
+      const response = await fetch("/data.json");
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
-      const jsonData: AgentData = await response.json()
-      setData(jsonData)
-    } catch (err: any) {
-      console.error('Error fetching data:', err)
-      setError(err.message || 'Failed to fetch agent data')
+      const jsonData: AgentData = await response.json();
+      setData(jsonData);
+    } catch (err: unknown) {
+      console.error("Error fetching data:", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch agent data",
+      );
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  // Fetch data on initial component mount
   useEffect(() => {
-    fetchAPI()
-  }, [])
+    fetchAPI();
+  }, []);
 
-  const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const layerId = e.target.value;
-    if (layerId && !selectedLayers.includes(layerId)) {
-      selectedLayers.push(layerId)
-      setSelectedLayers(selectedLayers)
-    }
-    e.target.value = ""; // Reset dropdown
+  const profilesMap = useMemo(() => {
+    if (!data) return {};
+    return data.agentProfiles.reduce(
+      (acc, p) => {
+        acc[p.id] = p;
+        return acc;
+      },
+      {} as Record<string, AgentProfile>,
+    );
+  }, [data]);
 
-    fetchAPI()
-  }
+  const skillsMap = useMemo(() => {
+    if (!data) return {};
+    return data.skills.reduce(
+      (acc, s) => {
+        acc[s.id] = s;
+        return acc;
+      },
+      {} as Record<string, Skill>,
+    );
+  }, [data]);
 
-  const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const skillId = e.target.value;
-    if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills([...selectedSkills, skillId]);
-    }
-    e.target.value = ""; // Reset dropdown
+  const layersMap = useMemo(() => {
+    if (!data) return {};
+    return data.layers.reduce(
+      (acc, l) => {
+        acc[l.id] = l;
+        return acc;
+      },
+      {} as Record<string, Layer>,
+    );
+  }, [data]);
 
-    fetchAPI()
-  }
+  const handleLayerSelect = (layerId: string) => {
+    setSelectedLayers((prev) =>
+      prev.includes(layerId) ? prev : [...prev, layerId],
+    );
+  };
+
+  const handleSkillSelect = (skillId: string) => {
+    setSelectedSkills((prev) =>
+      prev.includes(skillId) ? prev : [...prev, skillId],
+    );
+  };
 
   const handleSaveAgent = () => {
     if (!agentName.trim()) {
-      alert('Please enter a name for your agent.')
-      return
+      MySwal.fire({
+        icon: "warning",
+        title: "Missing Name",
+        text: "Please enter a name for your agent.",
+        confirmButtonColor: "#2563eb",
+      });
+      return;
     }
 
     const newAgent: SavedAgent = {
@@ -149,262 +161,221 @@ function App() {
       skillIds: selectedSkills,
       layerIds: selectedLayers,
       provider: selectedProvider,
-    }
+    };
 
-    const updatedAgents = [...savedAgents, newAgent]
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-    setAgentName('')
-    alert(`Agent "${newAgent.name}" saved successfully!`)
-  }
+    setSavedAgents((prev) => [...prev, newAgent]);
+    setAgentName("");
+
+    MySwal.fire({
+      icon: "success",
+      title: "Agent Saved!",
+      text: `Agent "${newAgent.name}" has been successfully deployed to your laboratory.`,
+      timer: 2000,
+      showConfirmButton: false,
+      timerProgressBar: true,
+      toast: true,
+      position: "top-end",
+    });
+  };
+
+  const handleClearAll = () => {
+    MySwal.fire({
+      title: "Are you sure?",
+      text: "This will permanently delete all your saved agents!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#ef4444",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: "Yes, purge all!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setSavedAgents([]);
+        MySwal.fire({
+          title: "Purged!",
+          text: "Your laboratory has been cleared.",
+          icon: "success",
+          timer: 1500,
+          showConfirmButton: false,
+        });
+      }
+    });
+  };
 
   const handleLoadAgent = (agent: SavedAgent) => {
-    setSelectedProfile(agent.profileId || '')
-    setSelectedSkills(agent.skillIds || [])
-    setSelectedLayers([...(agent.layerIds || [])])
-    setAgentName(agent.name)
-    setSelectedProvider(agent.provider || '')
-  }
+    setSelectedProfile(agent.profileId || "");
+    setSelectedSkills(agent.skillIds || []);
+    setSelectedLayers([...(agent.layerIds || [])]);
+    setAgentName(agent.name);
+    setSelectedProvider(agent.provider || "");
+
+    // Show SweetAlert modal with agent details
+    MySwal.fire({
+      title: `<span class="text-2xl font-black text-slate-800">${agent.name}</span>`,
+      html: `
+        <div class="text-left space-y-4 py-4">
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Architecture</p>
+            <p class="text-sm font-bold text-slate-700">${profilesMap[agent.profileId]?.name || "Base Profile"}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 bg-amber-50 rounded-xl border border-amber-100 flex flex-col items-center">
+              <span class="text-sm font-black text-amber-700">${agent.skillIds?.length || 0} Skills</span>
+            </div>
+            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-100 flex flex-col items-center">
+              <span class="text-sm font-black text-indigo-700">${agent.layerIds?.length || 0} Layers</span>
+            </div>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+            <p class="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">Engine</p>
+            <p class="text-sm font-bold text-emerald-700">${agent.provider || "Standard"}</p>
+          </div>
+        </div>
+      `,
+      showCloseButton: true,
+      confirmButtonText: "Close Laboratory",
+      confirmButtonColor: "#2563eb",
+      customClass: {
+        popup: "rounded-3xl border-none shadow-2xl",
+        confirmButton: "rounded-xl font-bold px-8 py-3",
+      },
+    });
+  };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', padding: '1rem', fontFamily: 'sans-serif' }}>
-      <header style={{ marginBottom: '2rem' }}>
-        <h1>AI Agent Builder</h1>
-        <p>Design your custom AI personality and capability set.</p>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <button onClick={fetchAPI} disabled={loading}>
-            {loading ? 'Fetching Configuration...' : 'Reload Configuration Data'}
+    <div className="min-h-screen bg-background text-foreground flex flex-col p-4 sm:p-8 font-sans antialiased">
+      <header className="max-w-7xl mx-auto w-full mb-12 flex flex-col md:flex-row md:items-center justify-between gap-8">
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-bold uppercase tracking-wider border border-blue-100">
+            <Cpu size={14} />
+            AI Builder v2.0
+          </div>
+          <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+            Build your <span className="text-blue-600">AI Agent</span>
+          </h1>
+          <p className="text-lg text-slate-500 font-medium max-w-xl">
+            Customize your AI's personality, capabilities, and underlying model
+            in seconds.
+          </p>
+          <div className="pt-2">
+            <a
+              href="/resume_abdullah_raihan_shamil.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-base bg-blue-600 text-white hover:bg-blue-700 h-10 px-5 rounded-xl gap-2 font-bold transition-all active:scale-95 shadow-md shadow-blue-200 inline-flex"
+            >
+              <FileText size={16} />
+              Resume - Abdullah Raihan Shamil
+            </a>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm self-start md:self-center">
+          <button
+            onClick={fetchAPI}
+            disabled={loading}
+            className="btn-base btn-outline-custom h-11 px-5 rounded-xl gap-2 font-bold transition-all active:scale-95 disabled:opacity-50"
+          >
+            <RotateCcw size={18} className={loading ? "animate-spin" : ""} />
+            {loading ? "Refreshing..." : "Refresh Data"}
           </button>
-          <span style={{ fontSize: '0.9rem', color: '#666' }}>
-            Session Active: {sessionTime}s
-          </span>
+          <div className="flex items-center gap-3 px-5 py-2.5 bg-slate-50 rounded-xl border border-slate-100 shadow-inner">
+            <Clock size={18} className="text-blue-500" />
+            <span className="text-sm font-black text-slate-600 tabular-nums">
+              {sessionTime}s
+            </span>
+          </div>
         </div>
       </header>
 
-      <main style={{ display: 'flex', flexDirection: 'column', gap: '2rem', flex: 1 }}>
-        <div style={{ display: 'flex', gap: '2rem', flexDirection: 'row' }}>
-          {/* Left pane: Selections */}
-          <section style={{ flex: '1 1 50%', borderRight: '1px solid #ccc', paddingRight: '1rem' }}>
-            <h2>Configuration Options</h2>
-            {error && <div style={{ color: 'red', marginBottom: '1rem' }}>Error: {error}</div>}
+      <main className="flex-1 flex flex-col gap-16 max-w-7xl mx-auto w-full">
+        {/* Main Interface */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Configuration Panel */}
+          <section className="lg:col-span-5 bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-8">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                <Layers size={20} />
+              </div>
+              <h2 className="text-2xl font-bold text-slate-800">
+                Configuration
+              </h2>
+            </div>
 
-            {/* Show loading state explicitly */}
-            {loading && (
-              <div style={{ padding: '2rem', background: '#f0f8ff', border: '1px dashed #0066cc', marginBottom: '1rem' }}>
-                Fetching simulated API... (this takes 1-3 seconds to test loading states)
+            {error && (
+              <div className="p-4 bg-red-50 border border-red-100 rounded-2xl flex items-start gap-3 text-red-700 animate-in fade-in slide-in-from-top-4">
+                <AlertCircle className="mt-0.5 shrink-0" size={18} />
+                <div>
+                  <p className="font-bold text-sm">Update Failed</p>
+                  <p className="text-xs opacity-80 mt-0.5">{error}</p>
+                </div>
               </div>
             )}
 
-            {!data && !loading && !error && <p>No data loaded.</p>}
-
-            {data && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <div>
-                  <label htmlFor="profile-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Base Profile:</label>
-                  <select
-                    id="profile-select"
-                    value={selectedProfile}
-                    onChange={(e) => {
-                      setSelectedProfile(e.target.value)
-                      fetchAPI()
-                    }}
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="">-- Select a Profile --</option>
-                    {data.agentProfiles.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="skill-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Skill:</label>
-                  <select
-                    id="skill-select"
-                    onChange={handleSkillSelect}
-                    defaultValue=""
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="" disabled>-- Select a Skill to Add --</option>
-                    {data.skills.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name} ({s.category})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="layer-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Personality Layer:</label>
-                  <select
-                    id="layer-select"
-                    onChange={handleLayerSelect}
-                    defaultValue=""
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="" disabled>-- Select a Layer to Add --</option>
-                    {data.layers.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="provider-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>AI Provider:</label>
-                  <select
-                    id="provider-select"
-                    value={selectedProvider}
-                    onChange={(e) => setSelectedProvider(e.target.value)}
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="">-- Select an AI Provider --</option>
-                    {['Gemini', 'ChatGPT', 'Kimi', 'Claude', 'DeepSeek'].map((provider) => (
-                      <option key={provider} value={provider}>{provider}</option>
-                    ))}
-                  </select>
-                </div>
+            {loading && !data ? (
+              <div className="flex flex-col items-center justify-center py-20 text-slate-400">
+                <Loader2 className="animate-spin mb-4" size={40} />
+                <p className="font-bold">Initializing environment...</p>
+              </div>
+            ) : data ? (
+              <ConfigurationPanel
+                data={data}
+                selectedProfile={selectedProfile}
+                setSelectedProfile={setSelectedProfile}
+                onSkillSelect={handleSkillSelect}
+                onLayerSelect={handleLayerSelect}
+                selectedProvider={selectedProvider}
+                setSelectedProvider={setSelectedProvider}
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 text-slate-400 border-2 border-dashed border-slate-100 rounded-2xl">
+                <AlertCircle className="mb-4 opacity-20" size={40} />
+                <p className="font-medium">No data available.</p>
+                <button
+                  onClick={fetchAPI}
+                  className="mt-4 text-blue-600 font-bold hover:underline"
+                >
+                  Try again
+                </button>
               </div>
             )}
           </section>
 
-          {/* Right pane: Selected configuration preview */}
-          <section style={{ flex: '1 1 50%', paddingLeft: '1rem' }}>
-            <h2>Current Agent Configuration</h2>
-
-            <div style={{ background: '#f5f5f5', padding: '1rem', borderRadius: '8px', minHeight: '300px' }}>
-              <h3 style={{ marginTop: 0 }}>Profile</h3>
-              {selectedProfile && data ? (
-                <p>
-                  <strong>{data.agentProfiles.find(p => p.id === selectedProfile)?.name}</strong>:
-                  {' '}{data.agentProfiles.find(p => p.id === selectedProfile)?.description}
-                </p>
-              ) : (
-                <p style={{ color: '#888' }}>No profile selected.</p>
-              )}
-
-              <h3>Selected Skills</h3>
-              {selectedSkills.length > 0 && data ? (
-                <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedSkills.map(skillId => {
-                    const skill = data.skills.find(s => s.id === skillId);
-                    return (
-                      <li key={skillId} style={{ marginBottom: '0.5rem' }}>
-                        {skill?.name}
-                        <button
-                          onClick={() => setSelectedSkills(selectedSkills.filter(id => id !== skillId))}
-                          style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
-                        >
-                          Remove
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p style={{ color: '#888' }}>No skills added.</p>
-              )}
-
-              <h3>Selected Layers</h3>
-              {selectedLayers.length > 0 && data ? (
-                <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedLayers.map(layerId => {
-                    const layer = data.layers.find(l => l.id === layerId);
-                    return (
-                      <li key={layerId} style={{ marginBottom: '0.5rem' }}>
-                        {layer?.name}
-                        <button
-                          onClick={() => setSelectedLayers(selectedLayers.filter(id => id !== layerId))}
-                          style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
-                        >
-                          Remove
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p style={{ color: '#888' }}>No layers added.</p>
-              )}
-
-              <h3>Selected Provider</h3>
-              {selectedProvider ? (
-                <p><strong>{selectedProvider}</strong></p>
-              ) : (
-                <p style={{ color: '#888' }}>No provider selected.</p>
-              )}
-
-              <div style={{ marginTop: '2rem', borderTop: '1px solid #ddd', paddingTop: '1rem' }}>
-                <h3 style={{ marginTop: 0 }}>Save This Agent</h3>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <input
-                    type="text"
-                    placeholder="Enter agent name..."
-                    value={agentName}
-                    onChange={e => setAgentName(e.target.value)}
-                    style={{ flex: 1, padding: '0.5rem' }}
-                  />
-                  <button onClick={handleSaveAgent} style={{ padding: '0.5rem 1rem' }}>
-                    Save Agent
-                  </button>
-                </div>
-              </div>
-            </div>
+          {/* Preview Panel */}
+          <section className="lg:col-span-7 h-full">
+            <PreviewPanel
+              selectedProfileId={selectedProfile}
+              profilesMap={profilesMap}
+              selectedSkillIds={selectedSkills}
+              skillsMap={skillsMap}
+              onSkillRemove={(id) =>
+                setSelectedSkills((prev) => prev.filter((sid) => sid !== id))
+              }
+              selectedLayerIds={selectedLayers}
+              layersMap={layersMap}
+              onLayerRemove={(id) =>
+                setSelectedLayers((prev) => prev.filter((lid) => lid !== id))
+              }
+              selectedProvider={selectedProvider}
+              agentName={agentName}
+              setAgentName={setAgentName}
+              onSave={handleSaveAgent}
+            />
           </section>
         </div>
 
-        {/* Bottom Panel: Saved Agents */}
-        {savedAgents.length > 0 && (
-          <section style={{ padding: '1.5rem', background: '#e0f7fa', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2 style={{ margin: 0 }}>Saved Agents</h2>
-              <button
-                onClick={() => {
-                  if (confirm('Are you sure you want to clear all saved agents?')) {
-                    setSavedAgents([])
-                    localStorage.removeItem('savedAgents')
-                  }
-                }}
-                style={{ padding: '0.5rem 1rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-              >
-                Clear All
-              </button>
-            </div>
-            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-              {savedAgents.map((agent, index) => (
-                <div key={index} style={{ padding: '1rem', background: 'white', borderRadius: '8px', border: '1px solid #b2ebf2', minWidth: '220px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                  <h3 style={{ marginTop: 0, color: '#006064' }}>{agent.name}</h3>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Profile:</strong> {data?.agentProfiles.find(p => p.id === agent.profileId)?.name || 'None Selected'}
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Skills:</strong> {agent.skillIds?.length || 0} included
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Layers:</strong> {agent.layerIds?.length || 0} included
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Provider:</strong> {agent.provider || 'None'}
-                  </p>
-                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                    <button
-                      onClick={() => handleLoadAgent(agent)}
-                      style={{ flex: 1, padding: '0.5rem', background: '#00838f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                    >
-                      Load
-                    </button>
-                    <button
-                      onClick={() => handleDeleteAgent(index)}
-                      style={{ padding: '0.5rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Saved Agents Section */}
+        <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200 pb-20">
+          <SavedAgentsList
+            savedAgents={savedAgents}
+            onLoadAgent={handleLoadAgent}
+            onDeleteAgent={handleDeleteAgent}
+            onClearAll={handleClearAll}
+            profilesMap={profilesMap}
+          />
+        </section>
       </main>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

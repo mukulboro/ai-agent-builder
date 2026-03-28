@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white border border-border rounded-2xl shadow-sm overflow-hidden transition-all duration-300;
+  }
+  
+  .card-hover {
+    @apply hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20;
+  }
+  
+  .input-field {
+    @apply flex h-11 w-full rounded-xl border border-border bg-white px-4 py-2 text-sm ring-offset-white placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 transition-all;
+  }
+  
+  .select-field {
+    @apply w-full h-11 px-4 py-2 bg-white border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer appearance-none;
+  }
+  
+  .btn-base {
+    @apply inline-flex items-center justify-center rounded-xl text-sm font-bold ring-offset-white transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-11 px-6 py-2 cursor-pointer active:scale-95 select-none;
+  }
+  
+  .btn-primary-custom {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20;
+  }
+  
+  .btn-outline-custom {
+    @apply border border-border bg-white hover:bg-slate-50 hover:text-foreground hover:border-slate-300;
+  }
+  
+  .btn-destructive-custom {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
+  }
+  
+  .btn-ghost-custom {
+    @apply hover:bg-muted hover:text-foreground;
+  }
+  
+  .badge-custom {
+    @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold transition-all;
+  }
+
+  .gradient-text-custom {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600;
+  }
+
+  .gradient-bg-custom {
+    @apply bg-gradient-to-br from-blue-50 to-indigo-50;
+  }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 rounded-full hover:bg-slate-300 transition-colors;
+}
