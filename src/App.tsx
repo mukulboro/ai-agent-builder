@@ -1,5 +1,112 @@
 import { useAgentBuilderLogic } from "./logic";
 
+// ------------------- Types -------------------
+type Option = {
+  id: string;
+  name: string;
+  category?: string;
+  type?: string;
+};
+
+// Type-safe Dropdown Props
+type DropdownProps =
+  | {
+      label: string;
+      options: Option[];
+      value: string;
+      onSelect: (value: string) => void;
+      multiple?: false;
+      showTag?: false;
+      tagColor?: string;
+    }
+  | {
+      label: string;
+      options: Option[];
+      value: string[];
+      onSelect: (value: string[]) => void;
+      multiple: true;
+      showTag?: boolean;
+      tagColor?: string;
+    };
+
+// ------------------- Dropdown Component -------------------
+function Dropdown({
+  label,
+  options,
+  value,
+  onSelect,
+  multiple = false,
+  showTag = false,
+  tagColor = "bg-gray-200 text-gray-800",
+}: DropdownProps) {
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedValue = e.target.value;
+
+    if (multiple) {
+      
+      if (Array.isArray(value) && typeof onSelect === "function") {
+        if (!value.includes(selectedValue)) {
+          (onSelect as (val: string[]) => void)([...value, selectedValue]);
+        }
+      }
+    } else {
+      // in single mode
+      (onSelect as (val: string) => void)(selectedValue);
+    }
+  };
+
+  const handleRemove = (val: string) => {
+    if (multiple && Array.isArray(value)) {
+      (onSelect as (val: string[]) => void)(value.filter((v) => v !== val));
+    }
+  };
+
+  return (
+    <div className="mb-4">
+      <label className="block font-medium mb-1">{label}</label>
+      <select
+        onChange={handleChange}
+        value={multiple ? "" : (value as string)}
+        className="w-full p-3 border border-gray-300 rounded-md"
+      >
+        <option value="" disabled>
+          -- Select {label} --
+        </option>
+        {options.map((opt) => (
+          <option key={opt.id} value={opt.id}>
+            {opt.name} {opt.category ? `(${opt.category})` : ""}{" "}
+            {opt.type ? `(${opt.type})` : ""}
+          </option>
+        ))}
+      </select>
+
+      {multiple && showTag && Array.isArray(value) && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {value.map((val) => {
+            const selectedOption = options.find((o) => o.id === val);
+            if (!selectedOption) return null;
+            return (
+              <span
+                key={val}
+                className={`${tagColor} flex items-center px-3 py-1 rounded-sm text-sm`}
+              >
+                {selectedOption.name}
+                <button
+                  onClick={() => handleRemove(val)}
+                  className="ml-2 font-bold hover:text-red-600"
+                >
+                  ×
+                </button>
+              </span>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------- App Component -------------------
 function App() {
   const {
     data,
@@ -14,8 +121,6 @@ function App() {
     sessionTime,
     fetchAPI,
     handleDeleteAgent,
-    handleLayerSelect,
-    handleSkillSelect,
     handleSaveAgent,
     handleLoadAgent,
     setSelectedProfile,
@@ -27,306 +132,108 @@ function App() {
   } = useAgentBuilderLogic();
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        minHeight: "100vh",
-        padding: "1rem",
-        fontFamily: "sans-serif",
-      }}
-    >
-      <header style={{ marginBottom: "2rem" }}>
-        <h1>AI Agent Builder</h1>
-        <p>Design your custom AI personality and capability set.</p>
-        <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-          <button onClick={fetchAPI} disabled={loading}>
+    <div className="flex flex-col min-h-screen font-sans bg-gray-50 text-gray-800">
+      {/* Header */}
+      <header className="p-6 bg-white shadow-sm border-b border-gray-200">
+        <h1 className="text-2xl font-semibold">AI Agent Builder</h1>
+        <p className="text-gray-500 mt-1">
+          Design your custom AI personality and capability set.
+        </p>
+        <div className="flex gap-4 items-center mt-3">
+          <button
+            onClick={fetchAPI}
+            disabled={loading}
+            className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition disabled:opacity-50"
+          >
             {loading
               ? "Fetching Configuration..."
               : "Reload Configuration Data"}
           </button>
-          <span style={{ fontSize: "0.9rem", color: "#666" }}>
+          <span className="text-sm text-gray-400">
             Session Active: {sessionTime}s
           </span>
         </div>
       </header>
 
-      <main
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "2rem",
-          flex: 1,
-        }}
-      >
-        <div style={{ display: "flex", gap: "2rem", flexDirection: "row" }}>
-          {/* Left pane: Selections */}
-          <section
-            style={{
-              flex: "1 1 50%",
-              borderRight: "1px solid #ccc",
-              paddingRight: "1rem",
-            }}
-          >
-            <h2>Configuration Options</h2>
+      {/* Main */}
+      <main className="flex flex-col gap-8 flex-1 p-6">
+        <div className="flex flex-col md:flex-row gap-6">
+          {/* Left Pane */}
+          <section className="flex-1 bg-white rounded-lg shadow p-6 min-w-[300px]">
+            <h2 className="text-lg font-semibold mb-4">
+              Configuration Options
+            </h2>
+
             {error && (
-              <div style={{ color: "red", marginBottom: "1rem" }}>
-                Error: {error}
-              </div>
+              <div className="text-red-600 mb-4 font-medium">Error: {error}</div>
             )}
 
-            {/* Show loading state explicitly */}
             {loading && (
-              <div
-                style={{
-                  padding: "2rem",
-                  background: "#f0f8ff",
-                  border: "1px dashed #0066cc",
-                  marginBottom: "1rem",
-                }}
-              >
-                Fetching simulated API... (this takes 1-3 seconds to test
-                loading states)
+              <div className="p-4 bg-teal-100 border border-teal-400 rounded-md mb-4 text-teal-800 text-sm">
+                Fetching simulated API... (takes 1-3 seconds)
               </div>
             )}
 
             {!data && !loading && !error && <p>No data loaded.</p>}
 
             {data && (
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "1.5rem",
-                }}
-              >
-                <div>
-                  <label
-                    htmlFor="profile-select"
-                    style={{
-                      display: "block",
-                      fontWeight: "bold",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    Base Profile:
-                  </label>
-                  <select
-                    id="profile-select"
-                    value={selectedProfile}
-                    onChange={(e) => {
-                      setSelectedProfile(e.target.value);
-                    }}
-                    style={{ width: "100%", padding: "0.5rem" }}
-                  >
-                    <option value="">-- Select a Profile --</option>
-                    {data.agentProfiles.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div className="flex flex-col gap-4">
+                <Dropdown
+                  label="Base Profile"
+                  options={data.agentProfiles}
+                  value={selectedProfile}
+                  onSelect={setSelectedProfile}
+                />
 
-                <div>
-                  <label
-                    htmlFor="skill-select"
-                    style={{
-                      display: "block",
-                      fontWeight: "bold",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    Add Skill:
-                  </label>
-                  <select
-                    id="skill-select"
-                    onChange={handleSkillSelect}
-                    defaultValue=""
-                    style={{ width: "100%", padding: "0.5rem" }}
-                  >
-                    <option value="" disabled>
-                      -- Select a Skill to Add --
-                    </option>
-                    {data.skills.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} ({s.category})
-                      </option>
-                    ))}
-                  </select>
+                <Dropdown
+                  label="Add Skill"
+                  options={data.skills}
+                  value={selectedSkills}
+                  onSelect={setSelectedSkills}
+                  multiple
+                  showTag
+                  tagColor="bg-teal-200 text-teal-900"
+                />
 
-                  {/* Show selected skills as tags */}
-                  <div
-                    style={{
-                      marginTop: "0.5rem",
-                      display: "flex",
-                      gap: "0.5rem",
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    {selectedSkills.map((skillId) => {
-                      const skill = data.skills.find((s) => s.id === skillId);
-                      if (!skill) return null;
-                      return (
-                        <span
-                          key={skillId}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            background: "#e0f7fa",
-                            padding: "0.25rem 0.5rem",
-                            borderRadius: "12px",
-                            fontSize: "0.85rem",
-                          }}
-                        >
-                          {skill.name}
-                          <button
-                            onClick={() =>
-                              setSelectedSkills(
-                                selectedSkills.filter((id) => id !== skillId),
-                              )
-                            }
-                            style={{
-                              marginLeft: "0.25rem",
-                              background: "transparent",
-                              border: "none",
-                              cursor: "pointer",
-                              fontWeight: "bold",
-                            }}
-                          >
-                            ×
-                          </button>
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
+                <Dropdown
+                  label="Add Personality Layer"
+                  options={data.layers}
+                  value={selectedLayers}
+                  onSelect={setSelectedLayers}
+                  multiple
+                  showTag
+                  tagColor="bg-pink-100 text-pink-800"
+                />
 
-                <div>
-                  <label
-                    htmlFor="layer-select"
-                    style={{
-                      display: "block",
-                      fontWeight: "bold",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    Add Personality Layer:
-                  </label>
-                  <select
-                    id="layer-select"
-                    onChange={handleLayerSelect}
-                    defaultValue=""
-                    style={{ width: "100%", padding: "0.5rem" }}
-                  >
-                    <option value="" disabled>
-                      -- Select a Layer to Add --
-                    </option>
-                    {data.layers.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.name} ({l.type})
-                      </option>
-                    ))}
-                  </select>
-
-                  {/* Show selected layers as tags */}
-                  <div
-                    style={{
-                      marginTop: "0.5rem",
-                      display: "flex",
-                      gap: "0.5rem",
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    {selectedLayers.map((layerId) => {
-                      const layer = data.layers.find((l) => l.id === layerId);
-                      if (!layer) return null;
-                      return (
-                        <span
-                          key={layerId}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            background: "#fce4ec",
-                            padding: "0.25rem 0.5rem",
-                            borderRadius: "12px",
-                            fontSize: "0.85rem",
-                          }}
-                        >
-                          {layer.name}
-                          <button
-                            onClick={() =>
-                              setSelectedLayers(
-                                selectedLayers.filter((id) => id !== layerId),
-                              )
-                            }
-                            style={{
-                              marginLeft: "0.25rem",
-                              background: "transparent",
-                              border: "none",
-                              cursor: "pointer",
-                              fontWeight: "bold",
-                            }}
-                          >
-                            ×
-                          </button>
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="provider-select"
-                    style={{
-                      display: "block",
-                      fontWeight: "bold",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    AI Provider:
-                  </label>
-                  <select
-                    id="provider-select"
-                    value={selectedProvider}
-                    onChange={(e) => setSelectedProvider(e.target.value)}
-                    style={{ width: "100%", padding: "0.5rem" }}
-                  >
-                    <option value="">-- Select an AI Provider --</option>
-                    {["Gemini", "ChatGPT", "Kimi", "Claude", "DeepSeek"].map(
-                      (provider) => (
-                        <option key={provider} value={provider}>
-                          {provider}
-                        </option>
-                      ),
-                    )}
-                  </select>
-                </div>
+                <Dropdown
+                  label="AI Provider"
+                  options={[
+                    { id: "Gemini", name: "Gemini" },
+                    { id: "ChatGPT", name: "ChatGPT" },
+                    { id: "Kimi", name: "Kimi" },
+                    { id: "Claude", name: "Claude" },
+                    { id: "DeepSeek", name: "DeepSeek" },
+                  ]}
+                  value={selectedProvider}
+                  onSelect={setSelectedProvider}
+                />
               </div>
             )}
           </section>
 
-          {/* Right pane: Selected configuration preview */}
-          <section style={{ flex: "1 1 50%", paddingLeft: "1rem" }}>
-            <h2>Current Agent Configuration</h2>
+          {/* Right Pane */}
+          <section className="flex-1 bg-white rounded-lg shadow p-6 min-w-[300px]">
+            <h2 className="text-lg font-semibold mb-4">
+              Current Agent Configuration
+            </h2>
 
-            <div
-              style={{
-                background: "#f5f5f5",
-                padding: "1rem",
-                borderRadius: "8px",
-                minHeight: "300px",
-              }}
-            >
-              <h3 style={{ marginTop: 0 }}>Profile</h3>
+            <div className="bg-gray-50 p-4 rounded-md min-h-[350px] flex flex-col gap-4">
+              {/* Profile */}
+              <h3 className="font-semibold">Profile</h3>
               {selectedProfile && data ? (
-                <p>
+                <p className="text-sm bg-gray-200 py-1 px-3 rounded-full font-semibold">
                   <strong>
-                    {
-                      data.agentProfiles.find((p) => p.id === selectedProfile)
-                        ?.name
-                    }
+                    {data.agentProfiles.find((p) => p.id === selectedProfile)?.name}
                   </strong>
                   :{" "}
                   {
@@ -335,97 +242,75 @@ function App() {
                   }
                 </p>
               ) : (
-                <p style={{ color: "#888" }}>No profile selected.</p>
+                <p className="text-gray-400">No profile selected.</p>
               )}
 
-              <h3>Selected Skills</h3>
+              {/* Selected Skills */}
+              <h3 className="font-semibold">Selected Skills</h3>
               {selectedSkills.length > 0 && data ? (
-                <ul style={{ paddingLeft: "1.5rem" }}>
+                <div className="flex flex-wrap gap-2">
                   {selectedSkills.map((skillId) => {
                     const skill = data.skills.find((s) => s.id === skillId);
+                    if (!skill) return null;
                     return (
-                      <li key={skillId} style={{ marginBottom: "0.5rem" }}>
-                        {skill?.name}
-                        <button
-                          onClick={() =>
-                            setSelectedSkills(
-                              selectedSkills.filter((id) => id !== skillId),
-                            )
-                          }
-                          style={{
-                            marginLeft: "1rem",
-                            fontSize: "0.8rem",
-                            cursor: "pointer",
-                          }}
-                        >
-                          Remove
-                        </button>
-                      </li>
+                      <span
+                        key={skillId}
+                        className="flex items-center bg-teal-200 text-teal-900 px-3 py-1 rounded-full text-sm font-semibold"
+                      >
+                        {skill.name}
+                      </span>
                     );
                   })}
-                </ul>
+                </div>
               ) : (
-                <p style={{ color: "#888" }}>No skills added.</p>
+                <p className="text-gray-400">No skills added.</p>
               )}
 
-              <h3>Selected Layers</h3>
+              {/* Selected Layers */}
+              <h3 className="font-semibold">Selected Layers</h3>
               {selectedLayers.length > 0 && data ? (
-                <ul style={{ paddingLeft: "1.5rem" }}>
+                <div className="flex flex-wrap gap-2">
                   {selectedLayers.map((layerId) => {
                     const layer = data.layers.find((l) => l.id === layerId);
+                    if (!layer) return null;
                     return (
-                      <li key={layerId} style={{ marginBottom: "0.5rem" }}>
-                        {layer?.name}
-                        <button
-                          onClick={() =>
-                            setSelectedLayers(
-                              selectedLayers.filter((id) => id !== layerId),
-                            )
-                          }
-                          style={{
-                            marginLeft: "1rem",
-                            fontSize: "0.8rem",
-                            cursor: "pointer",
-                          }}
-                        >
-                          Remove
-                        </button>
-                      </li>
+                      <span
+                        key={layerId}
+                        className="flex items-center bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm font-semibold"
+                      >
+                        {layer.name}
+                      </span>
                     );
                   })}
-                </ul>
+                </div>
               ) : (
-                <p style={{ color: "#888" }}>No layers added.</p>
+                <p className="text-gray-400">No layers added.</p>
               )}
 
-              <h3>Selected Provider</h3>
+              {/* Selected Provider */}
+              <h3 className="font-semibold">Selected Provider</h3>
               {selectedProvider ? (
-                <p>
-                  <strong>{selectedProvider}</strong>
-                </p>
+                <div className="inline-block bg-purple-100 text-purple-800 px-3 py-1 rounded-full font-semibold text-sm">
+                  {selectedProvider}
+                </div>
               ) : (
-                <p style={{ color: "#888" }}>No provider selected.</p>
+                <p className="text-gray-400">No provider selected.</p>
               )}
 
-              <div
-                style={{
-                  marginTop: "2rem",
-                  borderTop: "1px solid #ddd",
-                  paddingTop: "1rem",
-                }}
-              >
-                <h3 style={{ marginTop: 0 }}>Save This Agent</h3>
-                <div style={{ display: "flex", gap: "0.5rem" }}>
+              {/* Save Agent */}
+              <div className="mt-4 pt-4 border-t border-gray-200">
+                <h3 className="font-semibold mb-2">Save This Agent</h3>
+                <div className="flex gap-2">
                   <input
                     type="text"
                     placeholder="Enter agent name..."
                     value={agentName}
                     onChange={(e) => setAgentName(e.target.value)}
-                    style={{ flex: 1, padding: "0.5rem" }}
+                    className="flex-1 p-2 border border-gray-300 rounded-md font-semibold"
                   />
                   <button
                     onClick={handleSaveAgent}
-                    style={{ padding: "0.5rem 1rem" }}
+                    className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition font-semibold"
                   >
                     Save Agent
                   </button>
@@ -435,24 +320,11 @@ function App() {
           </section>
         </div>
 
-        {/* Bottom Panel: Saved Agents */}
+        {/* Saved Agents */}
         {savedAgents.length > 0 && (
-          <section
-            style={{
-              padding: "1.5rem",
-              background: "#e0f7fa",
-              borderRadius: "8px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "1rem",
-              }}
-            >
-              <h2 style={{ margin: 0 }}>Saved Agents</h2>
+          <section className="bg-teal-50 p-6 rounded-lg">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold">Saved Agents</h2>
               <button
                 onClick={() => {
                   if (
@@ -462,81 +334,44 @@ function App() {
                     localStorage.removeItem("savedAgents");
                   }
                 }}
-                style={{
-                  padding: "0.5rem 1rem",
-                  background: "#d32f2f",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                }}
+                className="px-3 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
               >
                 Clear All
               </button>
             </div>
-            <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
+            <div className="flex flex-wrap gap-4">
               {savedAgents.map((agent, index) => (
                 <div
                   key={index}
-                  style={{
-                    padding: "1rem",
-                    background: "white",
-                    borderRadius: "8px",
-                    border: "1px solid #b2ebf2",
-                    minWidth: "220px",
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
-                  }}
+                  className="p-4 bg-white rounded-lg border border-teal-200 shadow min-w-[220px] flex flex-col gap-2"
                 >
-                  <h3 style={{ marginTop: 0, color: "#006064" }}>
-                    {agent.name}
-                  </h3>
-                  <p style={{ margin: "0.5rem 0", fontSize: "0.9rem" }}>
+                  <h3 className="text-teal-800 font-semibold">{agent.name}</h3>
+                  <p className="text-sm">
                     <strong>Profile:</strong>{" "}
                     {data?.agentProfiles.find((p) => p.id === agent.profileId)
                       ?.name || "None Selected"}
                   </p>
-                  <p style={{ margin: "0.5rem 0", fontSize: "0.9rem" }}>
+                  <p className="text-sm">
                     <strong>Skills:</strong> {agent.skillIds?.length || 0}{" "}
                     included
                   </p>
-                  <p style={{ margin: "0.5rem 0", fontSize: "0.9rem" }}>
+                  <p className="text-sm">
                     <strong>Layers:</strong> {agent.layerIds?.length || 0}{" "}
                     included
                   </p>
-                  <p style={{ margin: "0.5rem 0", fontSize: "0.9rem" }}>
+                  <p className="text-sm">
                     <strong>Provider:</strong> {agent.provider || "None"}
                   </p>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "0.5rem",
-                      marginTop: "1rem",
-                    }}
-                  >
+                  <div className="flex gap-2 mt-2">
                     <button
                       onClick={() => handleLoadAgent(agent)}
-                      style={{
-                        flex: 1,
-                        padding: "0.5rem",
-                        background: "#00838f",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                      }}
+                      className="flex-1 px-2 py-1 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition"
                     >
                       Load
                     </button>
                     <button
                       onClick={() => handleDeleteAgent(index)}
-                      style={{
-                        padding: "0.5rem",
-                        background: "#d32f2f",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                      }}
+                      className="flex-1 px-2 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
                     >
                       Delete
                     </button>
