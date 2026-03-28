@@ -89,27 +89,30 @@ function App() {
     return () => clearInterval(analyticsInterval)
   }, [agentName])
 
-  const fetchAPI = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      // Simulate network delay and randomness (1 to 3 seconds)
-      const delay = Math.floor(Math.random() * 2000) + 1000
-      await new Promise((resolve) => setTimeout(resolve, delay))
+ const fetchAPI = async () => {
+  setLoading(true)
+  setError(null)
+  try {
+    const delay = Math.floor(Math.random() * 2000) + 1000
+    await new Promise((resolve) => setTimeout(resolve, delay))
 
-      const response = await fetch('/data.json')
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const jsonData: AgentData = await response.json()
-      setData(jsonData)
-    } catch (err: any) {
-      console.error('Error fetching data:', err)
-      setError(err.message || 'Failed to fetch agent data')
-    } finally {
-      setLoading(false)
+    const response = await fetch('/data.json')
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
     }
+    const jsonData: AgentData = await response.json()
+    setData(jsonData)
+  } catch (err: unknown) {
+    let message = 'Failed to fetch agent data'
+    if (err instanceof Error) {
+      message = err.message
+    }
+    console.error('Error fetching data:', err)
+    setError(message)
+  } finally {
+    setLoading(false)
   }
+}
 
   // Fetch data on initial component mount
   useEffect(() => {
