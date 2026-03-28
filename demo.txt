@@ -1,0 +1,10 @@
+AI Provider: ChatGPT
+
+Base Profile:
+Data Analyst — An agent that can fetch, parse, and visualize data sets.
+
+Skills:
+- Web Search: Ability to search the live internet for up-to-date information.
+
+Layers:
+- Chain of Thought: Forces the agent to articulate its reasoning step-by-step before answering.
