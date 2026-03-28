@@ -146,25 +146,36 @@ export function useAgentBuilderLogic() {
     e.target.value = ""
   }
 
-  const handleSaveAgent = () => {
-    if (!agentName.trim()) {
-      alert('Please enter a name for your agent.')
-      return
-    }
-
-    const newAgent: SavedAgent = {
-      name: agentName,
-      profileId: selectedProfile,
-      skillIds: selectedSkills,
-      layerIds: selectedLayers,
-      provider: selectedProvider,
-    }
-
-    const updatedAgents = [...savedAgents, newAgent]
-    updateSavedAgents(updatedAgents)
-    setAgentName('')
-    alert(`Agent "${newAgent.name}" saved successfully!`)
+const handleSaveAgent = () => {
+  if (!agentName.trim()) {
+    alert('Please enter a name for your agent.')
+    return
   }
+
+  const newAgent: SavedAgent = {
+    name: agentName,
+    profileId: selectedProfile,
+    skillIds: selectedSkills,
+    layerIds: selectedLayers,
+    provider: selectedProvider,
+  }
+
+  // Check if agent with same name exists
+  const existingIndex = savedAgents.findIndex(agent => agent.name === agentName)
+
+  let updatedAgents: SavedAgent[]
+  if (existingIndex !== -1) {
+    // Replace the existing agent
+    updatedAgents = [...savedAgents]
+    updatedAgents[existingIndex] = newAgent
+  } else {
+    // Add new agent
+    updatedAgents = [...savedAgents, newAgent]
+  }
+
+  updateSavedAgents(updatedAgents)
+  alert(`Agent "${newAgent.name}" saved successfully!`)
+}
 
   const handleLoadAgent = (agent: SavedAgent) => {
     setSelectedProfile(agent.profileId || '')
