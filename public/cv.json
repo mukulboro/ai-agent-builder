@@ -1,0 +1,51 @@
+{
+  "name": "Md. Shakib Shahariar Junayed",
+  "title": "",
+  "tagline": "I build things that feel as good as they look.",
+  "location": "Dhaka, Bangladesh",
+  "email": "junayed12sents@gmail.com",
+  "github": "github.com/itzjunayed",
+  "linkedin": "linkedin.com/in/itzjunayed",
+  "summary": "Frontend-focused engineer with a sharp eye for UX and a habit of fixing bugs nobody else notices. I think in systems, ship with care, and obsess over the gap between 'it works' and 'it delights'.",
+  "skills": [
+    { "label": "React", "category": "Frontend" },
+    { "label": "Next.js", "category": "Frontend" },
+    { "label": "JavaScript", "category": "Frontend" },
+    { "label": "TypeScript", "category": "Frontend" },
+    { "label": "CSS3", "category": "Frontend" },
+    { "label": "Tailwind CSS", "category": "Frontend" },
+    { "label": "Node.js", "category": "Backend" },
+    { "label": "Fast API", "category": "Backend" },
+    { "label": "Django", "category": "Backend" },
+    { "label": "PostgreSQL", "category": "Database" },
+    { "label": "MongoDB", "category": "Database" },
+    { "label": "Qdrant", "category": "Database" },    
+    { "label": "Redis", "category": "Database" },    
+    { "label": "Git", "category": "DevOps" },
+    { "label": "Docker", "category": "DevOps" },
+    { "label": "Nginx", "category": "DevOps" }
+  ],
+  "experience": [
+    {
+      "role": "Junior Software Engineer",
+      "company": "Tanvir Constructions Ltd.",
+      "period": "March 2025 - December 2025",
+      "bullets": [
+        "Architected and developed an enterprise HRM (Human Resource Management) system using Next.js, serving 200+ employees with modules for attendance, payroll, leave management, and performance tracking",
+        "Developed multiple corporate websites with modern UI/UX, ensuring cross-browser compatibility and mobile responsiveness",
+        "Managed production deployments using Nginx and PM2 on the cloud",
+        "Collaborated with backend teams to integrate RESTful APIs and Created reusable components, reducing development time by 30% across projects"
+      ]
+    },
+    {
+      "role": "Junior Software Engineer (Part-Time)",
+      "company": "DiagnoTech-Ai",
+      "period": "May 2024 - December 2024",
+      "bullets": [
+        "Developed medical imaging web applications using Django with responsive frontends for radiologists and healthcare professionals",
+        "Deployed AI-powered applications integrating deep learning models with web interfaces for real-time image analysis"
+      ]
+    }
+  ],
+  "education": "Bachelor of Science in Computer Science and Engineering · North South University · 2021-2025"
+}

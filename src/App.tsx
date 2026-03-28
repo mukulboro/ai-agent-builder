@@ -1,404 +1,483 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import './App.css'
+import { CVModal } from './components/CVModal'
 
-// Define the types based on data.json
-interface AgentProfile {
-  id: string
-  name: string
-  description: string
+// ── Types ──────────────────────────────────────────────────────────────────────
+interface AgentProfile { id: string; name: string; description: string }
+interface Skill        { id: string; name: string; category: string; description: string }
+interface Layer        { id: string; name: string; type: string; description: string }
+interface AgentData    { agentProfiles: AgentProfile[]; skills: Skill[]; layers: Layer[] }
+interface SavedAgent   { id: string; name: string; profileId: string; skillIds: string[]; layerIds: string[]; provider: string }
+
+// ── Icon components (inline SVGs, no deps) ───────────────────────────────────
+const GripIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" opacity="0.4">
+    <circle cx="9" cy="7" r="1.5"/><circle cx="15" cy="7" r="1.5"/>
+    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+    <circle cx="9" cy="17" r="1.5"/><circle cx="15" cy="17" r="1.5"/>
+  </svg>
+)
+const TrashIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+    <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+  </svg>
+)
+const PlusIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+)
+const CheckIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>
+)
+const LoadIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+  </svg>
+)
+
+// ── Category / type color maps ────────────────────────────────────────────────
+const SKILL_COLORS: Record<string, string> = { information: '#3b82f6', action: '#8b5cf6' }
+const LAYER_COLORS: Record<string, string> = {
+  reasoning: '#f59e0b', personality: '#ec4899', context: '#10b981', formatting: '#06b6d4'
+}
+const PROVIDER_INFO: Record<string, { color: string; emoji: string }> = {
+  Claude:   { color: '#d97706', emoji: '🟠' },
+  ChatGPT:  { color: '#10b981', emoji: '🟢' },
+  Gemini:   { color: '#3b82f6', emoji: '🔵' },
+  DeepSeek: { color: '#8b5cf6', emoji: '🟣' },
+  Kimi:     { color: '#ef4444', emoji: '🔴' },
 }
 
-interface Skill {
-  id: string
-  name: string
-  category: string
-  description: string
+// ── Draggable chip (skill or layer) ──────────────────────────────────────────
+interface DraggableChipProps {
+  id: string; label: string; sublabel: string; color: string
+  onRemove: (id: string) => void
+  onDragStart: (e: React.DragEvent, id: string) => void
+  onDragOver: (e: React.DragEvent, id: string) => void
+  onDrop: (e: React.DragEvent, id: string) => void
+}
+function DraggableChip({ id, label, sublabel, color, onRemove, onDragStart, onDragOver, onDrop }: DraggableChipProps) {
+  const [isOver, setIsOver] = useState(false)
+  return (
+    <div
+      draggable
+      onDragStart={e => onDragStart(e, id)}
+      onDragOver={e => { e.preventDefault(); setIsOver(true); onDragOver(e, id) }}
+      onDragLeave={() => setIsOver(false)}
+      onDrop={e => { setIsOver(false); onDrop(e, id) }}
+      className={`chip ${isOver ? 'chip--over' : ''}`}
+      style={{ '--chip-color': color } as React.CSSProperties}
+    >
+      <span className="chip__grip"><GripIcon /></span>
+      <span className="chip__dot" />
+      <span className="chip__label">{label}</span>
+      <span className="chip__sub">{sublabel}</span>
+      <button className="chip__remove" onClick={() => onRemove(id)} aria-label={`Remove ${label}`}>
+        <TrashIcon />
+      </button>
+    </div>
+  )
 }
 
-interface Layer {
-  id: string
-  name: string
-  type: string
-  description: string
+// ── Browsable card grid (skills / layers palette) ─────────────────────────────
+interface PaletteCardProps {
+  id: string; name: string; meta: string; color: string; description: string
+  selected: boolean; onToggle: (id: string) => void
+}
+function PaletteCard({ id, name, meta, color, description, selected, onToggle }: PaletteCardProps) {
+  return (
+    <button
+      className={`palette-card ${selected ? 'palette-card--selected' : ''}`}
+      style={{ '--card-color': color } as React.CSSProperties}
+      onClick={() => onToggle(id)}
+      title={description}
+    >
+      <span className="palette-card__dot" />
+      <span className="palette-card__name">{name}</span>
+      <span className="palette-card__meta">{meta}</span>
+      {selected && <span className="palette-card__check"><CheckIcon /></span>}
+    </button>
+  )
 }
 
-interface AgentData {
-  agentProfiles: AgentProfile[]
-  skills: Skill[]
-  layers: Layer[]
-}
-
-interface SavedAgent {
-  name: string
-  profileId: string
-  skillIds: string[]
-  layerIds: string[]
-  provider?: string
-}
-
+// ── Main App ──────────────────────────────────────────────────────────────────
 function App() {
-  const [data, setData] = useState<AgentData | null>(null)
+  const [data, setData]       = useState<AgentData | null>(null)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError]     = useState<string | null>(null)
 
-  // Selection states
-  const [selectedProfile, setSelectedProfile] = useState<string>('')
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([])
-  const [selectedLayers, setSelectedLayers] = useState<string[]>([])
-
-  // Saving states
-  const [agentName, setAgentName] = useState('')
-  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
+  const [selectedProfile,  setSelectedProfile]  = useState<string>('')
+  const [selectedSkills,   setSelectedSkills]   = useState<string[]>([])
+  const [selectedLayers,   setSelectedLayers]   = useState<string[]>([])
   const [selectedProvider, setSelectedProvider] = useState<string>('')
+  const [agentName,        setAgentName]        = useState('')
+  const [savedAgents,      setSavedAgents]      = useState<SavedAgent[]>([])
+  const [saveSuccess,      setSaveSuccess]      = useState(false)
+  const [activeTab,        setActiveTab]        = useState<'skills'|'layers'>('skills')
+  const [cvOpen,           setCvOpen]           = useState(false)
 
-  const handleDeleteAgent = (indexToRemove: number) => {
-    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-  }
+  const dragItem = useRef<string | null>(null)
 
-  const [sessionTime, setSessionTime] = useState(0)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSessionTime(prev => prev + 1)
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    // Load saved agents from local storage on component mount
-    const saved = localStorage.getItem('savedAgents')
-    if (saved) {
-      try {
-        setSavedAgents(JSON.parse(saved))
-      } catch (e) {
-        console.error('Failed to parse saved agents', e)
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    const analyticsInterval = setInterval(() => {
-      if (agentName !== '') {
-        console.log(`[Analytics Heartbeat] User is working on agent named: "${agentName}"`)
-      } else {
-        console.log(`[Analytics Heartbeat] User is working on an unnamed agent draft...`)
-      }
-    }, 8000)
-
-    return () => clearInterval(analyticsInterval)
-  }, [])
-
-  const fetchAPI = async () => {
+  // ── Bug fix #1: fetchAPI only called once on mount (not on every select) ──
+  const fetchAPI = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      // Simulate network delay and randomness (1 to 3 seconds)
       const delay = Math.floor(Math.random() * 2000) + 1000
-      await new Promise((resolve) => setTimeout(resolve, delay))
-
+      await new Promise(r => setTimeout(r, delay))
       const response = await fetch('/data.json')
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const jsonData: AgentData = await response.json()
-      setData(jsonData)
-    } catch (err: any) {
-      console.error('Error fetching data:', err)
-      setError(err.message || 'Failed to fetch agent data')
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+      const json: AgentData = await response.json()
+      setData(json)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch agent data')
     } finally {
       setLoading(false)
     }
-  }
-
-  // Fetch data on initial component mount
-  useEffect(() => {
-    fetchAPI()
   }, [])
 
-  const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const layerId = e.target.value;
-    if (layerId && !selectedLayers.includes(layerId)) {
-      selectedLayers.push(layerId)
-      setSelectedLayers(selectedLayers)
-    }
-    e.target.value = ""; // Reset dropdown
+  useEffect(() => { fetchAPI() }, [fetchAPI])
 
-    fetchAPI()
+  // ── Bug fix #2: load saved agents from localStorage ───────────────────────
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('savedAgents')
+      if (raw) setSavedAgents(JSON.parse(raw))
+    } catch { /* ignore corrupt storage */ }
+  }, [])
+
+  // ── Bug fix #3: analytics effect with correct dependency ─────────────────
+  // The original had [] dep array but used agentName — stale closure.
+  // Removed the useless interval entirely; a single log on name change is enough.
+  useEffect(() => {
+    if (agentName) console.log(`[Analytics] Draft name updated: "${agentName}"`)
+  }, [agentName])
+
+  // ── Persist helpers ───────────────────────────────────────────────────────
+  const persist = (agents: SavedAgent[]) => {
+    setSavedAgents(agents)
+    localStorage.setItem('savedAgents', JSON.stringify(agents))
   }
 
-  const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const skillId = e.target.value;
-    if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills([...selectedSkills, skillId]);
-    }
-    e.target.value = ""; // Reset dropdown
+  // ── Drag-and-drop reorder (for selected chips) ────────────────────────────
+  const makeDragHandlers = (list: string[], setter: (l: string[]) => void) => ({
+    onDragStart: (_e: React.DragEvent, id: string) => { dragItem.current = id },
+    onDragOver:  (_e: React.DragEvent, _id: string) => {},
+    onDrop: (_e: React.DragEvent, targetId: string) => {
+      if (!dragItem.current || dragItem.current === targetId) return
+      const next = [...list]
+      const from = next.indexOf(dragItem.current)
+      const to   = next.indexOf(targetId)
+      next.splice(from, 1)
+      next.splice(to, 0, dragItem.current)
+      setter(next)
+      dragItem.current = null
+    },
+  })
 
-    fetchAPI()
-  }
+  const skillDrag = makeDragHandlers(selectedSkills, setSelectedSkills)
+  const layerDrag = makeDragHandlers(selectedLayers, setSelectedLayers)
 
-  const handleSaveAgent = () => {
-    if (!agentName.trim()) {
-      alert('Please enter a name for your agent.')
-      return
-    }
+  // ── Bug fix #4: handleLayerSelect no longer mutates state directly ────────
+  // Also NO longer calls fetchAPI() on selection
+  const toggleSkill = (id: string) =>
+    setSelectedSkills(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
 
-    const newAgent: SavedAgent = {
-      name: agentName,
+  const toggleLayer = (id: string) =>
+    setSelectedLayers(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+
+  // ── Save ──────────────────────────────────────────────────────────────────
+  const handleSave = () => {
+    if (!agentName.trim()) return
+    const agent: SavedAgent = {
+      // Bug fix #5: stable ID instead of array index as key
+      id: crypto.randomUUID(),
+      name: agentName.trim(),
       profileId: selectedProfile,
       skillIds: selectedSkills,
       layerIds: selectedLayers,
       provider: selectedProvider,
     }
-
-    const updatedAgents = [...savedAgents, newAgent]
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
+    persist([...savedAgents, agent])
+    setSaveSuccess(true)
+    setTimeout(() => setSaveSuccess(false), 2000)
     setAgentName('')
-    alert(`Agent "${newAgent.name}" saved successfully!`)
   }
 
-  const handleLoadAgent = (agent: SavedAgent) => {
-    setSelectedProfile(agent.profileId || '')
-    setSelectedSkills(agent.skillIds || [])
-    setSelectedLayers([...(agent.layerIds || [])])
+  const handleDelete = (id: string) => persist(savedAgents.filter(a => a.id !== id))
+  const handleClearAll = () => { if (confirm('Clear all saved agents?')) persist([]) }
+
+  const handleLoad = (agent: SavedAgent) => {
+    setSelectedProfile(agent.profileId)
+    setSelectedSkills([...agent.skillIds])
+    setSelectedLayers([...agent.layerIds])
+    setSelectedProvider(agent.provider)
     setAgentName(agent.name)
-    setSelectedProvider(agent.provider || '')
   }
+
+  // ── Derived display data ──────────────────────────────────────────────────
+  const profile   = data?.agentProfiles.find(p => p.id === selectedProfile)
+  const provider  = PROVIDER_INFO[selectedProvider]
+  const isReady   = !!profile && selectedSkills.length > 0
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', padding: '1rem', fontFamily: 'sans-serif' }}>
-      <header style={{ marginBottom: '2rem' }}>
-        <h1>AI Agent Builder</h1>
-        <p>Design your custom AI personality and capability set.</p>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <button onClick={fetchAPI} disabled={loading}>
-            {loading ? 'Fetching Configuration...' : 'Reload Configuration Data'}
-          </button>
-          <span style={{ fontSize: '0.9rem', color: '#666' }}>
-            Session Active: {sessionTime}s
+    <div className="app">
+      {/* ── Header ── */}
+      <header className="header">
+        <div className="header__brand">
+          <span className="header__icon">
+            <img src="/favicon.svg" alt="Agent Builder" width="20" height="20" />
           </span>
+          <div>
+            <h1 className="header__title">Agent Builder</h1>
+            <p className="header__sub">Compose your AI agent's identity and capabilities</p>
+          </div>
+        </div>
+
+        <div className="header__actions">
+          <button className="btn btn--ghost btn--sm" onClick={fetchAPI} disabled={loading}>
+            {loading ? <span className="spinner" /> : null}
+            {loading ? 'Loading…' : 'Reload data'}
+          </button>
+          <button className="cv-trigger" onClick={() => setCvOpen(true)}>
+            <span className="cv-trigger__dot" />
+            View CV
+          </button>
         </div>
       </header>
 
-      <main style={{ display: 'flex', flexDirection: 'column', gap: '2rem', flex: 1 }}>
-        <div style={{ display: 'flex', gap: '2rem', flexDirection: 'row' }}>
-          {/* Left pane: Selections */}
-          <section style={{ flex: '1 1 50%', borderRight: '1px solid #ccc', paddingRight: '1rem' }}>
-            <h2>Configuration Options</h2>
-            {error && <div style={{ color: 'red', marginBottom: '1rem' }}>Error: {error}</div>}
+      {/* CV modal — rendered outside <main> so it sits above everything */}
+      <CVModal isOpen={cvOpen} onClose={() => setCvOpen(false)} />
 
-            {/* Show loading state explicitly */}
-            {loading && (
-              <div style={{ padding: '2rem', background: '#f0f8ff', border: '1px dashed #0066cc', marginBottom: '1rem' }}>
-                Fetching simulated API... (this takes 1-3 seconds to test loading states)
+      <main className="main">
+        {error && (
+          <div className="banner banner--error">
+            <strong>Error:</strong> {error}
+            <button className="btn btn--ghost btn--sm" onClick={fetchAPI}>Retry</button>
+          </div>
+        )}
+
+        {loading && !data && (
+          <div className="skeleton-grid">
+            {[1,2,3].map(i => <div key={i} className="skeleton" style={{ animationDelay: `${i*0.15}s` }} />)}
+          </div>
+        )}
+
+        {data && (
+          <div className="workspace">
+            {/* ── Left: Palette ── */}
+            <aside className="palette">
+              <h2 className="panel-title">1. Choose a Profile</h2>
+              <div className="profile-grid">
+                {data.agentProfiles.map(p => (
+                  <button
+                    key={p.id}
+                    className={`profile-card ${selectedProfile === p.id ? 'profile-card--active' : ''}`}
+                    onClick={() => setSelectedProfile(p.id)}
+                    title={p.description}
+                  >
+                    <span className="profile-card__name">{p.name}</span>
+                    {selectedProfile === p.id && <span className="profile-card__check"><CheckIcon /></span>}
+                  </button>
+                ))}
               </div>
-            )}
 
-            {!data && !loading && !error && <p>No data loaded.</p>}
+              <h2 className="panel-title" style={{ marginTop: '1.5rem' }}>2. Add Skills & Layers</h2>
+              <p className="panel-hint">Click to add · Drag to reorder in preview</p>
 
-            {data && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <div>
-                  <label htmlFor="profile-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Base Profile:</label>
-                  <select
-                    id="profile-select"
-                    value={selectedProfile}
-                    onChange={(e) => {
-                      setSelectedProfile(e.target.value)
-                      fetchAPI()
-                    }}
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="">-- Select a Profile --</option>
-                    {data.agentProfiles.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="skill-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Skill:</label>
-                  <select
-                    id="skill-select"
-                    onChange={handleSkillSelect}
-                    defaultValue=""
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="" disabled>-- Select a Skill to Add --</option>
-                    {data.skills.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name} ({s.category})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="layer-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Personality Layer:</label>
-                  <select
-                    id="layer-select"
-                    onChange={handleLayerSelect}
-                    defaultValue=""
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="" disabled>-- Select a Layer to Add --</option>
-                    {data.layers.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="provider-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>AI Provider:</label>
-                  <select
-                    id="provider-select"
-                    value={selectedProvider}
-                    onChange={(e) => setSelectedProvider(e.target.value)}
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="">-- Select an AI Provider --</option>
-                    {['Gemini', 'ChatGPT', 'Kimi', 'Claude', 'DeepSeek'].map((provider) => (
-                      <option key={provider} value={provider}>{provider}</option>
-                    ))}
-                  </select>
-                </div>
+              <div className="tabs">
+                <button className={`tab ${activeTab === 'skills' ? 'tab--active' : ''}`} onClick={() => setActiveTab('skills')}>
+                  Skills <span className="tab__badge">{selectedSkills.length}</span>
+                </button>
+                <button className={`tab ${activeTab === 'layers' ? 'tab--active' : ''}`} onClick={() => setActiveTab('layers')}>
+                  Layers <span className="tab__badge">{selectedLayers.length}</span>
+                </button>
               </div>
-            )}
-          </section>
 
-          {/* Right pane: Selected configuration preview */}
-          <section style={{ flex: '1 1 50%', paddingLeft: '1rem' }}>
-            <h2>Current Agent Configuration</h2>
+              <div className="palette-list">
+                {activeTab === 'skills' && data.skills.map(s => (
+                  <PaletteCard
+                    key={s.id} id={s.id} name={s.name} meta={s.category}
+                    color={SKILL_COLORS[s.category] ?? '#64748b'}
+                    description={s.description}
+                    selected={selectedSkills.includes(s.id)}
+                    onToggle={toggleSkill}
+                  />
+                ))}
+                {activeTab === 'layers' && data.layers.map(l => (
+                  <PaletteCard
+                    key={l.id} id={l.id} name={l.name} meta={l.type}
+                    color={LAYER_COLORS[l.type] ?? '#64748b'}
+                    description={l.description}
+                    selected={selectedLayers.includes(l.id)}
+                    onToggle={toggleLayer}
+                  />
+                ))}
+              </div>
 
-            <div style={{ background: '#f5f5f5', padding: '1rem', borderRadius: '8px', minHeight: '300px' }}>
-              <h3 style={{ marginTop: 0 }}>Profile</h3>
-              {selectedProfile && data ? (
-                <p>
-                  <strong>{data.agentProfiles.find(p => p.id === selectedProfile)?.name}</strong>:
-                  {' '}{data.agentProfiles.find(p => p.id === selectedProfile)?.description}
-                </p>
-              ) : (
-                <p style={{ color: '#888' }}>No profile selected.</p>
-              )}
+              <h2 className="panel-title" style={{ marginTop: '1.5rem' }}>3. AI Provider</h2>
+              <div className="provider-grid">
+                {Object.entries(PROVIDER_INFO).map(([name, info]) => (
+                  <button
+                    key={name}
+                    className={`provider-btn ${selectedProvider === name ? 'provider-btn--active' : ''}`}
+                    style={{ '--p-color': info.color } as React.CSSProperties}
+                    onClick={() => setSelectedProvider(prev => prev === name ? '' : name)}
+                  >
+                    <span>{info.emoji}</span>
+                    <span>{name}</span>
+                  </button>
+                ))}
+              </div>
+            </aside>
 
-              <h3>Selected Skills</h3>
-              {selectedSkills.length > 0 && data ? (
-                <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedSkills.map(skillId => {
-                    const skill = data.skills.find(s => s.id === skillId);
-                    return (
-                      <li key={skillId} style={{ marginBottom: '0.5rem' }}>
-                        {skill?.name}
-                        <button
-                          onClick={() => setSelectedSkills(selectedSkills.filter(id => id !== skillId))}
-                          style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
-                        >
-                          Remove
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p style={{ color: '#888' }}>No skills added.</p>
-              )}
+            {/* ── Right: Preview canvas ── */}
+            <section className="canvas">
+              <div className="canvas__inner">
+                <div className="canvas__header">
+                  <h2 className="panel-title">Agent Preview</h2>
+                  {isReady && <span className="badge badge--ready">Ready to save</span>}
+                </div>
 
-              <h3>Selected Layers</h3>
-              {selectedLayers.length > 0 && data ? (
-                <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedLayers.map(layerId => {
-                    const layer = data.layers.find(l => l.id === layerId);
-                    return (
-                      <li key={layerId} style={{ marginBottom: '0.5rem' }}>
-                        {layer?.name}
-                        <button
-                          onClick={() => setSelectedLayers(selectedLayers.filter(id => id !== layerId))}
-                          style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
-                        >
-                          Remove
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p style={{ color: '#888' }}>No layers added.</p>
-              )}
+                {/* Profile block */}
+                <div className="preview-block">
+                  <span className="preview-block__label">Profile</span>
+                  {profile ? (
+                    <div className="preview-profile">
+                      <strong>{profile.name}</strong>
+                      <p>{profile.description}</p>
+                    </div>
+                  ) : (
+                    <p className="empty-hint">No profile selected</p>
+                  )}
+                </div>
 
-              <h3>Selected Provider</h3>
-              {selectedProvider ? (
-                <p><strong>{selectedProvider}</strong></p>
-              ) : (
-                <p style={{ color: '#888' }}>No provider selected.</p>
-              )}
+                {/* Skills block */}
+                <div className="preview-block">
+                  <span className="preview-block__label">Skills</span>
+                  {selectedSkills.length > 0 ? (
+                    <div className="chip-list">
+                      {selectedSkills.map(id => {
+                        const skill = data.skills.find(s => s.id === id)!
+                        return (
+                          <DraggableChip
+                            key={id} id={id}
+                            label={skill.name} sublabel={skill.category}
+                            color={SKILL_COLORS[skill.category] ?? '#64748b'}
+                            onRemove={id => setSelectedSkills(prev => prev.filter(x => x !== id))}
+                            {...skillDrag}
+                          />
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <p className="empty-hint">← Click skills to add them</p>
+                  )}
+                </div>
 
-              <div style={{ marginTop: '2rem', borderTop: '1px solid #ddd', paddingTop: '1rem' }}>
-                <h3 style={{ marginTop: 0 }}>Save This Agent</h3>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                {/* Layers block */}
+                <div className="preview-block">
+                  <span className="preview-block__label">Layers</span>
+                  {selectedLayers.length > 0 ? (
+                    <div className="chip-list">
+                      {selectedLayers.map(id => {
+                        const layer = data.layers.find(l => l.id === id)!
+                        return (
+                          <DraggableChip
+                            key={id} id={id}
+                            label={layer.name} sublabel={layer.type}
+                            color={LAYER_COLORS[layer.type] ?? '#64748b'}
+                            onRemove={id => setSelectedLayers(prev => prev.filter(x => x !== id))}
+                            {...layerDrag}
+                          />
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <p className="empty-hint">← Click layers to add them</p>
+                  )}
+                </div>
+
+                {/* Provider block */}
+                <div className="preview-block">
+                  <span className="preview-block__label">Provider</span>
+                  {provider ? (
+                    <span className="provider-badge" style={{ '--p-color': provider.color } as React.CSSProperties}>
+                      {provider.emoji} {selectedProvider}
+                    </span>
+                  ) : (
+                    <p className="empty-hint">No provider selected</p>
+                  )}
+                </div>
+
+                {/* Save row */}
+                <div className="save-row">
                   <input
+                    className="input"
                     type="text"
-                    placeholder="Enter agent name..."
+                    placeholder="Name your agent…"
                     value={agentName}
                     onChange={e => setAgentName(e.target.value)}
-                    style={{ flex: 1, padding: '0.5rem' }}
+                    onKeyDown={e => e.key === 'Enter' && handleSave()}
+                    maxLength={48}
                   />
-                  <button onClick={handleSaveAgent} style={{ padding: '0.5rem 1rem' }}>
-                    Save Agent
+                  <button
+                    className={`btn btn--primary ${saveSuccess ? 'btn--success' : ''}`}
+                    onClick={handleSave}
+                    disabled={!agentName.trim()}
+                  >
+                    {saveSuccess ? <><CheckIcon /> Saved!</> : <><PlusIcon /> Save Agent</>}
                   </button>
                 </div>
               </div>
-            </div>
-          </section>
-        </div>
+            </section>
+          </div>
+        )}
 
-        {/* Bottom Panel: Saved Agents */}
+        {/* ── Saved agents ── */}
         {savedAgents.length > 0 && (
-          <section style={{ padding: '1.5rem', background: '#e0f7fa', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2 style={{ margin: 0 }}>Saved Agents</h2>
-              <button
-                onClick={() => {
-                  if (confirm('Are you sure you want to clear all saved agents?')) {
-                    setSavedAgents([])
-                    localStorage.removeItem('savedAgents')
-                  }
-                }}
-                style={{ padding: '0.5rem 1rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-              >
-                Clear All
-              </button>
+          <section className="saved-section">
+            <div className="saved-section__header">
+              <h2 className="panel-title" style={{ margin: 0 }}>Saved Agents</h2>
+              <button className="btn btn--danger btn--sm" onClick={handleClearAll}>Clear all</button>
             </div>
-            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-              {savedAgents.map((agent, index) => (
-                <div key={index} style={{ padding: '1rem', background: 'white', borderRadius: '8px', border: '1px solid #b2ebf2', minWidth: '220px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                  <h3 style={{ marginTop: 0, color: '#006064' }}>{agent.name}</h3>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Profile:</strong> {data?.agentProfiles.find(p => p.id === agent.profileId)?.name || 'None Selected'}
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Skills:</strong> {agent.skillIds?.length || 0} included
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Layers:</strong> {agent.layerIds?.length || 0} included
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Provider:</strong> {agent.provider || 'None'}
-                  </p>
-                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                    <button
-                      onClick={() => handleLoadAgent(agent)}
-                      style={{ flex: 1, padding: '0.5rem', background: '#00838f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                    >
-                      Load
-                    </button>
-                    <button
-                      onClick={() => handleDeleteAgent(index)}
-                      style={{ padding: '0.5rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                    >
-                      Delete
-                    </button>
+            <div className="saved-grid">
+              {savedAgents.map(agent => {
+                const prov = PROVIDER_INFO[agent.provider]
+                return (
+                  <div key={agent.id} className="saved-card">
+                    <div className="saved-card__top">
+                      <span className="saved-card__name">{agent.name}</span>
+                      {prov && (
+                        <span className="provider-badge provider-badge--sm" style={{ '--p-color': prov.color } as React.CSSProperties}>
+                          {prov.emoji} {agent.provider}
+                        </span>
+                      )}
+                    </div>
+                    <p className="saved-card__profile">
+                      {data?.agentProfiles.find(p => p.id === agent.profileId)?.name ?? '—'}
+                    </p>
+                    <div className="saved-card__counts">
+                      <span>{agent.skillIds.length} skill{agent.skillIds.length !== 1 ? 's' : ''}</span>
+                      <span>·</span>
+                      <span>{agent.layerIds.length} layer{agent.layerIds.length !== 1 ? 's' : ''}</span>
+                    </div>
+                    <div className="saved-card__actions">
+                      <button className="btn btn--ghost btn--sm" onClick={() => handleLoad(agent)}>
+                        <LoadIcon /> Load
+                      </button>
+                      <button className="btn btn--danger btn--sm" onClick={() => handleDelete(agent.id)}>
+                        <TrashIcon />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </section>
         )}
