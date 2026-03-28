@@ -127,7 +127,7 @@ function App() {
   const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const skillId = e.target.value;
     if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills([...selectedSkills, skillId]);
+      setSelectedSkills(prev => [...prev, skillId])
     }
     e.target.value = ""; // Reset dropdown
   }
