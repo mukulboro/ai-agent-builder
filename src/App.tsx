@@ -126,7 +126,7 @@ function App() {
     setSelectedProvider,
     setSelectedSkills,
     setSelectedLayers,
-    setSavedAgents,
+    setSavedAgents
   } = useAgentBuilderLogic();
 
   // ------------------- Popup Alert -------------------
@@ -140,16 +140,33 @@ function App() {
   };
 
   // ------------------- Handlers with Popup -------------------
-  const handleSaveWithPopup = () => {
-    if (!agentName.trim()) {
-      showPopup("Please enter a name for your agent.", "error");
-      return;
-    }
-    handleSaveAgent();
-    showPopup(`Agent "${agentName}" saved successfully!`, "success");
-  };
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleClearAllWithPopup = () => {
+const handleSaveWithPopup = () => {
+  if (!agentName.trim()) {
+    showPopup("Please enter a name for your agent.", "error");
+    return;
+  }
+
+  setIsSaving(true); // start saving
+  showPopup("Saving agent...", "info"); // optional: show "Saving..." popup
+
+  setTimeout(() => {
+    handleSaveAgent(); // actually save agent
+
+    // Clear form
+    setAgentName("");
+    setSelectedProfile("");
+    setSelectedSkills([]);
+    setSelectedLayers([]);
+    setSelectedProvider("");
+
+    setIsSaving(false); // stop saving
+    showPopup(`Agent "${agentName}" saved successfully!`, "success");// final success popup
+  }, 1500); // 1.5 seconds delay
+}
+
+ const handleClearAllWithPopup = () => {
     if (window.confirm("Are you sure you want to clear all saved agents?")) {
       setSavedAgents([]);
       localStorage.removeItem("savedAgents");
@@ -313,11 +330,12 @@ function App() {
                     className="flex-1 p-2 border border-gray-300 rounded-md font-semibold"
                   />
                   <button
-                    onClick={handleSaveWithPopup}
-                    className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition font-semibold"
-                  >
-                    Save Agent
-                  </button>
+  onClick={handleSaveWithPopup}
+  className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition font-semibold"
+  disabled={isSaving}
+>
+  {isSaving ? "Saving..." : "Save Agent"}
+</button>
                 </div>
               </div>
             </div>
