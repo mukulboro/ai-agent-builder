@@ -49,11 +49,7 @@ export function useAgentBuilderLogic() {
   const [selectedProvider, setSelectedProvider] = useState<string>('')
   const [sessionTime, setSessionTime] = useState(0)
 
-
-  useEffect(() => {
-  fetchAPI()
-}, [])
-
+  // Update saved agents in state + localStorage
   const updateSavedAgents = (agents: SavedAgent[]) => {
     setSavedAgents(agents)
     try {
@@ -63,14 +59,7 @@ export function useAgentBuilderLogic() {
     }
   }
 
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSessionTime(prev => prev + 1)
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
-
+  // Load saved agents from localStorage on mount
   useEffect(() => {
     const saved = localStorage.getItem('savedAgents')
     if (saved) {
@@ -82,6 +71,15 @@ export function useAgentBuilderLogic() {
     }
   }, [])
 
+  // Session timer
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSessionTime(prev => prev + 1)
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [])
+
+  // Analytics heartbeat
   useEffect(() => {
     const analyticsInterval = setInterval(() => {
       if (agentName !== '') {
@@ -90,10 +88,10 @@ export function useAgentBuilderLogic() {
         console.log(`[Analytics Heartbeat] User is working on an unnamed agent draft...`)
       }
     }, 8000)
-
     return () => clearInterval(analyticsInterval)
   }, [agentName])
 
+  // Fetch API data
   const fetchAPI = async () => {
     setLoading(true)
     setError(null)
@@ -109,9 +107,7 @@ export function useAgentBuilderLogic() {
       setData(jsonData)
     } catch (err: unknown) {
       let message = 'Failed to fetch agent data'
-      if (err instanceof Error) {
-        message = err.message
-      }
+      if (err instanceof Error) message = err.message
       console.error('Error fetching data:', err)
       setError(message)
     } finally {
@@ -119,11 +115,11 @@ export function useAgentBuilderLogic() {
     }
   }
 
-  const handleDeleteAgent = (indexToRemove: number) => {
-    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
-    updateSavedAgents(updatedAgents)
-  }
+  useEffect(() => {
+    fetchAPI()
+  }, [])
 
+  // Select skills/layers
   const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const layerId = e.target.value
     if (!layerId) return
@@ -146,43 +142,49 @@ export function useAgentBuilderLogic() {
     e.target.value = ""
   }
 
-const handleSaveAgent = () => {
-  if (!agentName.trim()) {
-    alert('Please enter a name for your agent.')
-    return
+  // Save agent (with popup callback)
+  const handleSaveAgent = (onPopup?: (message: string, type?: "success" | "error") => void) => {
+    if (!agentName.trim()) {
+      if (onPopup) onPopup('Please enter a name for your agent.', 'error')
+      return
+    }
+
+    const newAgent: SavedAgent = {
+      name: agentName,
+      profileId: selectedProfile,
+      skillIds: selectedSkills,
+      layerIds: selectedLayers,
+      provider: selectedProvider,
+    }
+
+    const existingIndex = savedAgents.findIndex(agent => agent.name === agentName)
+    let updatedAgents: SavedAgent[]
+    if (existingIndex !== -1) {
+      updatedAgents = [...savedAgents]
+      updatedAgents[existingIndex] = newAgent
+    } else {
+      updatedAgents = [...savedAgents, newAgent]
+    }
+
+    updateSavedAgents(updatedAgents)
+    if (onPopup) onPopup(`Agent "${newAgent.name}" saved successfully!`, 'success')
   }
 
-  const newAgent: SavedAgent = {
-    name: agentName,
-    profileId: selectedProfile,
-    skillIds: selectedSkills,
-    layerIds: selectedLayers,
-    provider: selectedProvider,
-  }
-
-  // Check if agent with same name exists
-  const existingIndex = savedAgents.findIndex(agent => agent.name === agentName)
-
-  let updatedAgents: SavedAgent[]
-  if (existingIndex !== -1) {
-    // Replace the existing agent
-    updatedAgents = [...savedAgents]
-    updatedAgents[existingIndex] = newAgent
-  } else {
-    // Add new agent
-    updatedAgents = [...savedAgents, newAgent]
-  }
-
-  updateSavedAgents(updatedAgents)
-  alert(`Agent "${newAgent.name}" saved successfully!`)
-}
-
+  // Load agent
   const handleLoadAgent = (agent: SavedAgent) => {
     setSelectedProfile(agent.profileId || '')
     setSelectedSkills(agent.skillIds || [])
     setSelectedLayers([...(agent.layerIds || [])])
     setAgentName(agent.name)
     setSelectedProvider(agent.provider || '')
+  }
+
+  // Delete agent (with popup)
+  const handleDeleteAgent = (indexToRemove: number, onPopup?: (message: string, type?: "success" | "error") => void) => {
+    const removed = savedAgents[indexToRemove]
+    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
+    updateSavedAgents(updatedAgents)
+    if (onPopup) onPopup(`Agent "${removed.name}" deleted!`, 'success')
   }
 
   return {

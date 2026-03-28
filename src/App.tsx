@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useAgentBuilderLogic } from "./logic";
+import PopupAlert from "./componets/PopupAlert";
 
-// ------------------- Types -------------------
+// ------------------- Dropdown & App Components -------------------
 type Option = {
   id: string;
   name: string;
@@ -8,7 +10,6 @@ type Option = {
   type?: string;
 };
 
-// Type-safe Dropdown Props
 type DropdownProps =
   | {
       label: string;
@@ -29,7 +30,6 @@ type DropdownProps =
       tagColor?: string;
     };
 
-// ------------------- Dropdown Component -------------------
 function Dropdown({
   label,
   options,
@@ -43,15 +43,15 @@ function Dropdown({
     const selectedValue = e.target.value;
 
     if (multiple) {
-      if (Array.isArray(value) && typeof onSelect === "function") {
+      if (Array.isArray(value)) {
         if (!value.includes(selectedValue)) {
           (onSelect as (val: string[]) => void)([...value, selectedValue]);
         }
       }
     } else {
-      // in single mode
       (onSelect as (val: string) => void)(selectedValue);
     }
+    e.target.value = "";
   };
 
   const handleRemove = (val: string) => {
@@ -105,7 +105,6 @@ function Dropdown({
   );
 }
 
-// ------------------- App Component -------------------
 function App() {
   const {
     data,
@@ -130,27 +129,53 @@ function App() {
     setSavedAgents,
   } = useAgentBuilderLogic();
 
+  // ------------------- Popup Alert -------------------
+  const [popup, setPopup] = useState<{
+    message: string;
+    type?: "success" | "error" | "info";
+  } | null>(null);
+
+  const showPopup = (message: string, type: "success" | "error" | "info" = "info") => {
+    setPopup({ message, type });
+  };
+
+  // ------------------- Handlers with Popup -------------------
+  const handleSaveWithPopup = () => {
+    if (!agentName.trim()) {
+      showPopup("Please enter a name for your agent.", "error");
+      return;
+    }
+    handleSaveAgent();
+    showPopup(`Agent "${agentName}" saved successfully!`, "success");
+  };
+
+  const handleClearAllWithPopup = () => {
+    if (window.confirm("Are you sure you want to clear all saved agents?")) {
+      setSavedAgents([]);
+      localStorage.removeItem("savedAgents");
+      showPopup("All agents cleared!", "info");
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen font-sans bg-gray-50 text-gray-800">
       {/* Header */}
-      <header className="p-6 bg-white shadow-sm border-b border-gray-200">
-        <h1 className="text-2xl font-semibold">AI Agent Builder</h1>
-        <p className="text-gray-500 mt-1">
-          Design your custom AI personality and capability set.
-        </p>
-        <div className="flex gap-4 items-center mt-3">
+      <header className="p-6 bg-white shadow-sm border-b border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">AI Agent Builder</h1>
+          <p className="text-gray-500 text-sm mt-1">
+            Design your custom AI personality and capability set.
+          </p>
+        </div>
+        <div className="flex gap-4 items-center">
           <button
             onClick={fetchAPI}
             disabled={loading}
-            className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition disabled:opacity-50"
+            className="px-5 py-2 bg-teal-600 text-white rounded-full hover:bg-teal-700 transition disabled:opacity-50"
           >
-            {loading
-              ? "Fetching Configuration..."
-              : "Reload Configuration Data"}
+            {loading ? "Fetching..." : "Reload Data"}
           </button>
-          <span className="text-sm text-gray-400">
-            Session Active: {sessionTime}s
-          </span>
+          <span className="text-gray-400 text-sm">Session Active: {sessionTime}s</span>
         </div>
       </header>
 
@@ -159,24 +184,14 @@ function App() {
         <div className="flex flex-col md:flex-row gap-6">
           {/* Left Pane */}
           <section className="flex-1 bg-white rounded-lg shadow p-6 min-w-[300px]">
-            <h2 className="text-lg font-semibold mb-4">
-              Configuration Options
-            </h2>
-
-            {error && (
-              <div className="text-red-600 mb-4 font-medium">
-                Error: {error}
-              </div>
-            )}
-
+            <h2 className="text-lg font-semibold mb-4">Configuration Options</h2>
+            {error && <div className="text-red-600 mb-4 font-medium">Error: {error}</div>}
             {loading && (
               <div className="p-4 bg-teal-100 border border-teal-400 rounded-md mb-4 text-teal-800 text-sm">
                 Fetching simulated API... (takes 1-3 seconds)
               </div>
             )}
-
             {!data && !loading && !error && <p>No data loaded.</p>}
-
             {data && (
               <div className="flex flex-col gap-4">
                 <Dropdown
@@ -185,7 +200,6 @@ function App() {
                   value={selectedProfile}
                   onSelect={setSelectedProfile}
                 />
-
                 <Dropdown
                   label="Add Skill"
                   options={data.skills}
@@ -195,7 +209,6 @@ function App() {
                   showTag
                   tagColor="bg-teal-200 text-teal-900"
                 />
-
                 <Dropdown
                   label="Add Personality Layer"
                   options={data.layers}
@@ -205,7 +218,6 @@ function App() {
                   showTag
                   tagColor="bg-pink-100 text-pink-800"
                 />
-
                 <Dropdown
                   label="AI Provider"
                   options={[
@@ -224,32 +236,20 @@ function App() {
 
           {/* Right Pane */}
           <section className="flex-1 bg-white rounded-lg shadow p-6 min-w-[300px]">
-            <h2 className="text-lg font-semibold mb-4">
-              Current Agent Configuration
-            </h2>
-
+            <h2 className="text-lg font-semibold mb-4">Current Agent Configuration</h2>
             <div className="bg-gray-50 p-4 rounded-md min-h-[350px] flex flex-col gap-4">
               {/* Profile */}
               <h3 className="font-semibold">Profile</h3>
               {selectedProfile && data ? (
                 <p className="text-sm bg-gray-200 py-1 px-3 rounded-full font-semibold">
-                  <strong>
-                    {
-                      data.agentProfiles.find((p) => p.id === selectedProfile)
-                        ?.name
-                    }
-                  </strong>
-                  :{" "}
-                  {
-                    data.agentProfiles.find((p) => p.id === selectedProfile)
-                      ?.description
-                  }
+                  <strong>{data.agentProfiles.find((p) => p.id === selectedProfile)?.name}</strong>
+                  : {data.agentProfiles.find((p) => p.id === selectedProfile)?.description}
                 </p>
               ) : (
                 <p className="text-gray-400">No profile selected.</p>
               )}
 
-              {/* Selected Skills */}
+              {/* Skills */}
               <h3 className="font-semibold">Selected Skills</h3>
               {selectedSkills.length > 0 && data ? (
                 <div className="flex flex-wrap gap-2">
@@ -270,7 +270,7 @@ function App() {
                 <p className="text-gray-400">No skills added.</p>
               )}
 
-              {/* Selected Layers */}
+              {/* Layers */}
               <h3 className="font-semibold">Selected Layers</h3>
               {selectedLayers.length > 0 && data ? (
                 <div className="flex flex-wrap gap-2">
@@ -291,7 +291,7 @@ function App() {
                 <p className="text-gray-400">No layers added.</p>
               )}
 
-              {/* Selected Provider */}
+              {/* Provider */}
               <h3 className="font-semibold">Selected Provider</h3>
               {selectedProvider ? (
                 <div className="inline-block bg-purple-100 text-purple-800 px-3 py-1 rounded-full font-semibold text-sm">
@@ -313,7 +313,7 @@ function App() {
                     className="flex-1 p-2 border border-gray-300 rounded-md font-semibold"
                   />
                   <button
-                    onClick={handleSaveAgent}
+                    onClick={handleSaveWithPopup}
                     className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition font-semibold"
                   >
                     Save Agent
@@ -325,68 +325,75 @@ function App() {
         </div>
 
         {/* Saved Agents */}
-        <section className="grid grid-cols-3 gap-10">
-        {savedAgents.map((agent, index) => {
-          const profile = data?.agentProfiles.find(
-            (p) => p.id === agent.profileId,
-          );
-          const profileName = profile?.name || "None";
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {savedAgents.map((agent, index) => {
+            const profile = data?.agentProfiles.find((p) => p.id === agent.profileId);
+            const profileName = profile?.name || "None";
 
-          return (
-            <div
-              key={index}
-              className="p-5 bg-white rounded-xl border border-gray-200 shadow-md hover:shadow-xl transition-transform transform hover:scale-105 min-w-[220px] flex flex-col gap-3"
-            >
-              {/* Profile Letter Badge + Name */}
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-tr from-teal-400 to-teal-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-md">
-                  {profileName !== "None"
-                    ? profileName.charAt(0).toUpperCase()
-                    : "?"}
+            return (
+              <div
+                key={index}
+                className="p-5 bg-white rounded-2xl border border-gray-200 shadow-md hover:shadow-xl transition-transform transform hover:scale-105 min-w-[220px] flex flex-col gap-4"
+              >
+                {/* Profile Badge + Name */}
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-tr from-teal-400 to-teal-600 text-white rounded-full flex items-center justify-center font-bold text-xl shadow-lg">
+                    {profileName !== "None" ? profileName.charAt(0).toUpperCase() : "?"}
+                  </div>
+                  <div className="flex flex-col">
+                    <h3 className="text-teal-800 font-bold text-lg">{agent.name}</h3>
+                    <span className="text-gray-400 text-sm">{profileName}</span>
+                  </div>
                 </div>
-                <h3 className="text-teal-800 font-semibold text-lg">
-                  {agent.name}
-                </h3>
-              </div>
 
-              {/* Agent Details */}
-              <div className="text-sm text-gray-600 space-y-1">
-                <p>
-                  <strong>Profile:</strong> {profileName}
-                </p>
-                <p>
-                  <strong>Skills:</strong> {agent.skillIds?.length || 0}{" "}
-                  included
-                </p>
-                <p>
-                  <strong>Layers:</strong> {agent.layerIds?.length || 0}{" "}
-                  included
-                </p>
-                <p>
-                  <strong>Provider:</strong> {agent.provider || "None"}
-                </p>
-              </div>
+                {/* Details */}
+                <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
+                  <p>
+                    <strong>Skills:</strong> {agent.skillIds?.length || 0}
+                  </p>
+                  <p>
+                    <strong>Layers:</strong> {agent.layerIds?.length || 0}
+                  </p>
+                  <p className="col-span-2">
+                    <strong>Provider:</strong> {agent.provider || "None"}
+                  </p>
+                </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-2 mt-3">
-                <button
-                  onClick={() => handleLoadAgent(agent)}
-                  className="flex-1 px-3 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition shadow-sm"
-                >
-                  Load
-                </button>
-                <button
-                  onClick={() => handleDeleteAgent(index)}
-                  className="flex-1 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition shadow-sm"
-                >
-                  Delete
-                </button>
+                {/* Action Buttons */}
+                <div className="flex gap-2 mt-3">
+                  <button
+                    onClick={() => handleLoadAgent(agent)}
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition shadow-md"
+                  >
+                    ⚡ Load
+                  </button>
+                  <button
+                     onClick={() => handleDeleteAgent(index, showPopup)}
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition shadow-md"
+                  >
+                    🗑️ Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
         </section>
+
+        {/* Clear All Button */}
+        {savedAgents.length > 0 && (
+          <div className="mt-6 flex justify-end">
+            <button
+              onClick={handleClearAllWithPopup}
+              className="px-5 py-2 bg-red-600 text-white rounded-full hover:bg-red-700 transition"
+            >
+              Clear All Agents
+            </button>
+          </div>
+        )}
       </main>
+
+      {/* Popup Alert */}
+      {popup && <PopupAlert {...popup} onClose={() => setPopup(null)} />}
     </div>
   );
 }
