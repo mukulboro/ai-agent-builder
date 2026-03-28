@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAgentData } from './hooks/useAgentData'
 import { SessionTimer } from './components/SessionTimer'
 import { ConfigPanel } from './components/ConfigPanel'
@@ -6,6 +6,7 @@ import { AgentPreview } from './components/AgentPreview'
 import { SavedAgentsList } from './components/SavedAgentsList'
 import { STORAGE_KEYS } from './constants'
 import type { SavedAgent } from './types'
+
 
 function App() {
   const { data, loading, error, fetchAPI } = useAgentData()
@@ -20,23 +21,20 @@ function App() {
   const [agentName, setAgentName] = useState('')
   const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
 
-  // Load saved agents from localStorage on mount
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.SAVED_AGENTS)
-    if (saved) {
-      try {
-        setSavedAgents(JSON.parse(saved))
-      } catch (e) {
-        console.error('Failed to parse saved agents', e)
-      }
-    }
+    setSavedAgents((JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_AGENTS) || '[]')))
   }, [])
 
-  // Analytics heartbeat
+  // Analytics heartbeat — single stable interval, reads latest name via ref.
+  // Avoids tearing down / recreating the interval on every keystroke.
+  const agentNameRef = useRef(agentName)
+  agentNameRef.current = agentName
+
   useEffect(() => {
     const analyticsInterval = setInterval(() => {
-      if (agentName !== '') {
-        console.log(`[Analytics Heartbeat] User is working on agent named: "${agentName}"`)
+      const name = agentNameRef.current
+      if (name !== '') {
+        console.log(`[Analytics Heartbeat] User is working on agent named: "${name}"`)
       } else {
         console.log(`[Analytics Heartbeat] User is working on an unnamed agent draft...`)
       }
@@ -51,15 +49,11 @@ function App() {
   // Dropdown reset is handled inside ConfigPanel via controlled state.
 
   const handleSkillAdd = (skillId: string) => {
-    if (!selectedSkills.includes(skillId)) {
-      setSelectedSkills([...selectedSkills, skillId])
-    }
+    setSelectedSkills((prev) => prev.includes(skillId) ? prev : [...prev, skillId])
   }
 
   const handleLayerAdd = (layerId: string) => {
-    if (!selectedLayers.includes(layerId)) {
-      setSelectedLayers([...selectedLayers, layerId])
-    }
+    setSelectedLayers((prev) => prev.includes(layerId) ? prev : [...prev, layerId])
   }
 
   // ── Save / Load / Delete handlers ───────────────────────────────────
@@ -71,10 +65,11 @@ function App() {
     }
 
     const newAgent: SavedAgent = {
+      id: crypto.randomUUID(),
       name: agentName,
       profileId: selectedProfile,
-      skillIds: selectedSkills,
-      layerIds: selectedLayers,
+      skillIds: [...selectedSkills],
+      layerIds: [...selectedLayers],
       provider: selectedProvider,
     }
 
@@ -100,10 +95,12 @@ function App() {
     setSelectedProvider(agent.provider || '')
   }
 
-  const handleDeleteAgent = (indexToRemove: number) => {
-    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
-    setSavedAgents(updatedAgents)
-    localStorage.setItem(STORAGE_KEYS.SAVED_AGENTS, JSON.stringify(updatedAgents))
+  const handleDeleteAgent = (agentId: string) => {
+    setSavedAgents((prev) => {
+      const updatedAgents = prev.filter((agent) => agent.id !== agentId)
+      localStorage.setItem(STORAGE_KEYS.SAVED_AGENTS, JSON.stringify(updatedAgents))
+      return updatedAgents
+    })
   }
 
   const handleClearAll = () => {
@@ -148,8 +145,8 @@ function App() {
             selectedProvider={selectedProvider}
             agentName={agentName}
             onAgentNameChange={setAgentName}
-            onRemoveSkill={(skillId) => setSelectedSkills(selectedSkills.filter((id) => id !== skillId))}
-            onRemoveLayer={(layerId) => setSelectedLayers(selectedLayers.filter((id) => id !== layerId))}
+            onRemoveSkill={(skillId) => setSelectedSkills((prev) => prev.filter((id) => id !== skillId))}
+            onRemoveLayer={(layerId) => setSelectedLayers((prev) => prev.filter((id) => id !== layerId))}
             onSaveAgent={handleSaveAgent}
           />
         </div>

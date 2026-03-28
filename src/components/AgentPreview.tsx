@@ -35,16 +35,20 @@ export function AgentPreview({
       <h2>Current Agent Configuration</h2>
 
       <div style={{ background: '#f5f5f5', padding: '1rem', borderRadius: '8px', minHeight: '300px' }}>
-        {/* Profile */}
+        {/* Profile — Bug 6 fix: single .find() instead of two identical lookups */}
         <h3 style={{ marginTop: 0 }}>Profile</h3>
-        {selectedProfile && data ? (
-          <p>
-            <strong>{data.agentProfiles.find((p) => p.id === selectedProfile)?.name}</strong>:
-            {' '}{data.agentProfiles.find((p) => p.id === selectedProfile)?.description}
-          </p>
-        ) : (
-          <p style={{ color: '#888' }}>No profile selected.</p>
-        )}
+        {(() => {
+          const profile = selectedProfile && data
+            ? data.agentProfiles.find((p) => p.id === selectedProfile)
+            : null
+          return profile ? (
+            <p>
+              <strong>{profile.name}</strong>: {profile.description}
+            </p>
+          ) : (
+            <p style={{ color: '#888' }}>No profile selected.</p>
+          )
+        })()}
 
         {/* Skills */}
         <h3>Selected Skills</h3>

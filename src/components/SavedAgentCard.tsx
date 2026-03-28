@@ -2,16 +2,15 @@ import type { AgentData, SavedAgent } from '../types'
 
 interface SavedAgentCardProps {
   agent: SavedAgent
-  index: number
   data: AgentData | null
   onLoad: (agent: SavedAgent) => void
-  onDelete: (index: number) => void
+  onDelete: (agentId: string) => void
 }
 
 /**
  * Individual saved agent card with Load / Delete actions.
  */
-export function SavedAgentCard({ agent, index, data, onLoad, onDelete }: SavedAgentCardProps) {
+export function SavedAgentCard({ agent, data, onLoad, onDelete }: SavedAgentCardProps) {
   return (
     <div
       style={{
@@ -53,7 +52,7 @@ export function SavedAgentCard({ agent, index, data, onLoad, onDelete }: SavedAg
           Load
         </button>
         <button
-          onClick={() => onDelete(index)}
+          onClick={() => onDelete(agent.id)}
           style={{
             padding: '0.5rem',
             background: '#d32f2f',

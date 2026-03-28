@@ -9,7 +9,9 @@ import type { AgentData } from '../types'
  */
 export function useAgentData() {
   const [data, setData] = useState<AgentData | null>(null)
-  const [loading, setLoading] = useState(false)
+  // Bug 3 fix: start as true since fetchAPI fires immediately on mount.
+  // Avoids a flash of "No data loaded." before the fetch sets loading.
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const fetchAPI = useCallback(async () => {
@@ -26,9 +28,11 @@ export function useAgentData() {
       }
       const jsonData: AgentData = await response.json()
       setData(jsonData)
-    } catch (err: any) {
+    } catch (err: unknown) {
+      // Bug 7 fix: use `unknown` instead of `any` and narrow properly.
+      const message = err instanceof Error ? err.message : 'Failed to fetch agent data'
       console.error('Error fetching data:', err)
-      setError(err.message || 'Failed to fetch agent data')
+      setError(message)
     } finally {
       setLoading(false)
     }

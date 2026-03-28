@@ -5,7 +5,7 @@ interface SavedAgentsListProps {
   savedAgents: SavedAgent[]
   data: AgentData | null
   onLoadAgent: (agent: SavedAgent) => void
-  onDeleteAgent: (index: number) => void
+  onDeleteAgent: (agentId: string) => void
   onClearAll: () => void
 }
 
@@ -52,12 +52,13 @@ export function SavedAgentsList({
           Clear All
         </button>
       </div>
+      {/* Bug 5 fix: use agent.id as key instead of array index.
+          Array index causes incorrect DOM reuse on delete/reorder. */}
       <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-        {savedAgents.map((agent, index) => (
+        {savedAgents.map((agent) => (
           <SavedAgentCard
-            key={index}
+            key={agent.id}
             agent={agent}
-            index={index}
             data={data}
             onLoad={onLoadAgent}
             onDelete={onDeleteAgent}
