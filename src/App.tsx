@@ -50,14 +50,18 @@ function App() {
   const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
   const [selectedProvider, setSelectedProvider] = useState<string>('')
 
-  const handleDeleteAgent = (indexToRemove: number) => {
-    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-  }
+  
 
   const [sessionTime, setSessionTime] = useState(0)
 
+  const updateSavedAgents = (agents: SavedAgent[]) => {
+  setSavedAgents(agents)
+  try {
+    localStorage.setItem('savedAgents', JSON.stringify(agents))
+  } catch (e) {
+    console.error('Failed to save agents to localStorage', e)
+  }
+}
   useEffect(() => {
     const interval = setInterval(() => {
       setSessionTime(prev => prev + 1)
@@ -119,6 +123,12 @@ function App() {
     fetchAPI()
   }, [])
 
+
+const handleDeleteAgent = (indexToRemove: number) => {
+    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
+    updateSavedAgents(updatedAgents)
+}
+
 const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
   const layerId = e.target.value;
   if (!layerId) return;
@@ -156,8 +166,7 @@ const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     }
 
     const updatedAgents = [...savedAgents, newAgent]
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
+    updateSavedAgents(updatedAgents)
     setAgentName('')
     alert(`Agent "${newAgent.name}" saved successfully!`)
   }
