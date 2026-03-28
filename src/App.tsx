@@ -43,7 +43,6 @@ function Dropdown({
     const selectedValue = e.target.value;
 
     if (multiple) {
-      
       if (Array.isArray(value) && typeof onSelect === "function") {
         if (!value.includes(selectedValue)) {
           (onSelect as (val: string[]) => void)([...value, selectedValue]);
@@ -165,7 +164,9 @@ function App() {
             </h2>
 
             {error && (
-              <div className="text-red-600 mb-4 font-medium">Error: {error}</div>
+              <div className="text-red-600 mb-4 font-medium">
+                Error: {error}
+              </div>
             )}
 
             {loading && (
@@ -233,7 +234,10 @@ function App() {
               {selectedProfile && data ? (
                 <p className="text-sm bg-gray-200 py-1 px-3 rounded-full font-semibold">
                   <strong>
-                    {data.agentProfiles.find((p) => p.id === selectedProfile)?.name}
+                    {
+                      data.agentProfiles.find((p) => p.id === selectedProfile)
+                        ?.name
+                    }
                   </strong>
                   :{" "}
                   {
@@ -321,66 +325,67 @@ function App() {
         </div>
 
         {/* Saved Agents */}
-        {savedAgents.length > 0 && (
-          <section className="bg-teal-50 p-6 rounded-lg">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">Saved Agents</h2>
-              <button
-                onClick={() => {
-                  if (
-                    confirm("Are you sure you want to clear all saved agents?")
-                  ) {
-                    setSavedAgents([]);
-                    localStorage.removeItem("savedAgents");
-                  }
-                }}
-                className="px-3 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
-              >
-                Clear All
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-4">
-              {savedAgents.map((agent, index) => (
-                <div
-                  key={index}
-                  className="p-4 bg-white rounded-lg border border-teal-200 shadow min-w-[220px] flex flex-col gap-2"
-                >
-                  <h3 className="text-teal-800 font-semibold">{agent.name}</h3>
-                  <p className="text-sm">
-                    <strong>Profile:</strong>{" "}
-                    {data?.agentProfiles.find((p) => p.id === agent.profileId)
-                      ?.name || "None Selected"}
-                  </p>
-                  <p className="text-sm">
-                    <strong>Skills:</strong> {agent.skillIds?.length || 0}{" "}
-                    included
-                  </p>
-                  <p className="text-sm">
-                    <strong>Layers:</strong> {agent.layerIds?.length || 0}{" "}
-                    included
-                  </p>
-                  <p className="text-sm">
-                    <strong>Provider:</strong> {agent.provider || "None"}
-                  </p>
-                  <div className="flex gap-2 mt-2">
-                    <button
-                      onClick={() => handleLoadAgent(agent)}
-                      className="flex-1 px-2 py-1 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition"
-                    >
-                      Load
-                    </button>
-                    <button
-                      onClick={() => handleDeleteAgent(index)}
-                      className="flex-1 px-2 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
-                    >
-                      Delete
-                    </button>
-                  </div>
+        <section className="grid grid-cols-3 gap-10">
+        {savedAgents.map((agent, index) => {
+          const profile = data?.agentProfiles.find(
+            (p) => p.id === agent.profileId,
+          );
+          const profileName = profile?.name || "None";
+
+          return (
+            <div
+              key={index}
+              className="p-5 bg-white rounded-xl border border-gray-200 shadow-md hover:shadow-xl transition-transform transform hover:scale-105 min-w-[220px] flex flex-col gap-3"
+            >
+              {/* Profile Letter Badge + Name */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-tr from-teal-400 to-teal-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-md">
+                  {profileName !== "None"
+                    ? profileName.charAt(0).toUpperCase()
+                    : "?"}
                 </div>
-              ))}
+                <h3 className="text-teal-800 font-semibold text-lg">
+                  {agent.name}
+                </h3>
+              </div>
+
+              {/* Agent Details */}
+              <div className="text-sm text-gray-600 space-y-1">
+                <p>
+                  <strong>Profile:</strong> {profileName}
+                </p>
+                <p>
+                  <strong>Skills:</strong> {agent.skillIds?.length || 0}{" "}
+                  included
+                </p>
+                <p>
+                  <strong>Layers:</strong> {agent.layerIds?.length || 0}{" "}
+                  included
+                </p>
+                <p>
+                  <strong>Provider:</strong> {agent.provider || "None"}
+                </p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-2 mt-3">
+                <button
+                  onClick={() => handleLoadAgent(agent)}
+                  className="flex-1 px-3 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition shadow-sm"
+                >
+                  Load
+                </button>
+                <button
+                  onClick={() => handleDeleteAgent(index)}
+                  className="flex-1 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition shadow-sm"
+                >
+                  Delete
+                </button>
+              </div>
             </div>
-          </section>
-        )}
+          );
+        })}
+        </section>
       </main>
     </div>
   );
