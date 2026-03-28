@@ -119,21 +119,27 @@ function App() {
     fetchAPI()
   }, [])
 
-  const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const layerId = e.target.value;
-    if (layerId && !selectedLayers.includes(layerId)) {
-     setSelectedLayers(prev => [...prev, layerId])
-    }
-    e.target.value = ""; // Reset dropdown
-  }
+const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const layerId = e.target.value;
+  if (!layerId) return;
 
-  const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const skillId = e.target.value;
-    if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills(prev => [...prev, skillId])
-    }
-    e.target.value = ""; // Reset dropdown
-  }
+  setSelectedLayers(prev => {
+    if (prev.includes(layerId)) return prev;
+    return [...prev, layerId];
+  });
+  e.target.value = ""; // Reset dropdown
+}
+
+const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const skillId = e.target.value;
+  if (!skillId) return;
+
+  setSelectedSkills(prev => {
+    if (prev.includes(skillId)) return prev;
+    return [...prev, skillId];
+  });
+  e.target.value = ""; // Reset dropdown
+}
 
   const handleSaveAgent = () => {
     if (!agentName.trim()) {
