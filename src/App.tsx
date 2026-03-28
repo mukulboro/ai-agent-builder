@@ -1,410 +1,879 @@
-import { useState, useEffect } from 'react'
+import {
+  DndContext,
+  PointerSensor,
+  type DragEndEvent,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import "./App.css";
 
-// Define the types based on data.json
 interface AgentProfile {
-  id: string
-  name: string
-  description: string
+  id: string;
+  name: string;
+  description: string;
 }
 
 interface Skill {
-  id: string
-  name: string
-  category: string
-  description: string
+  id: string;
+  name: string;
+  category: string;
+  description: string;
 }
 
 interface Layer {
-  id: string
-  name: string
-  type: string
-  description: string
+  id: string;
+  name: string;
+  type: string;
+  description: string;
 }
 
 interface AgentData {
-  agentProfiles: AgentProfile[]
-  skills: Skill[]
-  layers: Layer[]
+  agentProfiles: AgentProfile[];
+  skills: Skill[];
+  layers: Layer[];
 }
 
 interface SavedAgent {
-  name: string
-  profileId: string
-  skillIds: string[]
-  layerIds: string[]
-  provider?: string
+  id: string;
+  name: string;
+  profileId: string;
+  skillIds: string[];
+  layerIds: string[];
+  provider: string;
+  savedAt: string;
+}
+
+const STORAGE_KEY = "savedAgentsV2";
+const PROVIDERS = ["Gemini", "ChatGPT", "Kimi", "Claude", "DeepSeek"];
+
+type BuilderKind = "skill" | "layer";
+
+interface DraggableData {
+  kind: BuilderKind;
+  itemId: string;
+  source: "catalog" | "selected";
+}
+
+interface CatalogItemProps {
+  kind: BuilderKind;
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  onAdd: (id: string) => void;
+}
+
+interface SortableSelectedItemProps {
+  kind: BuilderKind;
+  id: string;
+  title: string;
+  subtitle: string;
+  onRemove: (id: string) => void;
+}
+
+interface DropZoneProps {
+  zoneId: string;
+  label: string;
+  helper: string;
+  children?: React.ReactNode;
+  variant?: "regular" | "danger";
+}
+
+const makeCatalogId = (kind: BuilderKind, id: string) =>
+  `${kind}:catalog:${id}`;
+const makeSelectedId = (kind: BuilderKind, id: string) =>
+  `${kind}:selected:${id}`;
+const makeDropId = (kind: BuilderKind) => `drop:${kind}`;
+const makeTrashId = (kind: BuilderKind) => `trash:${kind}`;
+
+const parseDnDId = (value: string) => {
+  const [kind, source, itemId] = value.split(":");
+  if (!kind || !source || !itemId) {
+    return null;
+  }
+
+  return {
+    kind: kind as BuilderKind,
+    source: source as DraggableData["source"],
+    itemId,
+  };
+};
+
+function CatalogItem({
+  kind,
+  id,
+  title,
+  subtitle,
+  description,
+  onAdd,
+}: CatalogItemProps) {
+  const draggableId = makeCatalogId(kind, id);
+  const { attributes, listeners, setNodeRef, transform, isDragging } =
+    useDraggable({
+      id: draggableId,
+      data: {
+        kind,
+        itemId: id,
+        source: "catalog",
+      } satisfies DraggableData,
+    });
+
+  const style = {
+    transform: CSS.Translate.toString(transform),
+  };
+
+  return (
+    <article
+      ref={setNodeRef}
+      style={style}
+      className={`catalog-item${isDragging ? " dragging" : ""}`}
+      {...attributes}
+      {...listeners}
+    >
+      <header>
+        <strong>{title}</strong>
+        <span>{subtitle}</span>
+      </header>
+      <p>{description}</p>
+      <button type="button" className="chip-button" onClick={() => onAdd(id)}>
+        Add
+      </button>
+    </article>
+  );
+}
+
+function SortableSelectedItem({
+  kind,
+  id,
+  title,
+  subtitle,
+  onRemove,
+}: SortableSelectedItemProps) {
+  const sortableId = makeSelectedId(kind, id);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: sortableId,
+    data: {
+      kind,
+      itemId: id,
+      source: "selected",
+    } satisfies DraggableData,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`selected-item${isDragging ? " dragging" : ""}`}
+    >
+      <button
+        type="button"
+        className="grabber"
+        aria-label="Reorder item"
+        {...attributes}
+        {...listeners}
+      >
+        ::
+      </button>
+      <div className="selected-item-copy">
+        <strong>{title}</strong>
+        <span>{subtitle}</span>
+      </div>
+      <button
+        type="button"
+        className="danger-ghost icon-only"
+        aria-label={`Remove ${title}`}
+        title="Remove"
+        onClick={() => onRemove(id)}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 7h2v8h-2v-8zm4 0h2v8h-2v-8zM8 10h2v8H8v-8z"
+            fill="currentColor"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+function DropZone({
+  zoneId,
+  label,
+  helper,
+  children,
+  variant = "regular",
+}: DropZoneProps) {
+  const { isOver, setNodeRef } = useDroppable({ id: zoneId });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`drop-zone ${variant} ${isOver ? "is-over" : ""}`}
+    >
+      <header>
+        <h3>{label}</h3>
+        <p>{helper}</p>
+      </header>
+      {children}
+    </div>
+  );
 }
 
 function App() {
-  const [data, setData] = useState<AgentData | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [data, setData] = useState<AgentData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<string>("");
 
-  // Selection states
-  const [selectedProfile, setSelectedProfile] = useState<string>('')
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([])
-  const [selectedLayers, setSelectedLayers] = useState<string[]>([])
+  const [selectedProfile, setSelectedProfile] = useState("");
+  const [selectedProvider, setSelectedProvider] = useState("");
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [selectedLayers, setSelectedLayers] = useState<string[]>([]);
+  const [agentName, setAgentName] = useState("");
+  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([]);
 
-  // Saving states
-  const [agentName, setAgentName] = useState('')
-  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
-  const [selectedProvider, setSelectedProvider] = useState<string>('')
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+  );
 
-  const handleDeleteAgent = (indexToRemove: number) => {
-    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-  }
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
 
-  const [sessionTime, setSessionTime] = useState(0)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSessionTime(prev => prev + 1)
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    // Load saved agents from local storage on component mount
-    const saved = localStorage.getItem('savedAgents')
-    if (saved) {
-      try {
-        setSavedAgents(JSON.parse(saved))
-      } catch (e) {
-        console.error('Failed to parse saved agents', e)
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    const analyticsInterval = setInterval(() => {
-      if (agentName !== '') {
-        console.log(`[Analytics Heartbeat] User is working on agent named: "${agentName}"`)
-      } else {
-        console.log(`[Analytics Heartbeat] User is working on an unnamed agent draft...`)
-      }
-    }, 8000)
-
-    return () => clearInterval(analyticsInterval)
-  }, [])
-
-  const fetchAPI = async () => {
-    setLoading(true)
-    setError(null)
     try {
-      // Simulate network delay and randomness (1 to 3 seconds)
-      const delay = Math.floor(Math.random() * 2000) + 1000
-      await new Promise((resolve) => setTimeout(resolve, delay))
-
-      const response = await fetch('/data.json')
+      const response = await fetch("/data.json", { cache: "no-store" });
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
+        throw new Error(`Failed to load configuration (${response.status}).`);
       }
-      const jsonData: AgentData = await response.json()
-      setData(jsonData)
-    } catch (err: any) {
-      console.error('Error fetching data:', err)
-      setError(err.message || 'Failed to fetch agent data')
+
+      const nextData: AgentData = await response.json();
+      setData(nextData);
+      setLastUpdated(new Date().toLocaleTimeString());
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Unknown error while loading data.";
+      setError(message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  }, []);
 
-  // Fetch data on initial component mount
   useEffect(() => {
-    fetchAPI()
-  }, [])
+    void fetchData();
+  }, [fetchData]);
 
-  const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const layerId = e.target.value;
-    if (layerId && !selectedLayers.includes(layerId)) {
-      selectedLayers.push(layerId)
-      setSelectedLayers(selectedLayers)
-    }
-    e.target.value = ""; // Reset dropdown
-
-    fetchAPI()
-  }
-
-  const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const skillId = e.target.value;
-    if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills([...selectedSkills, skillId]);
-    }
-    e.target.value = ""; // Reset dropdown
-
-    fetchAPI()
-  }
-
-  const handleSaveAgent = () => {
-    if (!agentName.trim()) {
-      alert('Please enter a name for your agent.')
-      return
+  useEffect(() => {
+    const rawSavedAgents = localStorage.getItem(STORAGE_KEY);
+    if (!rawSavedAgents) {
+      return;
     }
 
-    const newAgent: SavedAgent = {
-      name: agentName,
+    try {
+      const parsed = JSON.parse(rawSavedAgents) as SavedAgent[];
+      setSavedAgents(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAgents));
+  }, [savedAgents]);
+
+  const profileById = useMemo(() => {
+    const profiles = data?.agentProfiles ?? [];
+    return new Map(profiles.map((profile) => [profile.id, profile]));
+  }, [data]);
+
+  const skillById = useMemo(() => {
+    const skills = data?.skills ?? [];
+    return new Map(skills.map((skill) => [skill.id, skill]));
+  }, [data]);
+
+  const layerById = useMemo(() => {
+    const layers = data?.layers ?? [];
+    return new Map(layers.map((layer) => [layer.id, layer]));
+  }, [data]);
+
+  const availableSkills = useMemo(
+    () =>
+      (data?.skills ?? []).filter(
+        (skill) => !selectedSkills.includes(skill.id),
+      ),
+    [data, selectedSkills],
+  );
+
+  const availableLayers = useMemo(
+    () =>
+      (data?.layers ?? []).filter(
+        (layer) => !selectedLayers.includes(layer.id),
+      ),
+    [data, selectedLayers],
+  );
+
+  const selectedProfileData = selectedProfile
+    ? profileById.get(selectedProfile)
+    : undefined;
+
+  const addSkill = useCallback((id: string) => {
+    setSelectedSkills((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }, []);
+
+  const addLayer = useCallback((id: string) => {
+    setSelectedLayers((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }, []);
+
+  const removeSkill = useCallback((id: string) => {
+    setSelectedSkills((prev) => prev.filter((currentId) => currentId !== id));
+  }, []);
+
+  const removeLayer = useCallback((id: string) => {
+    setSelectedLayers((prev) => prev.filter((currentId) => currentId !== id));
+  }, []);
+
+  const clearSkills = useCallback(() => {
+    setSelectedSkills([]);
+  }, []);
+
+  const clearLayers = useCallback(() => {
+    setSelectedLayers([]);
+  }, []);
+
+  const clearDraft = useCallback(() => {
+    setAgentName("");
+    setSelectedProfile("");
+    setSelectedProvider("");
+    setSelectedSkills([]);
+    setSelectedLayers([]);
+  }, []);
+
+  const saveAgent = useCallback(() => {
+    const trimmedName = agentName.trim();
+    if (!trimmedName) {
+      window.alert("Please name your agent before saving.");
+      return;
+    }
+
+    const nextAgent: SavedAgent = {
+      id: crypto.randomUUID(),
+      name: trimmedName,
       profileId: selectedProfile,
+      provider: selectedProvider,
       skillIds: selectedSkills,
       layerIds: selectedLayers,
-      provider: selectedProvider,
-    }
+      savedAt: new Date().toISOString(),
+    };
 
-    const updatedAgents = [...savedAgents, newAgent]
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-    setAgentName('')
-    alert(`Agent "${newAgent.name}" saved successfully!`)
-  }
+    setSavedAgents((prev) => [nextAgent, ...prev]);
+    setAgentName("");
+  }, [
+    agentName,
+    selectedLayers,
+    selectedProfile,
+    selectedProvider,
+    selectedSkills,
+  ]);
 
-  const handleLoadAgent = (agent: SavedAgent) => {
-    setSelectedProfile(agent.profileId || '')
-    setSelectedSkills(agent.skillIds || [])
-    setSelectedLayers([...(agent.layerIds || [])])
-    setAgentName(agent.name)
-    setSelectedProvider(agent.provider || '')
-  }
+  const loadAgent = useCallback((agent: SavedAgent) => {
+    setAgentName(agent.name);
+    setSelectedProfile(agent.profileId);
+    setSelectedProvider(agent.provider);
+    setSelectedSkills(agent.skillIds);
+    setSelectedLayers(agent.layerIds);
+  }, []);
+
+  const removeAgent = useCallback((id: string) => {
+    setSavedAgents((prev) => prev.filter((agent) => agent.id !== id));
+  }, []);
+
+  const onDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (!over) {
+        return;
+      }
+
+      const activeParsed = parseDnDId(String(active.id));
+      if (!activeParsed) {
+        return;
+      }
+
+      const overId = String(over.id);
+      const overParsed = parseDnDId(overId);
+
+      if (activeParsed.kind === "skill") {
+        if (
+          overId === makeDropId("skill") &&
+          activeParsed.source === "catalog"
+        ) {
+          addSkill(activeParsed.itemId);
+          return;
+        }
+
+        if (
+          overId === makeTrashId("skill") &&
+          activeParsed.source === "selected"
+        ) {
+          removeSkill(activeParsed.itemId);
+          return;
+        }
+
+        if (
+          activeParsed.source === "selected" &&
+          overParsed?.kind === "skill" &&
+          overParsed.source === "selected"
+        ) {
+          setSelectedSkills((prev) => {
+            const oldIndex = prev.indexOf(activeParsed.itemId);
+            const newIndex = prev.indexOf(overParsed.itemId);
+            if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) {
+              return prev;
+            }
+            return arrayMove(prev, oldIndex, newIndex);
+          });
+        }
+      }
+
+      if (activeParsed.kind === "layer") {
+        if (
+          overId === makeDropId("layer") &&
+          activeParsed.source === "catalog"
+        ) {
+          addLayer(activeParsed.itemId);
+          return;
+        }
+
+        if (
+          overId === makeTrashId("layer") &&
+          activeParsed.source === "selected"
+        ) {
+          removeLayer(activeParsed.itemId);
+          return;
+        }
+
+        if (
+          activeParsed.source === "selected" &&
+          overParsed?.kind === "layer" &&
+          overParsed.source === "selected"
+        ) {
+          setSelectedLayers((prev) => {
+            const oldIndex = prev.indexOf(activeParsed.itemId);
+            const newIndex = prev.indexOf(overParsed.itemId);
+            if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) {
+              return prev;
+            }
+            return arrayMove(prev, oldIndex, newIndex);
+          });
+        }
+      }
+    },
+    [addLayer, addSkill, removeLayer, removeSkill],
+  );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', padding: '1rem', fontFamily: 'sans-serif' }}>
-      <header style={{ marginBottom: '2rem' }}>
-        <h1>AI Agent Builder</h1>
-        <p>Design your custom AI personality and capability set.</p>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <button onClick={fetchAPI} disabled={loading}>
-            {loading ? 'Fetching Configuration...' : 'Reload Configuration Data'}
+    <div className="app-shell">
+      <div className="ambient ambient-one" aria-hidden="true" />
+      <div className="ambient ambient-two" aria-hidden="true" />
+
+      <header className="hero">
+        <p className="eyebrow">AI Agent Blueprint Lab</p>
+        <h1>
+          Design agents with drag-and-drop flow instead of endless dropdowns.
+        </h1>
+        <p className="hero-copy">
+          Pick a profile, choose a model provider, then drag skills and
+          behavioral layers into your stack. Reorder priorities by dragging
+          chips up and down.
+        </p>
+
+        <div className="hero-actions">
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => void fetchData()}
+            disabled={loading}
+          >
+            {loading ? "Refreshing..." : "Refresh Configuration"}
           </button>
-          <span style={{ fontSize: '0.9rem', color: '#666' }}>
-            Session Active: {sessionTime}s
+          <button type="button" className="ghost-button" onClick={clearDraft}>
+            Reset Draft
+          </button>
+          <span className="meta">
+            {lastUpdated ? `Last sync: ${lastUpdated}` : "Sync pending"}
           </span>
+          <a
+            className="cv-link"
+            href="/cv.html"
+            target="_blank"
+            rel="noreferrer"
+          >
+            View CV PDF
+          </a>
         </div>
+
+        {error ? <p className="error-banner">{error}</p> : null}
       </header>
 
-      <main style={{ display: 'flex', flexDirection: 'column', gap: '2rem', flex: 1 }}>
-        <div style={{ display: 'flex', gap: '2rem', flexDirection: 'row' }}>
-          {/* Left pane: Selections */}
-          <section style={{ flex: '1 1 50%', borderRight: '1px solid #ccc', paddingRight: '1rem' }}>
-            <h2>Configuration Options</h2>
-            {error && <div style={{ color: 'red', marginBottom: '1rem' }}>Error: {error}</div>}
+      {!data && loading ? (
+        <p className="loading-banner">Loading builder configuration...</p>
+      ) : null}
 
-            {/* Show loading state explicitly */}
-            {loading && (
-              <div style={{ padding: '2rem', background: '#f0f8ff', border: '1px dashed #0066cc', marginBottom: '1rem' }}>
-                Fetching simulated API... (this takes 1-3 seconds to test loading states)
+      {data ? (
+        <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+          <main className="builder-grid">
+            <section className="panel panel-core">
+              <h2>1. Core Identity</h2>
+              <p className="section-copy">
+                Choose a base profile and provider, then name your agent
+                concept.
+              </p>
+
+              <div className="profile-grid">
+                {data.agentProfiles.map((profile) => {
+                  const isSelected = selectedProfile === profile.id;
+                  return (
+                    <button
+                      key={profile.id}
+                      type="button"
+                      className={`profile-card ${isSelected ? "selected" : ""}`}
+                      onClick={() => setSelectedProfile(profile.id)}
+                    >
+                      <strong>{profile.name}</strong>
+                      <p>{profile.description}</p>
+                    </button>
+                  );
+                })}
               </div>
-            )}
 
-            {!data && !loading && !error && <p>No data loaded.</p>}
-
-            {data && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <div>
-                  <label htmlFor="profile-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Base Profile:</label>
-                  <select
-                    id="profile-select"
-                    value={selectedProfile}
-                    onChange={(e) => {
-                      setSelectedProfile(e.target.value)
-                      fetchAPI()
-                    }}
-                    style={{ width: '100%', padding: '0.5rem' }}
+              <div
+                className="provider-list"
+                role="radiogroup"
+                aria-label="AI Provider"
+              >
+                {PROVIDERS.map((provider) => (
+                  <button
+                    key={provider}
+                    type="button"
+                    className={`provider-pill ${selectedProvider === provider ? "selected" : ""}`}
+                    onClick={() => setSelectedProvider(provider)}
                   >
-                    <option value="">-- Select a Profile --</option>
-                    {data.agentProfiles.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="skill-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Skill:</label>
-                  <select
-                    id="skill-select"
-                    onChange={handleSkillSelect}
-                    defaultValue=""
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="" disabled>-- Select a Skill to Add --</option>
-                    {data.skills.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name} ({s.category})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="layer-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Personality Layer:</label>
-                  <select
-                    id="layer-select"
-                    onChange={handleLayerSelect}
-                    defaultValue=""
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="" disabled>-- Select a Layer to Add --</option>
-                    {data.layers.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="provider-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>AI Provider:</label>
-                  <select
-                    id="provider-select"
-                    value={selectedProvider}
-                    onChange={(e) => setSelectedProvider(e.target.value)}
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="">-- Select an AI Provider --</option>
-                    {['Gemini', 'ChatGPT', 'Kimi', 'Claude', 'DeepSeek'].map((provider) => (
-                      <option key={provider} value={provider}>{provider}</option>
-                    ))}
-                  </select>
-                </div>
+                    {provider}
+                  </button>
+                ))}
               </div>
-            )}
-          </section>
 
-          {/* Right pane: Selected configuration preview */}
-          <section style={{ flex: '1 1 50%', paddingLeft: '1rem' }}>
-            <h2>Current Agent Configuration</h2>
+              <label className="name-input">
+                <span>Agent Name</span>
+                <input
+                  type="text"
+                  value={agentName}
+                  onChange={(event) => setAgentName(event.target.value)}
+                  placeholder="Examples: Support Ops Wingman"
+                />
+              </label>
 
-            <div style={{ background: '#f5f5f5', padding: '1rem', borderRadius: '8px', minHeight: '300px' }}>
-              <h3 style={{ marginTop: 0 }}>Profile</h3>
-              {selectedProfile && data ? (
+              <div className="summary-card">
+                <h3>Live Summary</h3>
                 <p>
-                  <strong>{data.agentProfiles.find(p => p.id === selectedProfile)?.name}</strong>:
-                  {' '}{data.agentProfiles.find(p => p.id === selectedProfile)?.description}
+                  <strong>Profile:</strong>{" "}
+                  {selectedProfileData?.name ?? "Unassigned"}
                 </p>
-              ) : (
-                <p style={{ color: '#888' }}>No profile selected.</p>
-              )}
+                <p>
+                  <strong>Provider:</strong> {selectedProvider || "Unassigned"}
+                </p>
+                <p>
+                  <strong>Skills:</strong> {selectedSkills.length}
+                </p>
+                <p>
+                  <strong>Layers:</strong> {selectedLayers.length}
+                </p>
+              </div>
 
-              <h3>Selected Skills</h3>
-              {selectedSkills.length > 0 && data ? (
-                <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedSkills.map(skillId => {
-                    const skill = data.skills.find(s => s.id === skillId);
-                    return (
-                      <li key={skillId} style={{ marginBottom: '0.5rem' }}>
-                        {skill?.name}
-                        <button
-                          onClick={() => setSelectedSkills(selectedSkills.filter(id => id !== skillId))}
-                          style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
-                        >
-                          Remove
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p style={{ color: '#888' }}>No skills added.</p>
-              )}
+              <button
+                type="button"
+                className="primary-button wide"
+                onClick={saveAgent}
+              >
+                Save Agent Blueprint
+              </button>
+            </section>
 
-              <h3>Selected Layers</h3>
-              {selectedLayers.length > 0 && data ? (
-                <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedLayers.map(layerId => {
-                    const layer = data.layers.find(l => l.id === layerId);
-                    return (
-                      <li key={layerId} style={{ marginBottom: '0.5rem' }}>
-                        {layer?.name}
-                        <button
-                          onClick={() => setSelectedLayers(selectedLayers.filter(id => id !== layerId))}
-                          style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
-                        >
-                          Remove
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p style={{ color: '#888' }}>No layers added.</p>
-              )}
-
-              <h3>Selected Provider</h3>
-              {selectedProvider ? (
-                <p><strong>{selectedProvider}</strong></p>
-              ) : (
-                <p style={{ color: '#888' }}>No provider selected.</p>
-              )}
-
-              <div style={{ marginTop: '2rem', borderTop: '1px solid #ddd', paddingTop: '1rem' }}>
-                <h3 style={{ marginTop: 0 }}>Save This Agent</h3>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <input
-                    type="text"
-                    placeholder="Enter agent name..."
-                    value={agentName}
-                    onChange={e => setAgentName(e.target.value)}
-                    style={{ flex: 1, padding: '0.5rem' }}
-                  />
-                  <button onClick={handleSaveAgent} style={{ padding: '0.5rem 1rem' }}>
-                    Save Agent
+            <div className="builder-right-stack">
+              <section className="panel">
+                <div className="section-heading-row">
+                  <h2>2. Build Skill Stack</h2>
+                  <button
+                    type="button"
+                    className="clear-icon-button"
+                    onClick={clearSkills}
+                    disabled={selectedSkills.length === 0}
+                    aria-label="Clear all selected skills"
+                    title="Clear all"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 7h2v8h-2v-8zm4 0h2v8h-2v-8zM8 10h2v8H8v-8z"
+                        fill="currentColor"
+                      />
+                    </svg>
                   </button>
                 </div>
-              </div>
-            </div>
-          </section>
-        </div>
+                <p className="section-copy">
+                  Drag skills from the left catalog into the selection zone.
+                </p>
 
-        {/* Bottom Panel: Saved Agents */}
-        {savedAgents.length > 0 && (
-          <section style={{ padding: '1.5rem', background: '#e0f7fa', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2 style={{ margin: 0 }}>Saved Agents</h2>
-              <button
-                onClick={() => {
-                  if (confirm('Are you sure you want to clear all saved agents?')) {
-                    setSavedAgents([])
-                    localStorage.removeItem('savedAgents')
-                  }
-                }}
-                style={{ padding: '0.5rem 1rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-              >
-                Clear All
-              </button>
-            </div>
-            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-              {savedAgents.map((agent, index) => (
-                <div key={index} style={{ padding: '1rem', background: 'white', borderRadius: '8px', border: '1px solid #b2ebf2', minWidth: '220px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                  <h3 style={{ marginTop: 0, color: '#006064' }}>{agent.name}</h3>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Profile:</strong> {data?.agentProfiles.find(p => p.id === agent.profileId)?.name || 'None Selected'}
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Skills:</strong> {agent.skillIds?.length || 0} included
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Layers:</strong> {agent.layerIds?.length || 0} included
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Provider:</strong> {agent.provider || 'None'}
-                  </p>
-                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                    <button
-                      onClick={() => handleLoadAgent(agent)}
-                      style={{ flex: 1, padding: '0.5rem', background: '#00838f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                    >
-                      Load
-                    </button>
-                    <button
-                      onClick={() => handleDeleteAgent(index)}
-                      style={{ padding: '0.5rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                    >
-                      Delete
-                    </button>
+                <div className="drag-layout">
+                  <div className="catalog-list">
+                    {availableSkills.map((skill) => (
+                      <CatalogItem
+                        key={skill.id}
+                        kind="skill"
+                        id={skill.id}
+                        title={skill.name}
+                        subtitle={skill.category}
+                        description={skill.description}
+                        onAdd={addSkill}
+                      />
+                    ))}
+                    {availableSkills.length === 0 ? (
+                      <p className="empty-note">All skills selected.</p>
+                    ) : null}
                   </div>
+
+                  <DropZone
+                    zoneId={makeDropId("skill")}
+                    label="Skill Stack"
+                    helper="Drop to include and drag to reprioritize."
+                  >
+                    <SortableContext
+                      items={selectedSkills.map((id) =>
+                        makeSelectedId("skill", id),
+                      )}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      <div className="selected-list">
+                        {selectedSkills.map((skillId) => {
+                          const skill = skillById.get(skillId);
+                          if (!skill) {
+                            return null;
+                          }
+
+                          return (
+                            <SortableSelectedItem
+                              key={skill.id}
+                              kind="skill"
+                              id={skill.id}
+                              title={skill.name}
+                              subtitle={skill.category}
+                              onRemove={removeSkill}
+                            />
+                          );
+                        })}
+                        {selectedSkills.length === 0 ? (
+                          <p className="empty-note">No skills selected yet.</p>
+                        ) : null}
+                      </div>
+                    </SortableContext>
+                  </DropZone>
                 </div>
-              ))}
+
+                <DropZone
+                  zoneId={makeTrashId("skill")}
+                  label="Skill Removal Zone"
+                  helper="Drop a selected skill here to remove it quickly."
+                  variant="danger"
+                />
+              </section>
+
+              <section className="panel">
+                <div className="section-heading-row">
+                  <h2>3. Compose Personality Layers</h2>
+                  <button
+                    type="button"
+                    className="clear-icon-button"
+                    onClick={clearLayers}
+                    disabled={selectedLayers.length === 0}
+                    aria-label="Clear all selected layers"
+                    title="Clear all"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 7h2v8h-2v-8zm4 0h2v8h-2v-8zM8 10h2v8H8v-8z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <p className="section-copy">
+                  Blend reasoning, context, and style layers to shape agent
+                  behavior.
+                </p>
+
+                <div className="drag-layout">
+                  <div className="catalog-list">
+                    {availableLayers.map((layer) => (
+                      <CatalogItem
+                        key={layer.id}
+                        kind="layer"
+                        id={layer.id}
+                        title={layer.name}
+                        subtitle={layer.type}
+                        description={layer.description}
+                        onAdd={addLayer}
+                      />
+                    ))}
+                    {availableLayers.length === 0 ? (
+                      <p className="empty-note">All layers selected.</p>
+                    ) : null}
+                  </div>
+
+                  <DropZone
+                    zoneId={makeDropId("layer")}
+                    label="Layer Stack"
+                    helper="Drag in layers and sort by importance from top to bottom."
+                  >
+                    <SortableContext
+                      items={selectedLayers.map((id) =>
+                        makeSelectedId("layer", id),
+                      )}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      <div className="selected-list">
+                        {selectedLayers.map((layerId) => {
+                          const layer = layerById.get(layerId);
+                          if (!layer) {
+                            return null;
+                          }
+
+                          return (
+                            <SortableSelectedItem
+                              key={layer.id}
+                              kind="layer"
+                              id={layer.id}
+                              title={layer.name}
+                              subtitle={layer.type}
+                              onRemove={removeLayer}
+                            />
+                          );
+                        })}
+                        {selectedLayers.length === 0 ? (
+                          <p className="empty-note">No layers selected yet.</p>
+                        ) : null}
+                      </div>
+                    </SortableContext>
+                  </DropZone>
+                </div>
+
+                <DropZone
+                  zoneId={makeTrashId("layer")}
+                  label="Layer Removal Zone"
+                  helper="Drop a selected layer here to remove it quickly."
+                  variant="danger"
+                />
+              </section>
             </div>
-          </section>
-        )}
-      </main>
+          </main>
+        </DndContext>
+      ) : null}
+
+      {savedAgents.length > 0 ? (
+        <section className="saved-panel">
+          <div className="saved-header">
+            <h2>Saved Blueprints</h2>
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={() => setSavedAgents([])}
+            >
+              Clear All
+            </button>
+          </div>
+
+          <div className="saved-grid">
+            {savedAgents.map((agent) => (
+              <article key={agent.id} className="saved-card">
+                <header>
+                  <h3>{agent.name}</h3>
+                  <span>{new Date(agent.savedAt).toLocaleString()}</span>
+                </header>
+                <p>
+                  <strong>Profile:</strong>{" "}
+                  {profileById.get(agent.profileId)?.name || "Unassigned"}
+                </p>
+                <p>
+                  <strong>Provider:</strong> {agent.provider || "Unassigned"}
+                </p>
+                <p>
+                  <strong>Skills:</strong> {agent.skillIds.length}
+                </p>
+                <p>
+                  <strong>Layers:</strong> {agent.layerIds.length}
+                </p>
+                <div className="saved-actions">
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => loadAgent(agent)}
+                  >
+                    Load
+                  </button>
+                  <button
+                    type="button"
+                    className="danger-ghost"
+                    onClick={() => removeAgent(agent.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
