@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface: rgba(8, 18, 28, 0.42);
+  --color-surface-solid: #08121c;
+  --color-surface-light: rgba(15, 30, 48, 0.38);
+  --color-surface-lighter: rgba(22, 45, 68, 0.45);
+  --color-background: rgba(7, 17, 27, 0.35);
+  --color-primary: #8b5cf6;
+  --color-primary-light: #a78bfa;
+  --color-primary-dark: #7c3aed;
+  --color-accent: #06b6d4;
+  --color-accent-light: #22d3ee;
+  --color-border: rgba(100, 200, 230, 0.12);
+  --color-border-light: rgba(100, 200, 230, 0.22);
+  --color-text-primary: #e8f4f8;
+  --color-text-secondary: #94b8c8;
+  --color-text-muted: #5a7a90;
+  --color-success: #22c55e;
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+  --color-skill: #f59e0b;
+  --color-layer: #ec4899;
+  --color-provider: #06b6d4;
+  --color-profile: #8b5cf6;
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 200, 230, 0.2) transparent;
+  }
+
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    /* Light tint only — bg.png stays visible */
+    background-color: rgba(4, 12, 22, 0.25);
+    background-image: url('/bg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: var(--color-text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: white;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    background: linear-gradient(
+      160deg,
+      rgba(8, 22, 38, 0.38) 0%,
+      rgba(5, 15, 28, 0.44) 100%
+    );
+    backdrop-filter: blur(20px) saturate(1.35);
+    -webkit-backdrop-filter: blur(20px) saturate(1.35);
+    border: 1px solid rgba(100, 200, 230, 0.18);
+  }
+
+  .glass-card {
+    background: linear-gradient(
+      135deg,
+      rgba(15, 35, 55, 0.38),
+      rgba(8, 20, 38, 0.46)
+    );
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    border: 1px solid rgba(100, 200, 230, 0.16);
+    border-radius: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glass-card:hover {
+    border-color: rgba(100, 200, 230, 0.22);
+    box-shadow: 0 8px 32px rgba(6, 182, 212, 0.08);
+  }
+
+  .glass-card-interactive {
+    cursor: pointer;
+  }
+
+  .glass-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(139, 92, 246, 0.18);
+  }
+
+  .glass-card-interactive:active {
+    transform: translateY(0);
+  }
+
+  /* Item cards inside panels */
+  .item-card {
+    background: rgba(15, 40, 62, 0.28);
+    border: 1px solid rgba(100, 200, 230, 0.14);
+    border-radius: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .item-card:hover {
+    background: rgba(20, 52, 80, 0.38);
+    border-color: rgba(100, 200, 230, 0.24);
+  }
+
+  .item-card-selected {
+    background: rgba(139, 92, 246, 0.14);
+    border-color: rgba(139, 92, 246, 0.4);
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.12);
+  }
+
+  /* Profile grid cards */
+  .profile-card {
+    background: linear-gradient(145deg, rgba(15, 38, 60, 0.35), rgba(8, 22, 40, 0.42));
+    border: 1px solid rgba(100, 200, 230, 0.14);
+    border-radius: 14px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profile-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.5), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .profile-card:hover {
+    background: linear-gradient(145deg, rgba(20, 50, 78, 0.42), rgba(12, 28, 52, 0.5));
+    border-color: rgba(139, 92, 246, 0.38);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(139, 92, 246, 0.2);
+  }
+
+  .profile-card:hover::before {
+    opacity: 1;
+  }
+
+  .profile-card-selected {
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.22), rgba(109, 60, 220, 0.14));
+    border-color: rgba(139, 92, 246, 0.5);
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  .profile-card-selected::before {
+    opacity: 1;
+    background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.8), transparent);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #a78bfa, #22d3ee);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .drop-zone {
+    border: 2px dashed rgba(100, 200, 230, 0.18);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    min-height: 72px;
+  }
+
+  .drop-zone-active {
+    border-color: rgba(139, 92, 246, 0.6);
+    background: rgba(139, 92, 246, 0.06);
+    box-shadow: inset 0 0 24px rgba(139, 92, 246, 0.06);
+  }
+
+  .category-badge {
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 9999px;
+  }
+
+  /* Profile type icon backgrounds */
+  .profile-icon-support    { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+  .profile-icon-code       { background: linear-gradient(135deg, #22c55e, #16a34a); }
+  .profile-icon-data       { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+  .profile-icon-creative   { background: linear-gradient(135deg, #ec4899, #db2777); }
+  .profile-icon-sales      { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .profile-icon-financial  { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+  .profile-icon-hr         { background: linear-gradient(135deg, #f97316, #ea580c); }
+  .profile-icon-devops     { background: linear-gradient(135deg, #64748b, #475569); }
+  .profile-icon-legal      { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+  .profile-icon-design     { background: linear-gradient(135deg, #f472b6, #ec4899); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.animate-fade-in-up    { animation: fadeInUp 0.4s ease-out forwards; }
+.animate-fade-in       { animation: fadeIn 0.3s ease-out forwards; }
+.animate-slide-in-right { animation: slideInRight 0.3s ease-out forwards; }
+.animate-slide-in-down { animation: slideInDown 0.3s ease-out forwards; }
