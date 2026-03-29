@@ -51,6 +51,48 @@
             "description": "An agent that reviews user interfaces and suggests design improvements."
         }
     ],
+    "profileCatalog": {
+        "profile_1": {
+            "skillIds": ["sk_search", "sk_email", "sk_calendar", "sk_translate", "sk_pdf_parse"],
+            "layerIds": ["ly_empathetic", "ly_concise", "ly_fact_checker", "ly_memory"]
+        },
+        "profile_2": {
+            "skillIds": ["sk_code", "sk_git", "sk_db", "sk_web_scrape", "sk_data_analysis"],
+            "layerIds": ["ly_cot", "ly_reflexion", "ly_code_optimizer", "ly_markdown", "ly_concise"]
+        },
+        "profile_3": {
+            "skillIds": ["sk_db", "sk_data_analysis", "sk_pdf_parse", "sk_web_scrape", "sk_search"],
+            "layerIds": ["ly_fact_checker", "ly_concise", "ly_multi_agent", "ly_markdown"]
+        },
+        "profile_4": {
+            "skillIds": ["sk_image_gen", "sk_translate", "sk_social", "sk_search", "sk_email"],
+            "layerIds": ["ly_sarcasm", "ly_shakespeare", "ly_empathetic", "ly_concise"]
+        },
+        "profile_5": {
+            "skillIds": ["sk_email", "sk_calendar", "sk_social", "sk_translate", "sk_search"],
+            "layerIds": ["ly_empathetic", "ly_concise", "ly_fact_checker", "ly_memory"]
+        },
+        "profile_6": {
+            "skillIds": ["sk_data_analysis", "sk_pdf_parse", "sk_db", "sk_search", "sk_web_scrape"],
+            "layerIds": ["ly_fact_checker", "ly_concise", "ly_cot", "ly_reflexion"]
+        },
+        "profile_7": {
+            "skillIds": ["sk_email", "sk_calendar", "sk_pdf_parse", "sk_translate", "sk_search"],
+            "layerIds": ["ly_empathetic", "ly_memory", "ly_concise", "ly_fact_checker"]
+        },
+        "profile_8": {
+            "skillIds": ["sk_git", "sk_code", "sk_web_scrape", "sk_search", "sk_db"],
+            "layerIds": ["ly_code_optimizer", "ly_concise", "ly_reflexion", "ly_multi_agent"]
+        },
+        "profile_9": {
+            "skillIds": ["sk_pdf_parse", "sk_search", "sk_translate", "sk_email", "sk_data_analysis"],
+            "layerIds": ["ly_fact_checker", "ly_concise", "ly_markdown", "ly_cot"]
+        },
+        "profile_10": {
+            "skillIds": ["sk_image_gen", "sk_search", "sk_data_analysis", "sk_pdf_parse", "sk_translate"],
+            "layerIds": ["ly_concise", "ly_empathetic", "ly_markdown", "ly_shakespeare"]
+        }
+    },
     "skills": [
         {
             "id": "sk_search",
