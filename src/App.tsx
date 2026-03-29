@@ -1,39 +1,6 @@
 import { useState, useEffect } from 'react'
-
-// Define the types based on data.json
-interface AgentProfile {
-  id: string
-  name: string
-  description: string
-}
-
-interface Skill {
-  id: string
-  name: string
-  category: string
-  description: string
-}
-
-interface Layer {
-  id: string
-  name: string
-  type: string
-  description: string
-}
-
-interface AgentData {
-  agentProfiles: AgentProfile[]
-  skills: Skill[]
-  layers: Layer[]
-}
-
-interface SavedAgent {
-  name: string
-  profileId: string
-  skillIds: string[]
-  layerIds: string[]
-  provider?: string
-}
+import type { AgentData, SavedAgent } from './shared/types'
+import { Button } from '@heroui/react'
 
 function App() {
   const [data, setData] = useState<AgentData | null>(null)
@@ -87,7 +54,7 @@ function App() {
     }, 8000)
 
     return () => clearInterval(analyticsInterval)
-  }, [])
+  }, [agentName])
 
   const fetchAPI = async () => {
     setLoading(true)
@@ -172,9 +139,9 @@ function App() {
         <h1>AI Agent Builder</h1>
         <p>Design your custom AI personality and capability set.</p>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <button onClick={fetchAPI} disabled={loading}>
+          <Button onClick={fetchAPI} isDisabled={loading}>
             {loading ? 'Fetching Configuration...' : 'Reload Configuration Data'}
-          </button>
+          </Button>
           <span style={{ fontSize: '0.9rem', color: '#666' }}>
             Session Active: {sessionTime}s
           </span>
