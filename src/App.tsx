@@ -1,410 +1,336 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from "react";
+import { DndContext } from "@dnd-kit/core";
+import type { DragEndEvent } from "@dnd-kit/core";
+import { ToastContainer, toast } from "react-toastify";
+import { motion } from "framer-motion";
+import Swal from "sweetalert2";
+import "react-toastify/dist/ReactToastify.css";
 
-// Define the types based on data.json
-interface AgentProfile {
-  id: string
-  name: string
-  description: string
-}
-
-interface Skill {
-  id: string
-  name: string
-  category: string
-  description: string
-}
-
-interface Layer {
-  id: string
-  name: string
-  type: string
-  description: string
-}
-
-interface AgentData {
-  agentProfiles: AgentProfile[]
-  skills: Skill[]
-  layers: Layer[]
-}
-
-interface SavedAgent {
-  name: string
-  profileId: string
-  skillIds: string[]
-  layerIds: string[]
-  provider?: string
-}
+import type { AgentData, SavedAgent } from "./agent-types";
+import { Header } from "./components/layout/Header";
+import { ConfigOptions } from "./components/builder/ConfigOptions";
+import { AgentPreview } from "./components/preview/AgentPreview";
+import { SavedAgentsSection } from "./components/saved/SavedAgentsSection";
+import { DeveloperAgent } from "./components/layout/DeveloperAgent";
+import { useBuilderHistory } from "./hooks/useBuilderHistory";
 
 function App() {
-  const [data, setData] = useState<AgentData | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [data, setData] = useState<AgentData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Selection states
-  const [selectedProfile, setSelectedProfile] = useState<string>('')
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([])
-  const [selectedLayers, setSelectedLayers] = useState<string[]>([])
+  const [selectedProfile, setSelectedProfile] = useState<string>("");
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [selectedLayers, setSelectedLayers] = useState<string[]>([]);
+  const [selectedProvider, setSelectedProvider] = useState<string>("");
+  const [agentName, setAgentName] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([]);
+  const [sessionTime, setSessionTime] = useState(0);
 
-  // Saving states
-  const [agentName, setAgentName] = useState('')
-  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
-  const [selectedProvider, setSelectedProvider] = useState<string>('')
+  // History Hook
+  const { canUndo, canRedo, undo, redo, saveToHistory } = useBuilderHistory({
+    profileId: "",
+    skillIds: [],
+    layerIds: [],
+  });
 
-  const handleDeleteAgent = (indexToRemove: number) => {
-    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-  }
+  const agentNameRef = useRef(agentName);
+  useEffect(() => {
+    agentNameRef.current = agentName;
+  }, [agentName]);
 
-  const [sessionTime, setSessionTime] = useState(0)
+  // Core Effects
+  useEffect(() => {
+    const interval = setInterval(() => setSessionTime((p) => p + 1), 1000);
+    const analytics = setInterval(() => {
+      console.log(
+        `[Heartbeat] Working on: "${agentNameRef.current || "Draft"}"`,
+      );
+    }, 8000);
+    return () => {
+      clearInterval(interval);
+      clearInterval(analytics);
+    };
+  }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setSessionTime(prev => prev + 1)
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    // Load saved agents from local storage on component mount
-    const saved = localStorage.getItem('savedAgents')
-    if (saved) {
+    const saved = localStorage.getItem("savedAgents");
+    if (saved)
       try {
-        setSavedAgents(JSON.parse(saved))
+        setSavedAgents(JSON.parse(saved));
       } catch (e) {
-        console.error('Failed to parse saved agents', e)
+        console.error(e);
       }
-    }
-  }, [])
-
-  useEffect(() => {
-    const analyticsInterval = setInterval(() => {
-      if (agentName !== '') {
-        console.log(`[Analytics Heartbeat] User is working on agent named: "${agentName}"`)
-      } else {
-        console.log(`[Analytics Heartbeat] User is working on an unnamed agent draft...`)
-      }
-    }, 8000)
-
-    return () => clearInterval(analyticsInterval)
-  }, [])
+  }, []);
 
   const fetchAPI = async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      // Simulate network delay and randomness (1 to 3 seconds)
-      const delay = Math.floor(Math.random() * 2000) + 1000
-      await new Promise((resolve) => setTimeout(resolve, delay))
-
-      const response = await fetch('/data.json')
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const jsonData: AgentData = await response.json()
-      setData(jsonData)
-    } catch (err: any) {
-      console.error('Error fetching data:', err)
-      setError(err.message || 'Failed to fetch agent data')
+      const delay = Math.floor(Math.random() * 1000) + 1000;
+      await new Promise((r) => setTimeout(r, delay));
+      const res = await fetch("/data.json");
+      if (!res.ok) throw new Error(`Status: ${res.status}`);
+      const jsonData: AgentData = await res.json();
+      setData(jsonData);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Fetch failed";
+      setError(msg);
+      toast.error(msg);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  // Fetch data on initial component mount
   useEffect(() => {
-    fetchAPI()
-  }, [])
+    fetchAPI();
+  }, []);
 
-  const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const layerId = e.target.value;
-    if (layerId && !selectedLayers.includes(layerId)) {
-      selectedLayers.push(layerId)
-      setSelectedLayers(selectedLayers)
-    }
-    e.target.value = ""; // Reset dropdown
+  // Handler Wrappers
+  const updateProfile = (id: string) => {
+    setSelectedProfile(id);
+    saveToHistory({
+      profileId: id,
+      skillIds: selectedSkills,
+      layerIds: selectedLayers,
+    });
+  };
 
-    fetchAPI()
-  }
+  const updateSkills = (update: string[] | ((prev: string[]) => string[])) => {
+    setSelectedSkills((prev) => {
+      const next = typeof update === "function" ? update(prev) : update;
+      saveToHistory({
+        profileId: selectedProfile,
+        skillIds: next,
+        layerIds: selectedLayers,
+      });
+      return next;
+    });
+  };
 
-  const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const skillId = e.target.value;
-    if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills([...selectedSkills, skillId]);
-    }
-    e.target.value = ""; // Reset dropdown
-
-    fetchAPI()
-  }
+  const updateLayers = (update: string[] | ((prev: string[]) => string[])) => {
+    setSelectedLayers((prev) => {
+      const next = typeof update === "function" ? update(prev) : update;
+      saveToHistory({
+        profileId: selectedProfile,
+        skillIds: selectedSkills,
+        layerIds: next,
+      });
+      return next;
+    });
+  };
 
   const handleSaveAgent = () => {
-    if (!agentName.trim()) {
-      alert('Please enter a name for your agent.')
-      return
+    if (!agentName.trim() || !selectedProfile) {
+      toast.error("Incomplete deployment configuration.");
+      return;
     }
-
     const newAgent: SavedAgent = {
       name: agentName,
       profileId: selectedProfile,
       skillIds: selectedSkills,
       layerIds: selectedLayers,
       provider: selectedProvider,
-    }
-
-    const updatedAgents = [...savedAgents, newAgent]
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-    setAgentName('')
-    alert(`Agent "${newAgent.name}" saved successfully!`)
-  }
+    };
+    const updated = [newAgent, ...savedAgents];
+    setSavedAgents(updated);
+    localStorage.setItem("savedAgents", JSON.stringify(updated));
+    setAgentName("");
+    toast.success(`Unit ${newAgent.name} commissioned.`, {
+      icon: <span>⚡</span>,
+    });
+  };
 
   const handleLoadAgent = (agent: SavedAgent) => {
-    setSelectedProfile(agent.profileId || '')
-    setSelectedSkills(agent.skillIds || [])
-    setSelectedLayers([...(agent.layerIds || [])])
-    setAgentName(agent.name)
-    setSelectedProvider(agent.provider || '')
-  }
+    setSelectedProfile(agent.profileId || "");
+    setSelectedSkills(agent.skillIds || []);
+    setSelectedLayers(agent.layerIds || []);
+    setAgentName(agent.name);
+    setSelectedProvider(agent.provider || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast.info(`Loaded: ${agent.name}`);
+  };
+
+  const handleDeleteAgent = (idx: number) => {
+    const updated = savedAgents.filter((_, i) => i !== idx);
+    setSavedAgents(updated);
+    localStorage.setItem("savedAgents", JSON.stringify(updated));
+    toast.error("Unit decommissioned.");
+  };
+
+  // SweetAlert2 Implementation for Fleet Decommissioning
+  const handleClearAll = () => {
+    Swal.fire({
+      title: "Decommission Fleet?",
+      text: "This protocol will terminate all active units and purge the database. This action is irreversible!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#4f46e5", // Indigo-600
+      cancelButtonColor: "#ef4444", // Red-500
+      confirmButtonText: "Yes, terminate fleet",
+      background: "#ffffff",
+      customClass: {
+        popup: "rounded-[2rem]",
+        confirmButton: "rounded-xl font-bold px-6 py-3",
+        cancelButton: "rounded-xl font-bold px-6 py-3",
+      },
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setSavedAgents([]);
+        localStorage.removeItem("savedAgents");
+        toast.error("Fleet database purged.");
+        Swal.fire({
+          title: "Purged!",
+          text: "The entire fleet has been decommissioned.",
+          icon: "success",
+          confirmButtonColor: "#4f46e5",
+          customClass: { popup: "rounded-[2rem]" },
+        });
+      }
+    });
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setIsDragging(false);
+    if (!over) return;
+    const [type, id] = (active.id as string).split(":");
+    if (
+      type === "skill" &&
+      over.id === "skills-drop" &&
+      !selectedSkills.includes(id)
+    ) {
+      updateSkills((prev) => [...prev, id]);
+      toast.success(`Integrated: ${active.data.current?.name}`, {
+        autoClose: 1000,
+      });
+    } else if (
+      type === "layer" &&
+      over.id === "layers-drop" &&
+      !selectedLayers.includes(id)
+    ) {
+      updateLayers((prev) => [...prev, id]);
+      toast.success(`Applied Filter: ${active.data.current?.name}`, {
+        autoClose: 1000,
+      });
+    }
+  };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', padding: '1rem', fontFamily: 'sans-serif' }}>
-      <header style={{ marginBottom: '2rem' }}>
-        <h1>AI Agent Builder</h1>
-        <p>Design your custom AI personality and capability set.</p>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <button onClick={fetchAPI} disabled={loading}>
-            {loading ? 'Fetching Configuration...' : 'Reload Configuration Data'}
-          </button>
-          <span style={{ fontSize: '0.9rem', color: '#666' }}>
-            Session Active: {sessionTime}s
-          </span>
-        </div>
-      </header>
+    <DndContext
+      onDragStart={() => setIsDragging(true)}
+      onDragEnd={handleDragEnd}
+    >
+      <div className="min-h-screen selection:bg-indigo-100 selection:text-indigo-900 pb-20 overflow-x-hidden">
+        <div className="max-w-7xl mx-auto px-6 pt-10">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Header
+              loading={loading}
+              onReload={fetchAPI}
+              sessionTime={sessionTime}
+            />
+          </motion.div>
 
-      <main style={{ display: 'flex', flexDirection: 'column', gap: '2rem', flex: 1 }}>
-        <div style={{ display: 'flex', gap: '2rem', flexDirection: 'row' }}>
-          {/* Left pane: Selections */}
-          <section style={{ flex: '1 1 50%', borderRight: '1px solid #ccc', paddingRight: '1rem' }}>
-            <h2>Configuration Options</h2>
-            {error && <div style={{ color: 'red', marginBottom: '1rem' }}>Error: {error}</div>}
-
-            {/* Show loading state explicitly */}
-            {loading && (
-              <div style={{ padding: '2rem', background: '#f0f8ff', border: '1px dashed #0066cc', marginBottom: '1rem' }}>
-                Fetching simulated API... (this takes 1-3 seconds to test loading states)
-              </div>
-            )}
-
-            {!data && !loading && !error && <p>No data loaded.</p>}
-
-            {data && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <div>
-                  <label htmlFor="profile-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Base Profile:</label>
-                  <select
-                    id="profile-select"
-                    value={selectedProfile}
-                    onChange={(e) => {
-                      setSelectedProfile(e.target.value)
-                      fetchAPI()
-                    }}
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="">-- Select a Profile --</option>
-                    {data.agentProfiles.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="skill-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Skill:</label>
-                  <select
-                    id="skill-select"
-                    onChange={handleSkillSelect}
-                    defaultValue=""
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="" disabled>-- Select a Skill to Add --</option>
-                    {data.skills.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name} ({s.category})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="layer-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Personality Layer:</label>
-                  <select
-                    id="layer-select"
-                    onChange={handleLayerSelect}
-                    defaultValue=""
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="" disabled>-- Select a Layer to Add --</option>
-                    {data.layers.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="provider-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>AI Provider:</label>
-                  <select
-                    id="provider-select"
-                    value={selectedProvider}
-                    onChange={(e) => setSelectedProvider(e.target.value)}
-                    style={{ width: '100%', padding: '0.5rem' }}
-                  >
-                    <option value="">-- Select an AI Provider --</option>
-                    {['Gemini', 'ChatGPT', 'Kimi', 'Claude', 'DeepSeek'].map((provider) => (
-                      <option key={provider} value={provider}>{provider}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* Right pane: Selected configuration preview */}
-          <section style={{ flex: '1 1 50%', paddingLeft: '1rem' }}>
-            <h2>Current Agent Configuration</h2>
-
-            <div style={{ background: '#f5f5f5', padding: '1rem', borderRadius: '8px', minHeight: '300px' }}>
-              <h3 style={{ marginTop: 0 }}>Profile</h3>
-              {selectedProfile && data ? (
-                <p>
-                  <strong>{data.agentProfiles.find(p => p.id === selectedProfile)?.name}</strong>:
-                  {' '}{data.agentProfiles.find(p => p.id === selectedProfile)?.description}
-                </p>
-              ) : (
-                <p style={{ color: '#888' }}>No profile selected.</p>
-              )}
-
-              <h3>Selected Skills</h3>
-              {selectedSkills.length > 0 && data ? (
-                <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedSkills.map(skillId => {
-                    const skill = data.skills.find(s => s.id === skillId);
-                    return (
-                      <li key={skillId} style={{ marginBottom: '0.5rem' }}>
-                        {skill?.name}
-                        <button
-                          onClick={() => setSelectedSkills(selectedSkills.filter(id => id !== skillId))}
-                          style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
-                        >
-                          Remove
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p style={{ color: '#888' }}>No skills added.</p>
-              )}
-
-              <h3>Selected Layers</h3>
-              {selectedLayers.length > 0 && data ? (
-                <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedLayers.map(layerId => {
-                    const layer = data.layers.find(l => l.id === layerId);
-                    return (
-                      <li key={layerId} style={{ marginBottom: '0.5rem' }}>
-                        {layer?.name}
-                        <button
-                          onClick={() => setSelectedLayers(selectedLayers.filter(id => id !== layerId))}
-                          style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
-                        >
-                          Remove
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p style={{ color: '#888' }}>No layers added.</p>
-              )}
-
-              <h3>Selected Provider</h3>
-              {selectedProvider ? (
-                <p><strong>{selectedProvider}</strong></p>
-              ) : (
-                <p style={{ color: '#888' }}>No provider selected.</p>
-              )}
-
-              <div style={{ marginTop: '2rem', borderTop: '1px solid #ddd', paddingTop: '1rem' }}>
-                <h3 style={{ marginTop: 0 }}>Save This Agent</h3>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <input
-                    type="text"
-                    placeholder="Enter agent name..."
-                    value={agentName}
-                    onChange={e => setAgentName(e.target.value)}
-                    style={{ flex: 1, padding: '0.5rem' }}
-                  />
-                  <button onClick={handleSaveAgent} style={{ padding: '0.5rem 1rem' }}>
-                    Save Agent
-                  </button>
-                </div>
-              </div>
+          {error && (
+            <div className="mb-8 p-6 bg-red-50 border border-red-100 rounded-3xl flex items-center gap-4 text-red-700 shadow-sm font-black uppercase tracking-tighter italic text-left">
+              Critical Error: {error}
             </div>
-          </section>
-        </div>
+          )}
 
-        {/* Bottom Panel: Saved Agents */}
-        {savedAgents.length > 0 && (
-          <section style={{ padding: '1.5rem', background: '#e0f7fa', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2 style={{ margin: 0 }}>Saved Agents</h2>
+          {!loading && (
+            <div className="flex gap-2 mb-6">
               <button
-                onClick={() => {
-                  if (confirm('Are you sure you want to clear all saved agents?')) {
-                    setSavedAgents([])
-                    localStorage.removeItem('savedAgents')
-                  }
-                }}
-                style={{ padding: '0.5rem 1rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                onClick={() =>
+                  undo(setSelectedProfile, setSelectedSkills, setSelectedLayers)
+                }
+                disabled={!canUndo}
+                className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-600 disabled:opacity-30 transition-all flex items-center gap-2 shadow-sm hover:bg-slate-50"
               >
-                Clear All
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+                  />
+                </svg>
+                Undo
+              </button>
+              <button
+                onClick={() =>
+                  redo(setSelectedProfile, setSelectedSkills, setSelectedLayers)
+                }
+                disabled={!canRedo}
+                className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-600 disabled:opacity-30 transition-all flex items-center gap-2 shadow-sm hover:bg-slate-50"
+              >
+                Redo
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 10h-10a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6"
+                  />
+                </svg>
               </button>
             </div>
-            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-              {savedAgents.map((agent, index) => (
-                <div key={index} style={{ padding: '1rem', background: 'white', borderRadius: '8px', border: '1px solid #b2ebf2', minWidth: '220px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                  <h3 style={{ marginTop: 0, color: '#006064' }}>{agent.name}</h3>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Profile:</strong> {data?.agentProfiles.find(p => p.id === agent.profileId)?.name || 'None Selected'}
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Skills:</strong> {agent.skillIds?.length || 0} included
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Layers:</strong> {agent.layerIds?.length || 0} included
-                  </p>
-                  <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Provider:</strong> {agent.provider || 'None'}
-                  </p>
-                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                    <button
-                      onClick={() => handleLoadAgent(agent)}
-                      style={{ flex: 1, padding: '0.5rem', background: '#00838f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                    >
-                      Load
-                    </button>
-                    <button
-                      onClick={() => handleDeleteAgent(index)}
-                      style={{ padding: '0.5rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
+          )}
+
+          <main className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+            <div className="lg:col-span-5 xl:col-span-4 h-[750px]">
+              <ConfigOptions
+                data={data}
+                loading={loading}
+                selectedProfile={selectedProfile}
+                setSelectedProfile={updateProfile}
+                selectedProvider={selectedProvider}
+                setSelectedProvider={setSelectedProvider}
+              />
             </div>
-          </section>
-        )}
-      </main>
-    </div>
-  )
+            <div className="lg:col-span-7 xl:col-span-8 h-[750px]">
+              <AgentPreview
+                data={data}
+                loading={loading}
+                selectedProfile={selectedProfile}
+                selectedSkills={selectedSkills}
+                selectedLayers={selectedLayers}
+                selectedProvider={selectedProvider}
+                agentName={agentName}
+                setAgentName={setAgentName}
+                setSelectedSkills={updateSkills}
+                setSelectedLayers={updateLayers}
+                onSave={handleSaveAgent}
+                isDragging={isDragging}
+              />
+            </div>
+          </main>
+
+          <SavedAgentsSection
+            savedAgents={savedAgents}
+            data={data}
+            onLoadAgent={handleLoadAgent}
+            onDeleteAgent={handleDeleteAgent}
+            onClearAll={handleClearAll}
+          />
+
+          <DeveloperAgent />
+        </div>
+        <ToastContainer position="top-right" theme="light" />
+      </div>
+    </DndContext>
+  );
 }
 
-export default App
+export default App;
