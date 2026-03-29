@@ -1,0 +1,24 @@
+---
+alwaysApply: true
+---
+# Agent Builder (project rules)
+
+## Stack
+- Vite + React 19 + TypeScript. Package manager: **Bun** (`bun add` / `bun install`). Styling: **Tailwind**. Drag-and-drop: **@dnd-kit** (core + sortable as needed).
+- Do not add new runtime deps without a clear need; prefer browser APIs and small hooks.
+
+## Data & performance
+- Load catalog (`/data.json`) **once** on mount plus an explicit **Reload** action. **Never** refetch the catalog on profile/skill/layer selection changes.
+- State updates must be **immutable** (no `.push` on state arrays). Fix stale `useEffect` closures — deps must match values read inside the effect.
+- Isolate **high-frequency timers** (e.g. session clock) in small components so the main builder tree does not re-render every tick unnecessarily.
+
+## Persistence
+- Saved agents: `localStorage` key `savedAgents`, JSON array. Prefer a **`version`** field and stable **`id` per saved agent** for keys and future migrations.
+- Validate / try-catch JSON parse; handle empty or corrupt storage gracefully.
+
+## UX / a11y
+- Keyboard-accessible DnD where reasonable (dnd-kit sensors). Visible focus, labels on controls.
+
+## Scope
+- Match existing patterns (imports, file layout). **Minimal, task-focused diffs** — no drive-by refactors or unsolicited new markdown docs.
+- `public/cv.pdf` is required for submission; do not remove or rename without replacing.
