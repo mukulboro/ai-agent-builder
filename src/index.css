@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
