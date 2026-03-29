@@ -68,8 +68,40 @@ For drag-and-drop interface:
 - `tailwindcss` - Styling framework
 - `@tailwindcss/vite` - Vite plugin for Tailwind v4
 
+## Working Rules (CRITICAL)
+
+These rules must be followed on every code change:
+
+1. **Explain Before Changing**: Always explain WHAT you're changing and WHY before modifying any file. This includes:
+   - What the current state is
+   - What needs to change
+   - Why this change is necessary
+   - How it fits into the larger architecture
+
+2. **One File At A Time**: Never modify multiple files in a single operation. Each file change must be:
+   - Explained individually
+   - Executed separately
+   - Verified before moving to next file
+
+3. **Design Reference**: Always reference DESIGN.md before making UI/styling changes to maintain aesthetic consistency.
+
 ## Commit Guidelines
 
+Use conventional commit format with logical chunks:
+
+```
+fix: remove stale useEffect dependency arrays
+fix: wrap expensive calculations in useMemo
+feat: add dnd-kit drag-and-drop to canvas
+feat: implement 3-panel layout with component library
+feat: add agent preview panel with live updates
+feat: add saved agents gallery
+style: apply terminal-themed design system
+chore: add CV to public folder
+```
+
+Commit rules:
 - Each bug fix should be a separate logical commit
-- UI redesign can be a larger commit after bugs are fixed
+- Each feature addition should be a separate commit
+- Style changes grouped together
 - Write clear commit messages explaining what was fixed/changed
