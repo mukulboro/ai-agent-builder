@@ -1,11 +1,7 @@
 import { useState, useEffect } from 'react'
 
 /**
- * Self-contained session timer component.
- *
- * Isolated in its own component so the 1-second state update
- * only triggers a re-render of this small subtree — not the
- * entire application.
+ * Self-contained session timer — isolated re-render scope.
  */
 export function SessionTimer() {
   const [sessionTime, setSessionTime] = useState(0)
@@ -17,9 +13,12 @@ export function SessionTimer() {
     return () => clearInterval(interval)
   }, [])
 
+  const mins = Math.floor(sessionTime / 60)
+  const secs = sessionTime % 60
+
   return (
-    <span style={{ fontSize: '0.9rem', color: '#666' }}>
-      Session Active: {sessionTime}s
+    <span className="text-xs tabular-nums text-text-muted">
+      {mins > 0 ? `${mins}m ${secs}s` : `${secs}s`}
     </span>
   )
 }

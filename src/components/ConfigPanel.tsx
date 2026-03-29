@@ -14,13 +14,15 @@ interface ConfigPanelProps {
   onProviderChange: (provider: string) => void
 }
 
-/**
- * Left pane — all configuration dropdowns.
- *
- * Skill & Layer selects are controlled locally so React handles
- * the reset back to placeholder after each selection.
- * Parent receives clean IDs via onSkillAdd / onLayerAdd.
- */
+function SkeletonBlock() {
+  return (
+    <div className="space-y-3">
+      <div className="skeleton h-4 w-24" />
+      <div className="skeleton h-9 w-full" />
+    </div>
+  )
+}
+
 export function ConfigPanel({
   data,
   loading,
@@ -32,7 +34,6 @@ export function ConfigPanel({
   onLayerAdd,
   onProviderChange,
 }: ConfigPanelProps) {
-  // Local controlled values — ephemeral UI state for dropdown reset
   const [skillSelectValue, setSkillSelectValue] = useState('')
   const [layerSelectValue, setLayerSelectValue] = useState('')
 
@@ -40,7 +41,7 @@ export function ConfigPanel({
     const skillId = e.target.value
     if (skillId) {
       onSkillAdd(skillId)
-      setSkillSelectValue('') // Reset dropdown via React state
+      setSkillSelectValue('')
     }
   }
 
@@ -48,124 +49,81 @@ export function ConfigPanel({
     const layerId = e.target.value
     if (layerId) {
       onLayerAdd(layerId)
-      setLayerSelectValue('') // Reset dropdown via React state
+      setLayerSelectValue('')
     }
   }
-  return (
-    <section style={{ flex: '1 1 50%', borderRight: '1px solid #ccc', paddingRight: '1rem' }}>
-      <h2>Configuration Options</h2>
-      {error && <div style={{ color: 'red', marginBottom: '1rem' }}>Error: {error}</div>}
 
-      {/* Show loading state explicitly */}
-      {loading && (
-        <div
-          style={{
-            padding: '2rem',
-            background: '#f0f8ff',
-            border: '1px dashed #0066cc',
-            marginBottom: '1rem',
-          }}
-        >
-          Fetching simulated API... (this takes 1-3 seconds to test loading states)
+  return (
+    <section className="flex-1 rounded-xl border border-border bg-surface p-5 shadow-sm lg:max-w-md">
+      <h2 className="font-display text-lg font-semibold tracking-tight text-text">
+        Configuration
+      </h2>
+
+      {error && (
+        <div className="mt-4 rounded-lg border border-red-800 bg-red-900/20 px-4 py-3 text-sm text-error" role="alert">
+          {error}
         </div>
       )}
 
-      {!data && !loading && !error && <p>No data loaded.</p>}
+      {loading && (
+        <div className="mt-5 space-y-5">
+          <SkeletonBlock />
+          <SkeletonBlock />
+          <SkeletonBlock />
+          <SkeletonBlock />
+        </div>
+      )}
 
-      {data && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          {/* Base Profile */}
+      {!data && !loading && !error && (
+        <p className="mt-5 text-sm text-text-muted">No data loaded.</p>
+      )}
+
+      {data && !loading && (
+        <div className="mt-5 space-y-5">
           <div>
-            <label
-              htmlFor="profile-select"
-              style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}
-            >
-              Base Profile:
+            <label htmlFor="profile-select" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              Base Profile
             </label>
-            <select
-              id="profile-select"
-              value={selectedProfile}
-              onChange={(e) => onProfileChange(e.target.value)}
-              style={{ width: '100%', padding: '0.5rem' }}
-            >
-              <option value="">-- Select a Profile --</option>
+            <select id="profile-select" value={selectedProfile} onChange={(e) => onProfileChange(e.target.value)} className="w-full">
+              <option value="">Select a profile...</option>
               {data.agentProfiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
+                <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </select>
           </div>
 
-          {/* Skills */}
           <div>
-            <label
-              htmlFor="skill-select"
-              style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}
-            >
-              Add Skill:
+            <label htmlFor="skill-select" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              Add Skill
             </label>
-            <select
-              id="skill-select"
-              value={skillSelectValue}
-              onChange={handleSkillChange}
-              style={{ width: '100%', padding: '0.5rem' }}
-            >
-              <option value="" disabled>
-                -- Select a Skill to Add --
-              </option>
+            <select id="skill-select" value={skillSelectValue} onChange={handleSkillChange} className="w-full">
+              <option value="" disabled>Select a skill to add...</option>
               {data.skills.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.category})
-                </option>
+                <option key={s.id} value={s.id}>{s.name} ({s.category})</option>
               ))}
             </select>
           </div>
 
-          {/* Personality Layers */}
           <div>
-            <label
-              htmlFor="layer-select"
-              style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}
-            >
-              Add Personality Layer:
+            <label htmlFor="layer-select" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              Add Personality Layer
             </label>
-            <select
-              id="layer-select"
-              value={layerSelectValue}
-              onChange={handleLayerChange}
-              style={{ width: '100%', padding: '0.5rem' }}
-            >
-              <option value="" disabled>
-                -- Select a Layer to Add --
-              </option>
+            <select id="layer-select" value={layerSelectValue} onChange={handleLayerChange} className="w-full">
+              <option value="" disabled>Select a layer to add...</option>
               {data.layers.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name} ({l.type})
-                </option>
+                <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
               ))}
             </select>
           </div>
 
-          {/* AI Provider */}
           <div>
-            <label
-              htmlFor="provider-select"
-              style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}
-            >
-              AI Provider:
+            <label htmlFor="provider-select" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              AI Provider
             </label>
-            <select
-              id="provider-select"
-              value={selectedProvider}
-              onChange={(e) => onProviderChange(e.target.value)}
-              style={{ width: '100%', padding: '0.5rem' }}
-            >
-              <option value="">-- Select an AI Provider --</option>
+            <select id="provider-select" value={selectedProvider} onChange={(e) => onProviderChange(e.target.value)} className="w-full">
+              <option value="">Select a provider...</option>
               {AI_PROVIDERS.map((provider) => (
-                <option key={provider} value={provider}>
-                  {provider}
-                </option>
+                <option key={provider} value={provider}>{provider}</option>
               ))}
             </select>
           </div>

@@ -1,1 +1,141 @@
 @import 'tailwindcss';
+
+/* ── Dark Ops Dashboard Theme ─────────────────────────── */
+@theme {
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+
+  /* Primary — indigo, bumped brighter for dark contrast */
+  --color-primary-50: #1e1b4b;
+  --color-primary-100: #272362;
+  --color-primary-200: #3730a3;
+  --color-primary-500: #818cf8;
+  --color-primary-600: #6366f1;
+  --color-primary-700: #4f46e5;
+
+  /* Surfaces */
+  --color-surface: #0f1117;
+  --color-surface-alt: #080a0f;
+  --color-surface-hover: #1a1d27;
+  --color-surface-elevated: #141720;
+
+  /* Borders */
+  --color-border: #1e2231;
+  --color-border-strong: #2d3348;
+
+  /* Text */
+  --color-text: #e2e8f0;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+
+  /* Semantic — brighter for dark bg */
+  --color-success: #34d399;
+  --color-error: #f87171;
+  --color-warning: #fbbf24;
+
+  /* Chip colors — deep bg, bright text */
+  --color-chip-action: #172554;
+  --color-chip-action-text: #60a5fa;
+  --color-chip-info: #422006;
+  --color-chip-info-text: #fbbf24;
+  --color-chip-reasoning: #2e1065;
+  --color-chip-reasoning-text: #a78bfa;
+  --color-chip-personality: #500724;
+  --color-chip-personality-text: #f472b6;
+  --color-chip-context: #022c22;
+  --color-chip-context-text: #34d399;
+  --color-chip-formatting: #1e1b4b;
+  --color-chip-formatting-text: #a5b4fc;
+
+  /* DnD */
+  --color-glow: #6366f180;
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+/* ── Base ──────────────────────────────────────────────── */
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Interactive elements ──────────────────────────────── */
+button,
+select,
+[role='button'] {
+  cursor: pointer;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--color-surface-alt); }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 4px; }
+
+/* ── Focus ring ────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Shared form controls ──────────────────────────────── */
+select,
+input[type='text'] {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.75rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+select:hover,
+input[type='text']:hover {
+  border-color: var(--color-border-strong);
+}
+
+select:focus,
+input[type='text']:focus {
+  border-color: var(--color-primary-500);
+  box-shadow: 0 0 0 3px var(--color-primary-100);
+  outline: none;
+}
+
+/* ── Skeleton pulse ────────────────────────────────────── */
+@keyframes shimmer {
+  0% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+  100% { opacity: 0.4; }
+}
+
+.skeleton {
+  animation: shimmer 1.5s ease-in-out infinite;
+  background-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* ── Drag-and-drop ─────────────────────────────────────── */
+.drag-handle { cursor: grab; }
+.drag-handle:active { cursor: grabbing; }
+
+.chip-overlay {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--color-primary-500);
+  border-radius: 9999px;
+}
+
+/* ── Reduced motion ────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
