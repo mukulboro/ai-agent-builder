@@ -8,31 +8,30 @@ type: project
 
 ## Project Goal
 
-Transform a buggy, unstyled React scaffold into a polished, performant, visually striking AI Agent Builder with drag-and-drop interface.
+Transform a buggy, unstyled React scaffold into a polished, performant, drag-and-drop AI Agent Builder with Zustand state management.
 
 ---
 
-## Phase 1: Bug Analysis & Documentation ✅
+## Phase 1: Bug Analysis & Documentation ✅ COMPLETE
 
-**Status**: Complete
-
-Documented all intentional bugs and performance issues found in the original codebase. See BUGS.md for details.
+- [x] Document intentional bugs in BUGS.md
+- [x] Create AGENTS.md with project rules
+- [x] Create DESIGN.md with design reference
+- [x] Setup husky git hooks
 
 ---
 
-## Phase 2: Bug Fixes
+## Phase 2: Bug Fixes (CURRENT)
 
-**Status**: Pending
+**Status**: In Progress
 
 Fix each documented bug systematically:
 
-| Bug | Status | Description |
-|-----|--------|-------------|
-| #1 - State Mutation | ⬜ Pending | Direct mutation of selectedLayers array |
-| #2 - Unnecessary Refetch | ⬜ Pending | fetchAPI() called on every selection |
-| #3 - Stale Closure | ⬜ Pending | Analytics interval captures stale agentName |
-| #4 - Missing Dependencies | ⬜ Pending | useEffect dependency arrays incorrect |
-| #5 - Inefficient Finds | ⬜ Pending | Multiple .find() calls for same item |
+- [ ] #1 - State Mutation (`src/App.tsx:121-123`) — Direct mutation of selectedLayers array
+- [ ] #2 - Unnecessary Refetch (`src/App.tsx:126,137,209`) — fetchAPI() called on every selection
+- [ ] #3 - Stale Closure (`src/App.tsx:80-90`) — Analytics interval captures stale agentName
+- [ ] #4 - Missing Dependencies — useEffect dependency arrays incorrect
+- [ ] #5 - Inefficient Finds — Multiple .find() calls for same item
 
 ---
 
@@ -42,51 +41,57 @@ Fix each documented bug systematically:
 
 Extract components and establish proper file structure:
 
-- Create `src/components/` directory structure
-- Create `src/hooks/` for custom hooks (useAgentData, useLocalStorage)
-- Create `src/types/` for centralized type definitions
-- Create `src/utils/` for helper functions
+- [ ] Create `src/types/index.ts` — Centralized TypeScript interfaces
+- [ ] Create `src/hooks/` — Custom hooks (useAgentData)
+- [ ] Create `src/store/index.ts` — Zustand store for agent state
+- [ ] Create `src/utils/` — Helper functions
 
 ---
 
-## Phase 4: Install Dependencies
+## Phase 4: Dependencies ✅ COMPLETE
 
-**Status**: Pending
-
-Add required packages for redesign:
-
-```bash
-bun add @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities tailwindcss
-bun add -d @tailwindcss/vite
-```
+- [x] Install @dnd-kit packages (core, sortable, utilities)
+- [x] Install Tailwind CSS v4 + Vite plugin
+- [x] Configure vite.config.ts
+- [x] Add Zustand state management
 
 ---
 
-## Phase 5: UI Design & Implementation
+## Phase 5: UI Implementation
 
 **Status**: Pending
 
-Design a distinctive, memorable drag-and-drop interface:
+### Design Decisions (from Figma annotations)
 
-### Design Direction
-**Aesthetic**: Industrial/utilitarian with refined edges - think "configuration terminal" meets modern dashboard
+| Decision | Choice | Reason |
+|----------|--------|--------|
+| Layout | Desktop-first 3-panel | Requires min ~900px, stacks below 768px |
+| DnD Library | dnd-kit over RBD | Actively maintained, React 18+, better a11y |
+| State | Zustand over prop drilling | Preview is 3 levels deep from Canvas |
+| Provider | Dropdown, not chip | Only one provider active at a time |
 
-**Key Features**:
-- Drag-and-drop canvas for assembling agent components
-- Visual "building blocks" metaphor - skills/layers as draggable chips
-- Real-time preview panel showing assembled agent
-- Smooth animations on drag operations
-- Responsive layout for mobile/desktop
+### Color Encoding
+- **Blue** = Profiles
+- **Teal** = Skills
+- **Purple** = Layers
 
-**Typography**: Distinctive geometric/technical fonts
-- Display: JetBrains Mono or IBM Plex Mono (code-like feel)
-- Body: DM Sans or Outfit (clean, modern)
+### Implementation Tasks
 
-**Color Palette**:
-- Dark theme with neon accent (cyberpunk-lite)
-- Primary: Deep charcoal backgrounds
-- Accent: Electric cyan or vivid green for interactions
-- Cards: Slightly elevated dark surfaces
+- [ ] Create `src/components/ComponentLibrary.tsx` — Draggable chip sources
+- [ ] Create `src/components/DraggableChip.tsx` — Individual draggable item
+- [ ] Create `src/components/AssemblyCanvas.tsx` — Drop slots with dot-grid background
+- [ ] Create `src/components/DropSlot.tsx` — Typed drop zones (empty/filled states)
+- [ ] Create `src/components/AgentPreview.tsx` — Live read-only output panel
+- [ ] Create `src/components/SavedAgentsGallery.tsx` — Horizontal scroll cards
+- [ ] Create `src/components/Header.tsx` — Terminal-style header
+
+### Interaction States to Implement
+- [ ] Drag start — Chip lifts, slot highlights
+- [ ] Hover slot — Border brightens, accept indicator
+- [ ] Drop — Chip snaps in, preview updates instantly
+- [ ] Wrong type drop — Chip returns, slot shakes
+- [ ] Remove chip — × on hover, returns to library
+- [ ] Save — Button pulses green, card appears in gallery
 
 ---
 
@@ -94,18 +99,35 @@ Design a distinctive, memorable drag-and-drop interface:
 
 **Status**: Pending
 
-- Add micro-interactions and animations
-- Ensure accessibility (keyboard navigation, screen reader)
-- Test responsive behavior
-- Add CV.pdf to public folder
-- Final performance audit
+- [ ] Add CV.pdf to public folder
+- [ ] Ensure accessibility (keyboard navigation, ARIA labels)
+- [ ] Test responsive breakpoints
+- [ ] Final performance audit
+- [ ] Update documentation
+
+---
+
+## Commit Sequence
+
+Follow conventional commit format in this order:
+
+1. `fix: remove stale useEffect dependency arrays`
+2. `fix: wrap expensive calculations in useMemo`
+3. `feat: add Zustand store for agent state`
+4. `feat: add dnd-kit drag-and-drop to canvas`
+5. `feat: implement 3-panel layout with component library`
+6. `feat: add agent preview panel with live updates`
+7. `feat: add saved agents gallery`
+8. `style: apply terminal-themed design system`
+9. `chore: add CV to public folder`
 
 ---
 
 ## How to Apply
 
 When working on this project:
-1. Always reference BUGS.md before making code changes
-2. Update this plan after completing each phase
-3. Mark individual tasks as complete when done
+1. Reference BUGS.md before making code changes
+2. Reference DESIGN.md for UI/styling decisions
+3. Update checkboxes in this plan after completing tasks
 4. Follow AGENTS.md conventions for code structure
+5. Use TaskCreate tool for active progress tracking

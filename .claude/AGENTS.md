@@ -48,25 +48,33 @@ This is an AI Agent Profile Builder - a React application that allows users to c
 ```
 src/
 ├── components/          # Reusable UI components
-│   ├── AgentBuilder/    # Main builder component
-│   ├── DraggableItem/   # Drag-and-drop items
-│   ├── DropZone/        # Target areas for drops
-│   └── SavedAgents/     # Saved agent cards
+│   ├── ComponentLibrary.tsx  # Draggable chip sources
+│   ├── DraggableChip.tsx     # Individual draggable item
+│   ├── AssemblyCanvas.tsx    # Drop slots with dot-grid
+│   ├── DropSlot.tsx          # Typed drop zones
+│   ├── AgentPreview.tsx      # Live read-only output
+│   ├── SavedAgentsGallery.tsx # Horizontal scroll cards
+│   └── Header.tsx            # Terminal-style header
 ├── hooks/               # Custom React hooks
+│   └── useAgentData.ts  # Data fetching hook
+├── store/               # Zustand state management
+│   └── index.ts         # Agent store
 ├── types/               # TypeScript type definitions
+│   └ index.ts           # Centralized interfaces
 ├── utils/               # Helper functions
 ├── App.tsx              # Main app entry
 └── index.css            # Global styles (Tailwind)
 ```
 
-## Dependencies to Add
+## Dependencies
 
-For drag-and-drop interface:
+Core dependencies (installed):
 - `@dnd-kit/core` - Core drag-and-drop
 - `@dnd-kit/sortable` - Sortable lists
 - `@dnd-kit/utilities` - DnD helpers
-- `tailwindcss` - Styling framework
-- `@tailwindcss/vite` - Vite plugin for Tailwind v4
+- `tailwindcss` - CSS framework v4
+- `@tailwindcss/vite` - Vite plugin for Tailwind
+- `zustand` - State management
 
 ## Working Rules (CRITICAL)
 
