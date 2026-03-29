@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -8,39 +8,76 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
-import { useState } from 'react'
 import { Loader2, AlertTriangle } from 'lucide-react'
 import { AgentBuilderProvider, useAgentBuilder } from './context/AgentBuilderContext'
 import { useAgentData } from './hooks/useAgentData'
+import { AI_PROVIDERS } from './types'
 import { Header } from './components/Header'
 import { ComponentLibrary } from './components/ComponentLibrary'
 import { AgentWorkspace } from './components/AgentWorkspace'
 import { SavedAgents } from './components/SavedAgents'
 import { ToastContainer } from './components/Toast'
+import { CVPage } from './components/CVPage'
 
 function DragOverlayContent({
   activeId,
+  activeType,
   data,
 }: {
   activeId: string | null
+  activeType: string | null
   data: import('./types').AgentData
 }) {
-  if (!activeId) return null
+  if (!activeId || !activeType) return null
 
-  const skill = data.skills.find((s) => s.id === activeId)
-  if (skill) {
+  if (activeType === 'profile') {
+    const profile = data.agentProfiles.find((p) => p.id === activeId)
+    if (!profile) return null
     return (
-      <div className="px-4 py-2.5 rounded-xl glass-card border-skill/40 shadow-xl shadow-skill/20 text-sm font-medium text-text-primary cursor-grabbing max-w-[200px]">
+      <div
+        className="px-4 py-2.5 rounded-xl glass-card shadow-xl text-sm font-medium text-text-primary cursor-grabbing max-w-[220px]"
+        style={{ borderColor: 'rgba(139,92,246,0.4)', boxShadow: '0 8px 24px rgba(139,92,246,0.25)' }}
+      >
+        {profile.name}
+      </div>
+    )
+  }
+
+  if (activeType === 'skill') {
+    const skill = data.skills.find((s) => s.id === activeId)
+    if (!skill) return null
+    return (
+      <div
+        className="px-4 py-2.5 rounded-xl glass-card shadow-xl text-sm font-medium text-text-primary cursor-grabbing max-w-[220px]"
+        style={{ borderColor: 'rgba(245,158,11,0.4)', boxShadow: '0 8px 24px rgba(245,158,11,0.2)' }}
+      >
         {skill.name}
       </div>
     )
   }
 
-  const layer = data.layers.find((l) => l.id === activeId)
-  if (layer) {
+  if (activeType === 'layer') {
+    const layer = data.layers.find((l) => l.id === activeId)
+    if (!layer) return null
     return (
-      <div className="px-4 py-2.5 rounded-xl glass-card border-layer/40 shadow-xl shadow-layer/20 text-sm font-medium text-text-primary cursor-grabbing max-w-[200px]">
+      <div
+        className="px-4 py-2.5 rounded-xl glass-card shadow-xl text-sm font-medium text-text-primary cursor-grabbing max-w-[220px]"
+        style={{ borderColor: 'rgba(236,72,153,0.4)', boxShadow: '0 8px 24px rgba(236,72,153,0.2)' }}
+      >
         {layer.name}
+      </div>
+    )
+  }
+
+  if (activeType === 'provider') {
+    const provider = AI_PROVIDERS.find((p) => p.id === activeId)
+    if (!provider) return null
+    return (
+      <div
+        className="px-4 py-2.5 rounded-xl glass-card shadow-xl text-sm font-medium text-text-primary cursor-grabbing max-w-[220px]"
+        style={{ borderColor: `${provider.color}50`, boxShadow: `0 8px 24px ${provider.color}30` }}
+      >
+        {provider.name}
       </div>
     )
   }
@@ -52,6 +89,8 @@ function AppContent() {
   const { data, loading, error, refetch } = useAgentData()
   const { dispatch } = useAgentBuilder()
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [activeType, setActiveType] = useState<string | null>(null)
+  const [showCV, setShowCV] = useState(false)
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -61,31 +100,44 @@ function AppContent() {
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
     setActiveId(event.active.id as string)
+    setActiveType((event.active.data.current?.type as string) ?? null)
   }, [])
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
       setActiveId(null)
+      setActiveType(null)
       const { active, over } = event
       if (!over) return
+
       const itemType = active.data.current?.type as string
       const itemId = active.id as string
+
+      if (over.id === 'profile-zone' && itemType === 'profile') {
+        dispatch({ type: 'SET_PROFILE', payload: itemId })
+      }
       if (over.id === 'skills-zone' && itemType === 'skill') {
         dispatch({ type: 'ADD_SKILL', payload: itemId })
       }
       if (over.id === 'layers-zone' && itemType === 'layer') {
         dispatch({ type: 'ADD_LAYER', payload: itemId })
       }
+      if (over.id === 'provider-zone' && itemType === 'provider') {
+        dispatch({ type: 'SET_PROVIDER', payload: itemId })
+      }
     },
     [dispatch],
   )
 
-  const handleDragCancel = useCallback(() => setActiveId(null), [])
+  const handleDragCancel = useCallback(() => {
+    setActiveId(null)
+    setActiveType(null)
+  }, [])
 
   const overlayContent = useMemo(() => {
     if (!data || !activeId) return null
-    return <DragOverlayContent activeId={activeId} data={data} />
-  }, [activeId, data])
+    return <DragOverlayContent activeId={activeId} activeType={activeType} data={data} />
+  }, [activeId, activeType, data])
 
   if (loading && !data) {
     return (
@@ -131,6 +183,10 @@ function AppContent() {
 
   if (!data) return null
 
+  if (showCV) {
+    return <CVPage onBack={() => setShowCV(false)} />
+  }
+
   return (
     <DndContext
       sensors={sensors}
@@ -141,7 +197,7 @@ function AppContent() {
       {/* Full-height wrapper — bg.png shows through all transparent panels */}
       <div className="flex flex-col min-h-screen">
         {/* Sticky glass header */}
-        <Header loading={loading} onRefetch={refetch} />
+        <Header loading={loading} onRefetch={refetch} onViewCV={() => setShowCV(true)} />
 
         {/* Two-column main — both panels are glass-panel */}
         <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">

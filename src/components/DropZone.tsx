@@ -34,7 +34,7 @@ export const DropZone = memo(function DropZone({ id, label, icon, children, isEm
             : isEmpty
               ? 'transparent'
               : 'rgba(15,40,62,0.18)',
-          minHeight: '72px',
+          minHeight: isEmpty ? '64px' : undefined,
           boxShadow: isOver ? 'inset 0 0 20px rgba(139,92,246,0.06)' : 'none',
         }}
       >
@@ -44,7 +44,9 @@ export const DropZone = memo(function DropZone({ id, label, icon, children, isEm
             style={{ color: isOver ? '#a78bfa' : '#5a7a90' }}
           >
             <p className="text-xs">
-              {isOver ? 'Release to add!' : `Drag ${label.toLowerCase()} here or click to add`}
+              {isOver
+                ? 'Release to add!'
+                : `Drag & drop or click to select ${label.toLowerCase()}`}
             </p>
           </div>
         ) : (

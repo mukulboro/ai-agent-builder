@@ -13,7 +13,7 @@ export const ToastContainer = memo(function ToastContainer() {
   if (state.toasts.length === 0) return null
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm">
+    <div className="fixed top-20 right-6 z-50 flex flex-col gap-2 max-w-sm">
       {state.toasts.map((toast) => {
         const { icon: Icon, color } = TOAST_CONFIG[toast.type]
         return (

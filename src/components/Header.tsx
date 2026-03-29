@@ -1,5 +1,5 @@
 import { memo, useState, useEffect } from 'react'
-import { Bot, RefreshCw } from 'lucide-react'
+import { Bot, RefreshCw, FileUser } from 'lucide-react'
 
 function SessionTimer() {
   const [seconds, setSeconds] = useState(0)
@@ -23,9 +23,10 @@ function SessionTimer() {
 interface HeaderProps {
   loading: boolean
   onRefetch: () => void
+  onViewCV: () => void
 }
 
-export const Header = memo(function Header({ loading, onRefetch }: HeaderProps) {
+export const Header = memo(function Header({ loading, onRefetch, onViewCV }: HeaderProps) {
   return (
     <header
       className="flex items-center justify-between px-6 py-3 sticky top-0 z-50 border-b"
@@ -59,7 +60,7 @@ export const Header = memo(function Header({ loading, onRefetch }: HeaderProps) 
       </div>
 
       {/* Right controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <div
           className="flex items-center gap-2 px-3 py-1.5 rounded-full"
           style={{
@@ -70,6 +71,18 @@ export const Header = memo(function Header({ loading, onRefetch }: HeaderProps) 
           <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
           <SessionTimer />
         </div>
+
+        <button
+          onClick={onViewCV}
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-white text-xs font-semibold transition-all hover:opacity-90 active:scale-95"
+          style={{
+            background: 'linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%)',
+            boxShadow: '0 4px 14px rgba(139,92,246,0.30)',
+          }}
+        >
+          <FileUser className="w-3.5 h-3.5" />
+          Review My CV
+        </button>
 
         <button
           onClick={onRefetch}
