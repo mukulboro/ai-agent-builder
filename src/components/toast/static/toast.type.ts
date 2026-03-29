@@ -1,0 +1,1 @@
+export type ToastProps = {variant: 'success' | 'error', setToast: (toast: null) => void, toast: {message: string, variant: 'success' | 'error'}}
