@@ -2,7 +2,7 @@
 import { IconCheck, IconInbox, IconWarning } from '../../svgs/svgs.view'
 import type { ToastProps } from './static/toast.type'
 
-export const Toast = ({setToast,toast}: ToastProps) => {
+export const Toast = ({ setToast, toast }: ToastProps) => {
   if (!toast) return null
   return (
     <div
@@ -10,16 +10,16 @@ export const Toast = ({setToast,toast}: ToastProps) => {
       role="status"
     >
       <div
-        className={`flex max-w-md items-start gap-3 rounded-2xl border px-4 py-3 shadow-lg shadow-slate-900/10 ${
+        className={`flex max-w-md items-start gap-3 rounded-2xl border px-4 py-3 shadow-lg shadow-neutral-900/10 ${
           toast.variant === 'success'
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
-            : 'border-rose-200 bg-rose-50 text-rose-950'
+            ? 'border-success-200 bg-success-50 text-success-950'
+            : 'border-danger-200 bg-danger-50 text-danger-950'
         }`}
       >
         {toast.variant === 'success' ? (
-          <IconCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+          <IconCheck className="mt-0.5 h-5 w-5 shrink-0 text-success-600" />
         ) : (
-          <IconWarning className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+          <IconWarning className="mt-0.5 h-5 w-5 shrink-0 text-danger-600" />
         )}
         <p className="text-sm font-medium leading-snug">{toast.message}</p>
         <button

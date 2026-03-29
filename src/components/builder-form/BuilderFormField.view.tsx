@@ -4,9 +4,9 @@ import {
 } from '../../helper/Common.tailwind'
 import type { BuilderFormFieldProps } from './static/builderFormField.type'
 
-const ERROR_UNDER_LABEL_CLASS = 'mt-1 text-xs font-medium text-rose-600'
-const ERROR_UNDER_CONTROL_CLASS = 'text-xs font-medium text-rose-600'
-const HINT_CLASS = 'mt-1 text-xs text-slate-500'
+const ERROR_UNDER_LABEL_CLASS = 'mt-1 text-xs font-medium text-danger-600'
+const ERROR_UNDER_CONTROL_CLASS = 'text-xs font-medium text-danger-600'
+const HINT_CLASS = 'mt-1 text-xs text-neutral-500'
 
 function mergeControlGroupClasses(
   layoutClass: string,

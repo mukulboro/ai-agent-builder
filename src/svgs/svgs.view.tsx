@@ -84,17 +84,17 @@ export  function Chip({
     onRemove: () => void
   }) {
     return (
-      <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 pl-3 pr-1 py-1 text-sm text-indigo-950 shadow-sm">
+      <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-accent-200/80 bg-accent-50 pl-3 pr-1 py-1 text-sm text-accent-950 shadow-sm">
         <span className="min-w-0 truncate font-medium">{label}</span>
         {sub ? (
-          <span className="shrink-0 rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-600">
+          <span className="shrink-0 rounded-md bg-surface/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-600">
             {sub}
           </span>
         ) : null}
         <button
           type="button"
           onClick={onRemove}
-          className="ml-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-indigo-500 transition hover:bg-indigo-200/50 hover:text-indigo-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="ml-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-accent-500 transition hover:bg-accent-200/50 hover:text-accent-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
           aria-label={`Remove ${label}`}
         >
           <IconX className="h-3.5 w-3.5" />

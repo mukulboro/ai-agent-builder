@@ -2,22 +2,27 @@ import type { LibraryProps } from './static/library.type'
 import { btnDanger, btnPrimary } from '../../helper/Common.tailwind'
 import { IconInbox } from '../../svgs/svgs.view'
 
-const Library = ({savedAgents, setConfirmDialog, handleLoadAgent, data}: LibraryProps) => {
-    if (!savedAgents) return null
+const Library = ({
+  savedAgents,
+  setConfirmDialog,
+  handleLoadAgent,
+  data,
+}: LibraryProps) => {
+  if (!savedAgents) return null
   return (
     <section
-      className="mt-10 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-indigo-50/50 via-white to-slate-50 p-6 shadow-sm sm:p-8"
+      className="mt-10 rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-accent-50/50 via-surface to-neutral-50 p-6 shadow-sm sm:p-8"
       aria-labelledby="library-heading"
     >
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2
             id="library-heading"
-            className="text-lg font-bold text-slate-900"
+            className="text-lg font-bold text-neutral-900"
           >
             Agent library
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-neutral-600">
             {savedAgents.length === 0
               ? 'Saved presets appear here for quick load.'
               : `${savedAgents.length} saved preset${savedAgents.length === 1 ? '' : 's'}`}
@@ -34,10 +39,10 @@ const Library = ({savedAgents, setConfirmDialog, handleLoadAgent, data}: Library
         )}
       </div>
       {savedAgents.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-200 bg-white/60 py-16 text-center">
-          <IconInbox className="mb-3 h-11 w-11 text-slate-300" />
-          <p className="font-medium text-slate-700">No saved agents yet</p>
-          <p className="mt-1 max-w-md text-sm text-slate-500">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-neutral-200 bg-surface/60 py-16 text-center">
+          <IconInbox className="mb-3 h-11 w-11 text-neutral-300" />
+          <p className="font-medium text-neutral-700">No saved agents yet</p>
+          <p className="mt-1 max-w-md text-sm text-neutral-500">
             When you save from the preview panel, cards will show up here so
             you can reload a full configuration in one click.
           </p>
@@ -47,36 +52,35 @@ const Library = ({savedAgents, setConfirmDialog, handleLoadAgent, data}: Library
           {savedAgents.map((agent) => (
             <article
               key={agent.id}
-              className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:shadow-md"
+              className="flex flex-col rounded-2xl border border-neutral-200/90 bg-surface p-5 shadow-sm transition hover:shadow-md"
             >
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-neutral-900">
                 {agent.name}
               </h3>
-              <dl className="mt-3 space-y-2 text-sm text-slate-600">
+              <dl className="mt-3 space-y-2 text-sm text-neutral-600">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-400">Profile</dt>
-                  <dd className="max-w-[60%] truncate text-right font-medium text-slate-800">
+                  <dt className="text-neutral-400">Profile</dt>
+                  <dd className="max-w-[60%] truncate text-right font-medium text-neutral-800">
                     {data?.agentProfiles.find(
                       (agentProfile) => agentProfile.id === agent.profileId,
-                    )
-                      ?.name ?? '—'}
+                    )?.name ?? '—'}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-400">Skills</dt>
-                  <dd className="font-medium text-slate-800">
+                  <dt className="text-neutral-400">Skills</dt>
+                  <dd className="font-medium text-neutral-800">
                     {agent.skillIds?.length ?? 0}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-400">Layers</dt>
-                  <dd className="font-medium text-slate-800">
+                  <dt className="text-neutral-400">Layers</dt>
+                  <dd className="font-medium text-neutral-800">
                     {agent.layerIds?.length ?? 0}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-400">Provider</dt>
-                  <dd className="max-w-[60%] truncate text-right font-medium text-slate-800">
+                  <dt className="text-neutral-400">Provider</dt>
+                  <dd className="max-w-[60%] truncate text-right font-medium text-neutral-800">
                     {agent.provider || '—'}
                   </dd>
                 </div>
@@ -94,7 +98,7 @@ const Library = ({savedAgents, setConfirmDialog, handleLoadAgent, data}: Library
                   onClick={() =>
                     setConfirmDialog({ kind: 'delete', agent })
                   }
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                  className="rounded-xl border border-neutral-200 bg-surface px-3 py-2.5 text-sm font-semibold text-danger-700 transition hover:bg-danger-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600"
                 >
                   Delete
                 </button>

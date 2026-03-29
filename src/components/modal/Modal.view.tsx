@@ -11,12 +11,12 @@ const Modal = ({confirmDialog,setConfirmDialog,handleClearAll}: ModalProps) => {
     >
       <button
         type="button"
-        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-neutral-900/50 backdrop-blur-sm"
         aria-label="Close dialog"
         onClick={() => setConfirmDialog(null)}
       />
       <div
-        className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-900/20"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200 bg-surface p-6 shadow-2xl shadow-neutral-900/20"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
@@ -24,13 +24,13 @@ const Modal = ({confirmDialog,setConfirmDialog,handleClearAll}: ModalProps) => {
       >
         <h3
           id="confirm-title"
-          className="text-lg font-bold text-slate-900"
+          className="text-lg font-bold text-neutral-900"
         >
           {confirmDialog.kind === 'clear'
             ? 'Clear entire library?'
             : 'Delete this agent?'}
         </h3>
-        <p id="confirm-desc" className="mt-2 text-sm text-slate-600">
+        <p id="confirm-desc" className="mt-2 text-sm text-neutral-600">
           {confirmDialog.kind === 'clear'
             ? 'This removes all saved presets from this browser. You cannot undo this.'
             : `“${confirmDialog.agent.name}” will be removed from your library.`}
