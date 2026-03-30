@@ -24,3 +24,13 @@ dist-ssr
 *.sw?
 
 admin.md
+
+# Build output
+build
+out
+coverage
+
+# Environment variables
+.env
+.env.*
+!.env.example

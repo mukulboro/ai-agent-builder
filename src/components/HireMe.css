@@ -1,0 +1,67 @@
+.hire-me-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  min-height: 100%;
+}
+
+.hire-me-card {
+  max-width: 600px;
+  text-align: center;
+  padding: 4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: white;
+  border: 1px dashed var(--primary);
+  position: relative;
+}
+
+.hire-me-icon {
+  font-size: 5rem;
+  margin-bottom: 1rem;
+}
+
+.hire-me-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.hire-me-text {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.hire-me-banner {
+  background-color: var(--primary-light);
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.hire-me-footer {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 1rem;
+}
+
+@media (max-width: 600px) {
+  .hire-me-container {
+    padding: 1rem;
+  }
+  .hire-me-card {
+    padding: 2rem 1rem;
+  }
+}
