@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Colors */
+  --color-primary: var(--color-indigo-600);
+  --color-primary-hover: var(--color-indigo-700);
+  --color-primary-muted: var(--color-indigo-500);
+  --color-primary-light: var(--color-indigo-50);
+  --color-primary-border: var(--color-indigo-100);
+
+  --color-surface: var(--color-white);
+  --color-surface-hover: var(--color-gray-50);
+  --color-bg-subtle: var(--color-gray-50);
+
+  --color-text-main: var(--color-gray-900);
+  --color-text-muted: var(--color-gray-500);
+
+  --color-border-main: var(--color-gray-200);
+  --color-border-light: var(--color-gray-100);
+
+  --color-danger: var(--color-red-500);
+  --color-danger-light: var(--color-red-50);
+  --color-danger-hover: var(--color-red-100);
+
+  /* Spacing */
+  --spacing-section: 2rem;
+  --spacing-element: 1rem;
+
+  /* Border Radius */
+  --radius-container: var(--radius-3xl);
+  --radius-card: var(--radius-2xl);
+  --radius-element: var(--radius-xl);
+
+  /* Shadows */
+  --shadow-card: var(--shadow-lg);
+  --shadow-popover: var(--shadow-xl);
+}
+
+@layer base {
+  * {
+    @apply border-border-main;
+  }
+
+  body {
+    @apply bg-bg-subtle text-text-main font-sans;
+  }
+
+  button,
+  a,
+  select {
+    @apply cursor-pointer;
+  }
+}
+
+@layer components {
+  /* Layout Blocks */
+  .layout-container {
+    @apply max-w-[1600px] mx-auto p-4 md:p-8;
+  }
+
+  /* Cards */
+  .card-main {
+    @apply bg-surface rounded-container p-6 shadow-card border border-border-light transition-all duration-300;
+  }
+
+  .card-glass {
+    @apply bg-surface/70 backdrop-blur-sm border border-border-light rounded-container p-6 shadow-popover transition-all duration-300;
+  }
+
+  .card-pill {
+    @apply flex items-center gap-3 pl-4 pr-3 py-2.5 bg-surface border border-border-light rounded-element shadow-sm hover:shadow-md transition-shadow ring-1 ring-border-main/50;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply bg-primary text-white font-black rounded-element shadow-card hover:bg-primary-hover active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:grayscale;
+  }
+
+  .btn-secondary {
+    @apply bg-text-main text-white font-black rounded-card hover:bg-primary transition-all active:scale-[0.98];
+  }
+
+  .btn-action {
+    @apply p-2 bg-danger-light text-danger rounded-lg hover:bg-danger-hover transition-colors shadow-sm ring-1 ring-danger-hover;
+  }
+
+  /* Inputs & Labels */
+  .input-base {
+    @apply w-full px-4 py-3 bg-bg-subtle border border-border-main rounded-element focus:ring-2 focus:ring-primary outline-none transition-all placeholder:text-gray-500 font-bold;
+  }
+
+  .label-caps {
+    @apply text-sm font-bold text-text-muted uppercase tracking-widest px-1;
+  }
+
+  /* Decoration */
+  .dot-indicator {
+    @apply w-2 h-2 rounded-full shadow-sm;
+  }
+}
+
+::selection {
+  @apply bg-primary-border text-primary-hover;
+}
