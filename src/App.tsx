@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 // Define the types based on data.json
 interface AgentProfile {
@@ -47,6 +47,8 @@ function App() {
 
   // Saving states
   const [agentName, setAgentName] = useState('')
+  const agentNameRef = useRef(agentName)
+  agentNameRef.current = agentName // Sync ref with state
   const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
   const [selectedProvider, setSelectedProvider] = useState<string>('')
 
@@ -60,7 +62,7 @@ function App() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setSessionTime(prev => prev + 1)
+      setSessionTime((prev) => prev + 1)
     }, 1000)
     return () => clearInterval(interval)
   }, [])
@@ -79,8 +81,9 @@ function App() {
 
   useEffect(() => {
     const analyticsInterval = setInterval(() => {
-      if (agentName !== '') {
-        console.log(`[Analytics Heartbeat] User is working on agent named: "${agentName}"`)
+      const currentName = agentNameRef.current
+      if (currentName !== '') {
+        console.log(`[Analytics Heartbeat] User is working on agent named: "${currentName}"`)
       } else {
         console.log(`[Analytics Heartbeat] User is working on an unnamed agent draft...`)
       }
@@ -103,9 +106,9 @@ function App() {
       }
       const jsonData: AgentData = await response.json()
       setData(jsonData)
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching data:', err)
-      setError(err.message || 'Failed to fetch agent data')
+      setError(err instanceof Error ? err.message : 'Failed to fetch agent data')
     } finally {
       setLoading(false)
     }
@@ -117,19 +120,19 @@ function App() {
   }, [])
 
   const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const layerId = e.target.value;
+    const layerId = e.target.value
     if (layerId && !selectedLayers.includes(layerId)) {
-      setSelectedLayers(prev => [...prev, layerId])
+      setSelectedLayers((prev) => [...prev, layerId])
     }
-    e.target.value = ""; // Reset dropdown
+    e.target.value = '' // Reset dropdown
   }
 
   const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const skillId = e.target.value;
+    const skillId = e.target.value
     if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills(prev => [...prev, skillId])
+      setSelectedSkills((prev) => [...prev, skillId])
     }
-    e.target.value = ""; // Reset dropdown
+    e.target.value = '' // Reset dropdown
   }
 
   const handleSaveAgent = () => {
@@ -162,7 +165,15 @@ function App() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', padding: '1rem', fontFamily: 'sans-serif' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '100vh',
+        padding: '1rem',
+        fontFamily: 'sans-serif',
+      }}
+    >
       <header style={{ marginBottom: '2rem' }}>
         <h1>AI Agent Builder</h1>
         <p>Design your custom AI personality and capability set.</p>
@@ -170,9 +181,7 @@ function App() {
           <button onClick={fetchAPI} disabled={loading}>
             {loading ? 'Fetching Configuration...' : 'Reload Configuration Data'}
           </button>
-          <span style={{ fontSize: '0.9rem', color: '#666' }}>
-            Session Active: {sessionTime}s
-          </span>
+          <span style={{ fontSize: '0.9rem', color: '#666' }}>Session Active: {sessionTime}s</span>
         </div>
       </header>
 
@@ -185,7 +194,14 @@ function App() {
 
             {/* Show loading state explicitly */}
             {loading && (
-              <div style={{ padding: '2rem', background: '#f0f8ff', border: '1px dashed #0066cc', marginBottom: '1rem' }}>
+              <div
+                style={{
+                  padding: '2rem',
+                  background: '#f0f8ff',
+                  border: '1px dashed #0066cc',
+                  marginBottom: '1rem',
+                }}
+              >
                 Fetching simulated API... (this takes 1-3 seconds to test loading states)
               </div>
             )}
@@ -195,7 +211,12 @@ function App() {
             {data && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <div>
-                  <label htmlFor="profile-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Base Profile:</label>
+                  <label
+                    htmlFor="profile-select"
+                    style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}
+                  >
+                    Base Profile:
+                  </label>
                   <select
                     id="profile-select"
                     value={selectedProfile}
@@ -204,43 +225,68 @@ function App() {
                   >
                     <option value="">-- Select a Profile --</option>
                     {data.agentProfiles.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label htmlFor="skill-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Skill:</label>
+                  <label
+                    htmlFor="skill-select"
+                    style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}
+                  >
+                    Add Skill:
+                  </label>
                   <select
                     id="skill-select"
                     onChange={handleSkillSelect}
                     defaultValue=""
                     style={{ width: '100%', padding: '0.5rem' }}
                   >
-                    <option value="" disabled>-- Select a Skill to Add --</option>
+                    <option value="" disabled>
+                      -- Select a Skill to Add --
+                    </option>
                     {data.skills.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name} ({s.category})</option>
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.category})
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label htmlFor="layer-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>Add Personality Layer:</label>
+                  <label
+                    htmlFor="layer-select"
+                    style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}
+                  >
+                    Add Personality Layer:
+                  </label>
                   <select
                     id="layer-select"
                     onChange={handleLayerSelect}
                     defaultValue=""
                     style={{ width: '100%', padding: '0.5rem' }}
                   >
-                    <option value="" disabled>-- Select a Layer to Add --</option>
+                    <option value="" disabled>
+                      -- Select a Layer to Add --
+                    </option>
                     {data.layers.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
+                      <option key={l.id} value={l.id}>
+                        {l.name} ({l.type})
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label htmlFor="provider-select" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}>AI Provider:</label>
+                  <label
+                    htmlFor="provider-select"
+                    style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.5rem' }}
+                  >
+                    AI Provider:
+                  </label>
                   <select
                     id="provider-select"
                     value={selectedProvider}
@@ -249,7 +295,9 @@ function App() {
                   >
                     <option value="">-- Select an AI Provider --</option>
                     {['Gemini', 'ChatGPT', 'Kimi', 'Claude', 'DeepSeek'].map((provider) => (
-                      <option key={provider} value={provider}>{provider}</option>
+                      <option key={provider} value={provider}>
+                        {provider}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -261,12 +309,19 @@ function App() {
           <section style={{ flex: '1 1 50%', paddingLeft: '1rem' }}>
             <h2>Current Agent Configuration</h2>
 
-            <div style={{ background: '#f5f5f5', padding: '1rem', borderRadius: '8px', minHeight: '300px' }}>
+            <div
+              style={{
+                background: '#f5f5f5',
+                padding: '1rem',
+                borderRadius: '8px',
+                minHeight: '300px',
+              }}
+            >
               <h3 style={{ marginTop: 0 }}>Profile</h3>
               {selectedProfile && data ? (
                 <p>
-                  <strong>{data.agentProfiles.find(p => p.id === selectedProfile)?.name}</strong>:
-                  {' '}{data.agentProfiles.find(p => p.id === selectedProfile)?.description}
+                  <strong>{data.agentProfiles.find((p) => p.id === selectedProfile)?.name}</strong>:{' '}
+                  {data.agentProfiles.find((p) => p.id === selectedProfile)?.description}
                 </p>
               ) : (
                 <p style={{ color: '#888' }}>No profile selected.</p>
@@ -275,13 +330,15 @@ function App() {
               <h3>Selected Skills</h3>
               {selectedSkills.length > 0 && data ? (
                 <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedSkills.map(skillId => {
-                    const skill = data.skills.find(s => s.id === skillId);
+                  {selectedSkills.map((skillId) => {
+                    const skill = data.skills.find((s) => s.id === skillId)
                     return (
                       <li key={skillId} style={{ marginBottom: '0.5rem' }}>
                         {skill?.name}
                         <button
-                          onClick={() => setSelectedSkills(selectedSkills.filter(id => id !== skillId))}
+                          onClick={() =>
+                            setSelectedSkills(selectedSkills.filter((id) => id !== skillId))
+                          }
                           style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
                         >
                           Remove
@@ -297,13 +354,15 @@ function App() {
               <h3>Selected Layers</h3>
               {selectedLayers.length > 0 && data ? (
                 <ul style={{ paddingLeft: '1.5rem' }}>
-                  {selectedLayers.map(layerId => {
-                    const layer = data.layers.find(l => l.id === layerId);
+                  {selectedLayers.map((layerId) => {
+                    const layer = data.layers.find((l) => l.id === layerId)
                     return (
                       <li key={layerId} style={{ marginBottom: '0.5rem' }}>
                         {layer?.name}
                         <button
-                          onClick={() => setSelectedLayers(selectedLayers.filter(id => id !== layerId))}
+                          onClick={() =>
+                            setSelectedLayers(selectedLayers.filter((id) => id !== layerId))
+                          }
                           style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
                         >
                           Remove
@@ -318,7 +377,9 @@ function App() {
 
               <h3>Selected Provider</h3>
               {selectedProvider ? (
-                <p><strong>{selectedProvider}</strong></p>
+                <p>
+                  <strong>{selectedProvider}</strong>
+                </p>
               ) : (
                 <p style={{ color: '#888' }}>No provider selected.</p>
               )}
@@ -330,7 +391,7 @@ function App() {
                     type="text"
                     placeholder="Enter agent name..."
                     value={agentName}
-                    onChange={e => setAgentName(e.target.value)}
+                    onChange={(e) => setAgentName(e.target.value)}
                     style={{ flex: 1, padding: '0.5rem' }}
                   />
                   <button onClick={handleSaveAgent} style={{ padding: '0.5rem 1rem' }}>
@@ -345,7 +406,14 @@ function App() {
         {/* Bottom Panel: Saved Agents */}
         {savedAgents.length > 0 && (
           <section style={{ padding: '1.5rem', background: '#e0f7fa', borderRadius: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '1rem',
+              }}
+            >
               <h2 style={{ margin: 0 }}>Saved Agents</h2>
               <button
                 onClick={() => {
@@ -354,17 +422,36 @@ function App() {
                     localStorage.removeItem('savedAgents')
                   }
                 }}
-                style={{ padding: '0.5rem 1rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                style={{
+                  padding: '0.5rem 1rem',
+                  background: '#d32f2f',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                }}
               >
                 Clear All
               </button>
             </div>
             <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
               {savedAgents.map((agent, index) => (
-                <div key={index} style={{ padding: '1rem', background: 'white', borderRadius: '8px', border: '1px solid #b2ebf2', minWidth: '220px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+                <div
+                  key={index}
+                  style={{
+                    padding: '1rem',
+                    background: 'white',
+                    borderRadius: '8px',
+                    border: '1px solid #b2ebf2',
+                    minWidth: '220px',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+                  }}
+                >
                   <h3 style={{ marginTop: 0, color: '#006064' }}>{agent.name}</h3>
                   <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Profile:</strong> {data?.agentProfiles.find(p => p.id === agent.profileId)?.name || 'None Selected'}
+                    <strong>Profile:</strong>{' '}
+                    {data?.agentProfiles.find((p) => p.id === agent.profileId)?.name ||
+                      'None Selected'}
                   </p>
                   <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
                     <strong>Skills:</strong> {agent.skillIds?.length || 0} included
@@ -378,13 +465,28 @@ function App() {
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
                     <button
                       onClick={() => handleLoadAgent(agent)}
-                      style={{ flex: 1, padding: '0.5rem', background: '#00838f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                      style={{
+                        flex: 1,
+                        padding: '0.5rem',
+                        background: '#00838f',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                      }}
                     >
                       Load
                     </button>
                     <button
                       onClick={() => handleDeleteAgent(index)}
-                      style={{ padding: '0.5rem', background: '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                      style={{
+                        padding: '0.5rem',
+                        background: '#d32f2f',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                      }}
                     >
                       Delete
                     </button>
