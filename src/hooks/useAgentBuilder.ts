@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import type { SavedAgent, AIProvider } from '../types';
 import { toast } from 'sonner';
 import { useAgentData } from './useAgentData';
@@ -55,36 +55,51 @@ export const useAgentBuilder = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const handleProfileSelect = (id: string) => {
-    setSelectedProfile(id);
-    toast.success('Agent profile updated');
-  };
+  const handleProfileSelect = useCallback(
+    (id: string) => {
+      setSelectedProfile(id);
+      toast.success('Agent profile updated');
+    },
+    [setSelectedProfile]
+  );
 
-  const handleSkillAdd = (skillId: string) => {
-    setSelectedSkills(prev => {
-      if (prev.includes(skillId)) return prev;
-      toast.success('Skill added to agent');
-      return [...prev, skillId];
-    });
-  };
+  const handleSkillAdd = useCallback(
+    (skillId: string) => {
+      setSelectedSkills(prev => {
+        if (prev.includes(skillId)) return prev;
+        toast.success('Skill added to agent');
+        return [...prev, skillId];
+      });
+    },
+    [setSelectedSkills]
+  );
 
-  const handleSkillRemove = (skillId: string) => {
-    setSelectedSkills(prev => prev.filter(id => id !== skillId));
-  };
+  const handleSkillRemove = useCallback(
+    (skillId: string) => {
+      setSelectedSkills(prev => prev.filter(id => id !== skillId));
+    },
+    [setSelectedSkills]
+  );
 
-  const handleLayerAdd = (layerId: string) => {
-    setSelectedLayers(prev => {
-      if (prev.includes(layerId)) return prev;
-      toast.success('Personality layer active');
-      return [...prev, layerId];
-    });
-  };
+  const handleLayerAdd = useCallback(
+    (layerId: string) => {
+      setSelectedLayers(prev => {
+        if (prev.includes(layerId)) return prev;
+        toast.success('Personality layer active');
+        return [...prev, layerId];
+      });
+    },
+    [setSelectedLayers]
+  );
 
-  const handleLayerRemove = (layerId: string) => {
-    setSelectedLayers(prev => prev.filter(id => id !== layerId));
-  };
+  const handleLayerRemove = useCallback(
+    (layerId: string) => {
+      setSelectedLayers(prev => prev.filter(id => id !== layerId));
+    },
+    [setSelectedLayers]
+  );
 
-  const handleSaveAgent = () => {
+  const handleSaveAgent = useCallback(() => {
     const config: AgentConfig = {
       name: agentName.trim(),
       profileId: selectedProfile,
@@ -130,26 +145,50 @@ export const useAgentBuilder = () => {
         .getElementById('saved-agents-section')
         ?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
-  };
+  }, [
+    agentName,
+    selectedProfile,
+    selectedProvider,
+    selectedSkills,
+    selectedLayers,
+    setAgentName,
+    setSelectedProfile,
+    setSelectedSkills,
+    setSelectedLayers,
+    setSelectedProvider,
+    setSavedAgents
+  ]);
 
-  const handleLoadAgent = (agent: SavedAgent) => {
-    setAgentName(agent.name);
-    setSelectedProfile(agent.profileId);
-    setSelectedSkills(agent.skillIds);
-    setSelectedLayers(agent.layerIds);
-    setSelectedProvider(agent.provider || '');
-    toast.info(`Loaded config: ${agent.name}`);
-  };
+  const handleLoadAgent = useCallback(
+    (agent: SavedAgent) => {
+      setAgentName(agent.name);
+      setSelectedProfile(agent.profileId);
+      setSelectedSkills(agent.skillIds);
+      setSelectedLayers(agent.layerIds);
+      setSelectedProvider(agent.provider || '');
+      toast.info(`Loaded config: ${agent.name}`);
+    },
+    [
+      setAgentName,
+      setSelectedProfile,
+      setSelectedSkills,
+      setSelectedLayers,
+      setSelectedProvider
+    ]
+  );
 
-  const handleDeleteAgent = (index: number) => {
-    setSavedAgents(prev => prev.filter((_, i) => i !== index));
-    toast.success('Agent removed from vault');
-  };
+  const handleDeleteAgent = useCallback(
+    (index: number) => {
+      setSavedAgents(prev => prev.filter((_, i) => i !== index));
+      toast.success('Agent removed from vault');
+    },
+    [setSavedAgents]
+  );
 
-  const handleClearAll = () => {
+  const handleClearAll = useCallback(() => {
     setSavedAgents([]);
     toast.success('All deployed agents deleted');
-  };
+  }, [setSavedAgents]);
 
   return {
     data: data || null,
