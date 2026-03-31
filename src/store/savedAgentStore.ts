@@ -20,12 +20,22 @@ type TSavedAgentStore = {
 
 const useSavedAgentStore = create<TSavedAgentStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       isLoading: false,
       setLoading: (isLoading) => set({ isLoading }),
       savedAgents: [],
-      addSavedAgent: (agent) =>
-        set((state) => ({ savedAgents: [...state.savedAgents, agent] })),
+      addSavedAgent: (agent) => {
+        const exists = get().savedAgents.some((a) => a.name === agent.name);
+        if (exists) {
+          set((state) => ({
+            savedAgents: state.savedAgents.map((a) =>
+              a.name === agent.name ? agent : a,
+            ),
+          }));
+        } else {
+          set((state) => ({ savedAgents: [...state.savedAgents, agent] }));
+        }
+      },
       removeSavedAgent: (agent) =>
         set((state) => ({
           savedAgents: state.savedAgents.filter((a) => a !== agent),
