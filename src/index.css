@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0a0e1a;
+  --color-bg-subtle: #0e1225;
+  --color-surface: #111631;
+  --color-surface-raised: #161b3a;
+  --color-surface-overlay: rgba(17, 22, 49, 0.92);
+
+  --color-border: rgba(
+    148,
+    163,
+    184,
+    0.08
+  ); /* Re-mapped for shorthand border color */
+  --color-border-strong: rgba(148, 163, 184, 0.14);
+  --color-border-glow: rgba(99, 102, 241, 0.2);
+
+  --color-text-main: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-text-soft: #64748b;
+  --color-text-inverse: #0f172a;
+
+  --color-accent-profile: #60a5fa;
+  --color-accent-provider: #fbbf24;
+  --color-accent-skill: #34d399;
+  --color-accent-layer: #a78bfa;
+
+  --color-accent: #818cf8;
+  --color-accent-soft: rgba(129, 140, 248, 0.12);
+  --color-accent-strong: #a5b4fc;
+
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.12);
+  --color-success: #4ade80;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.36);
+  --shadow-glow: 0 0 24px rgba(99, 102, 241, 0.1);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  --font-inter:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter);
+}
+
+@layer base {
+  html {
+    min-height: 100%;
+  }
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text-main);
+    font-family: var(--font-inter);
+    min-height: 100vh;
+    min-width: 320px;
+    margin: 0;
+    color-scheme: dark;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Base resets & utilities that are custom to the app */
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Custom animations and base generic shapes */
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Global scrollbar styling for extra premium feel (optional but good) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-soft);
+}
