@@ -134,8 +134,7 @@ body {
 /* Responsive layout grid (DESIGN.md breakpoints) */
 .layout-grid {
   display: grid;
-  overflow: hidden;
-  height: 100%;
+  overflow-y: auto;
 }
 
 /* lg (≥960px): 3-panel horizontal */
@@ -144,6 +143,8 @@ body {
     grid-template-columns: 1fr 2fr 1fr;
     grid-template-rows: 1fr;
     grid-template-areas: 'library canvas preview';
+    overflow: hidden;
+    height: 100%;
   }
   .layout-grid > *:nth-child(1) {
     grid-area: library;
@@ -156,31 +157,11 @@ body {
   }
 }
 
-/* md (768-959px): Canvas full top, panels side-by-side below */
-@media (min-width: 768px) and (max-width: 959px) {
-  .layout-grid {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr auto;
-    grid-template-areas:
-      'canvas canvas'
-      'library preview';
-  }
-  .layout-grid > *:nth-child(1) {
-    grid-area: library;
-  }
-  .layout-grid > *:nth-child(2) {
-    grid-area: canvas;
-  }
-  .layout-grid > *:nth-child(3) {
-    grid-area: preview;
-  }
-}
-
-/* sm (<768px): Stack vertically */
-@media (max-width: 767px) {
+/* md and sm (<960px): Stack vertically, single scroll */
+@media (max-width: 959px) {
   .layout-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto;
     grid-template-areas:
       'library'
       'canvas'

@@ -5,12 +5,17 @@ interface DraggableChipProps {
   name: string
   type: 'profile' | 'skill' | 'layer'
   category?: string
+  onMobileClick?: () => void
 }
 
-export function DraggableChip({ id, name, type, category }: DraggableChipProps) {
+export function DraggableChip({ id, name, type, category, onMobileClick }: DraggableChipProps) {
+  // Check if screen is desktop size (drag enabled) or mobile (click enabled)
+  const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 960
+
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id,
     data: { type, id, name },
+    disabled: !isDesktop,
   })
 
   const colorClasses = {
@@ -22,11 +27,12 @@ export function DraggableChip({ id, name, type, category }: DraggableChipProps) 
   return (
     <div
       ref={setNodeRef}
-      {...listeners}
+      {...(isDesktop ? listeners : {})}
       {...attributes}
-      className={`inline-flex items-center text-xs px-2.5 py-1 rounded-[20px] border cursor-grab whitespace-nowrap transition-all duration-150 animate-slide-in ${colorClasses[type]} ${isDragging ? 'opacity-50 cursor-grabbing scale-[0.95]' : 'hover:opacity-75'}`}
+      onClick={() => !isDesktop && onMobileClick?.()}
+      className={`inline-flex items-center text-xs px-2.5 py-1 rounded-[20px] border whitespace-nowrap transition-all duration-150 animate-slide-in ${colorClasses[type]} ${isDragging ? 'opacity-50 scale-[0.95]' : 'hover:opacity-75'} ${isDesktop ? 'cursor-grab' : 'cursor-pointer'}`}
       role="button"
-      aria-label={`Drag ${name}`}
+      aria-label={`Select ${name}`}
     >
       {name}
       {category && <span className="text-xs opacity-60">({category})</span>}

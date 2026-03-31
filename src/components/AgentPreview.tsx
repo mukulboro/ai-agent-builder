@@ -28,7 +28,7 @@ export function AgentPreview() {
   const canSave = agentName.trim().length > 0
 
   return (
-    <section className="h-full bg-bg-primary border-l border-border-tertiary p-3.5 px-3 overflow-y-auto flex flex-col">
+    <section className="bg-bg-primary border-t lg:border-t-0 lg:border-l border-border-tertiary p-3.5 px-3 lg:h-full lg:overflow-y-auto flex flex-col">
       <h2 className="text-xs font-medium tracking-[0.14em] uppercase text-text-tertiary mb-3.5">
         AGENT PREVIEW
       </h2>

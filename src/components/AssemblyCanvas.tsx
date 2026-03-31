@@ -13,7 +13,7 @@ export function AssemblyCanvas() {
   } = useAgentStore()
 
   return (
-    <section className="h-full bg-bg-tertiary dot-grid p-4.5 px-3.5 overflow-y-auto relative">
+    <section className="bg-bg-tertiary dot-grid p-4.5 px-3.5 lg:h-full lg:overflow-y-auto relative border-b lg:border-b-0 border-border-tertiary">
       <div className="relative z-10 flex flex-col gap-2.5">
         <DropSlot
           type="profile"
