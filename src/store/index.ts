@@ -38,6 +38,7 @@ interface AgentState {
   loadAgent: (agent: SavedAgent) => void
   deleteAgent: (index: number) => void
   clearAllAgents: () => void
+  resetForm: () => void
 }
 
 export const useAgentStore = create<AgentState>()(
@@ -145,6 +146,15 @@ export const useAgentStore = create<AgentState>()(
         })),
 
       clearAllAgents: () => set({ savedAgents: [] }),
+
+      resetForm: () =>
+        set({
+          selectedProfile: '',
+          selectedSkills: [],
+          selectedLayers: [],
+          selectedProvider: '',
+          agentName: '',
+        }),
     }),
     {
       name: 'agent-storage',

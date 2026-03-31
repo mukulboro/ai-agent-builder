@@ -24,12 +24,12 @@ export function DraggableChip({ id, name, type, category }: DraggableChipProps) 
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={`inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border cursor-grab whitespace-nowrap transition-opacity ${colorClasses[type]} ${isDragging ? 'opacity-50 cursor-grabbing' : 'hover:opacity-75'}`}
+      className={`inline-flex items-center text-[10px] px-[9px] py-[3px] rounded-[20px] border cursor-grab whitespace-nowrap transition-all duration-150 animate-slide-in ${colorClasses[type]} ${isDragging ? 'opacity-50 cursor-grabbing scale-[0.95]' : 'hover:opacity-75'}`}
       role="button"
       aria-label={`Drag ${name}`}
     >
       {name}
-      {category && <span className="text-xs opacity-60">({category})</span>}
+      {category && <span className="text-[9px] opacity-60">({category})</span>}
     </div>
   )
 }

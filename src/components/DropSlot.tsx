@@ -1,5 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
 import { useAgentStore } from '../store'
+import { DropPlaceholder } from './DropPlaceholder'
 
 interface DropSlotProps {
   type: 'profile' | 'skill' | 'layer'
@@ -27,6 +28,11 @@ export function DropSlot({ type, label, items, onRemove }: DropSlotProps) {
     return id
   }
 
+  const getItemDescription = (id: string) => {
+    if (type === 'profile') return data?.agentProfiles.find((p) => p.id === id)?.description
+    return ''
+  }
+
   const chipColors = {
     profile: 'bg-profile-bg text-profile-text border-profile-border',
     skill: 'bg-skill-bg text-skill-text border-skill-border',
@@ -38,46 +44,63 @@ export function DropSlot({ type, label, items, onRemove }: DropSlotProps) {
   return (
     <div
       ref={setNodeRef}
-      className={`relative rounded-lg p-4 bg-bg-primary transition-all duration-150 min-h-[80px]
-        ${isFilled && !isProfileSlot ? 'border border-dashed border-border-secondary' : ''}
-        ${!isFilled && !isProfileSlot ? 'border border-dashed border-border-tertiary' : ''}
-        ${isProfileSlot ? 'border border-solid border-border-secondary bg-bg-secondary' : ''}
-        ${isHighlighted ? 'border-2 border-[#639922] bg-[rgba(99,153,34,0.05)]' : ''}
-        ${isRejected ? 'animate-shake border-2 border-[#E24B4A] bg-[rgba(226,75,74,0.05)]' : ''}
+      className={`relative rounded-lg p-2.5 px-3 transition-all duration-150 min-h-[80px]
+        ${
+          isProfileSlot
+            ? 'bg-bg-secondary border border-solid border-border-secondary'
+            : isFilled
+              ? 'bg-bg-primary border border-dashed border-border-secondary'
+              : 'bg-bg-primary border border-dashed border-border-tertiary'
+        }
+        ${isHighlighted ? '!border-2 !border-solid !border-[#639922] bg-[rgba(99,153,34,0.05)]' : ''}
+        ${isRejected ? 'animate-shake !border-2 !border-solid !border-[#E24B4A] bg-[rgba(226,75,74,0.05)]' : ''}
       `}
       aria-label={`${label} slot`}
     >
       {/* Header */}
-      <div className="flex justify-between items-center mb-2">
-        <span className="text-xs font-medium tracking-widest uppercase text-text-tertiary">
+      <div className="flex justify-between items-center mb-1.5">
+        <span className="text-[9px] font-medium tracking-[0.13em] uppercase text-text-tertiary">
           {label}
         </span>
-        {isFilled && <span className="w-2 h-2 rounded-full bg-[#639922]" />}
+        {isFilled && <span className="w-1.5 h-1.5 rounded-full bg-[#639922]" />}
       </div>
 
-      {/* Empty state */}
-      {!isFilled && !isHighlighted && (
-        <span className="text-xs italic text-text-tertiary">+ drop here</span>
+      {/* Profile with avatar - click to remove */}
+      {isProfileSlot && isFilled && items[0] && (
+        <div
+          className="flex items-center gap-2.5 cursor-pointer transition-opacity hover:opacity-75"
+          onClick={() => onRemove(items[0])}
+          aria-label={`Remove ${getItemName(items[0])}`}
+        >
+          <div className="w-7 h-7 rounded-full bg-profile-bg border border-profile-border flex items-center justify-center text-[10px] font-medium text-profile-text">
+            {getItemName(items[0])?.slice(0, 2).toUpperCase()}
+          </div>
+          <div>
+            <div className="text-[10px] font-medium text-text-primary">{getItemName(items[0])}</div>
+            <div className="text-[9px] text-text-tertiary">{getItemDescription(items[0])}</div>
+          </div>
+        </div>
       )}
 
-      {/* Filled items */}
-      <div className="flex flex-wrap gap-2">
-        {items.map((itemId) => (
-          <div
-            key={itemId}
-            className={`relative group inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border ${chipColors[type]}`}
-          >
-            <span>{getItemName(itemId)}</span>
-            <button
+      {/* Profile empty state */}
+      {isProfileSlot && !isFilled && <DropPlaceholder isHighlighted={isHighlighted} />}
+
+      {/* Skills/Layers - items + placeholder */}
+      {!isProfileSlot && (
+        <div className="flex flex-wrap gap-1.5">
+          {items.map((itemId) => (
+            <div
+              key={itemId}
+              className={`inline-flex items-center text-[10px] px-[9px] py-[3px] rounded-[20px] border cursor-pointer transition-all duration-150 hover:opacity-75 ${chipColors[type]}`}
               onClick={() => onRemove(itemId)}
-              className="absolute -top-1 -right-1 w-4 h-4 text-xs text-text-tertiary opacity-0 group-hover:opacity-100 hover:text-[#E24B4A] transition-opacity flex items-center justify-center"
               aria-label={`Remove ${getItemName(itemId)}`}
             >
-              ×
-            </button>
-          </div>
-        ))}
-      </div>
+              <span>{getItemName(itemId)}</span>
+            </div>
+          ))}
+          <DropPlaceholder isHighlighted={isHighlighted} />
+        </div>
+      )}
     </div>
   )
 }

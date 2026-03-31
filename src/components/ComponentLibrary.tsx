@@ -2,31 +2,43 @@ import { useAgentStore } from '../store'
 import { DraggableChip } from './DraggableChip'
 
 export function ComponentLibrary() {
-  const { data, selectedProvider, setSelectedProvider } = useAgentStore()
+  const {
+    data,
+    selectedProvider,
+    setSelectedProvider,
+    selectedProfile,
+    selectedSkills,
+    selectedLayers,
+  } = useAgentStore()
 
   if (!data) return null
 
+  // Filter out items already in canvas
+  const availableProfiles = data.agentProfiles.filter((p) => p.id !== selectedProfile)
+  const availableSkills = data.skills.filter((s) => !selectedSkills.includes(s.id))
+  const availableLayers = data.layers.filter((l) => !selectedLayers.includes(l.id))
+
   return (
-    <section className="h-full bg-bg-primary border-r border-border-tertiary p-4 overflow-y-auto">
+    <section className="h-full bg-bg-primary border-r border-border-tertiary p-3.5 px-3 overflow-y-auto">
       {/* Profiles */}
-      <div className="mb-5">
-        <h3 className="text-xs font-medium tracking-widest uppercase text-text-tertiary mb-3">
+      <div className="mb-4.5">
+        <h3 className="text-[9px] font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
           PROFILES
         </h3>
-        <div className="flex flex-wrap gap-2">
-          {data.agentProfiles.map((profile) => (
+        <div className="flex flex-wrap gap-1.25">
+          {availableProfiles.map((profile) => (
             <DraggableChip key={profile.id} id={profile.id} name={profile.name} type="profile" />
           ))}
         </div>
       </div>
 
       {/* Skills */}
-      <div className="mb-5">
-        <h3 className="text-xs font-medium tracking-widest uppercase text-text-tertiary mb-3">
+      <div className="mb-4.5">
+        <h3 className="text-[9px] font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
           SKILLS
         </h3>
-        <div className="flex flex-wrap gap-2">
-          {data.skills.map((skill) => (
+        <div className="flex flex-wrap gap-1.25">
+          {availableSkills.map((skill) => (
             <DraggableChip
               key={skill.id}
               id={skill.id}
@@ -39,12 +51,12 @@ export function ComponentLibrary() {
       </div>
 
       {/* Layers */}
-      <div className="mb-5">
-        <h3 className="text-xs font-medium tracking-widest uppercase text-text-tertiary mb-3">
+      <div className="mb-4.5">
+        <h3 className="text-[9px] font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
           LAYERS
         </h3>
-        <div className="flex flex-wrap gap-2">
-          {data.layers.map((layer) => (
+        <div className="flex flex-wrap gap-1.25">
+          {availableLayers.map((layer) => (
             <DraggableChip
               key={layer.id}
               id={layer.id}
@@ -58,13 +70,13 @@ export function ComponentLibrary() {
 
       {/* Provider dropdown */}
       <div>
-        <h3 className="text-xs font-medium tracking-widest uppercase text-text-tertiary mb-3">
+        <h3 className="text-[9px] font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
           PROVIDER
         </h3>
         <select
           value={selectedProvider}
           onChange={(e) => setSelectedProvider(e.target.value)}
-          className="w-full text-xs px-3 py-2 border border-border-secondary rounded-lg bg-bg-secondary text-text-primary"
+          className="w-full text-[10px] px-2 py-1.5 border border-border-secondary rounded-lg bg-bg-secondary text-text-primary"
         >
           <option value="">Select Provider</option>
           {['Gemini', 'ChatGPT', 'Kimi', 'Claude', 'DeepSeek'].map((p) => (
