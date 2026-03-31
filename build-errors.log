@@ -1,0 +1,9 @@
+
+> frontend-hire-challenge@0.0.0 build
+> tsc -b && vite build
+
+src/App.tsx(7,22): error TS1484: 'DragEndEvent' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/components/dnd/DraggableItem.tsx(3,39): error TS6133: 'Shield' is declared but its value is never read.
+src/components/dnd/DraggableItem.tsx(3,71): error TS6133: 'ImageIcon' is declared but its value is never read.
+src/components/dnd/DraggableItem.tsx(3,82): error TS6133: 'Briefcase' is declared but its value is never read.
+src/components/dnd/DraggableItem.tsx(3,93): error TS6133: 'FileText' is declared but its value is never read.
