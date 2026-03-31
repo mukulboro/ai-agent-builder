@@ -17,6 +17,7 @@ This is an AI Agent Profile Builder - a React application that allows users to c
 ## Code Conventions
 
 ### React Best Practices
+
 - Never mutate state directly - always use spread operators or immutable patterns
 - Use proper dependency arrays in useEffect hooks
 - Memoize expensive computations with useMemo/useCallback
@@ -24,12 +25,14 @@ This is an AI Agent Profile Builder - a React application that allows users to c
 - Use TypeScript strict mode - maintain type safety
 
 ### Performance Rules
+
 - Avoid unnecessary API calls - cache data that doesn't change
 - Use React Compiler optimizations (babel-plugin-react-compiler)
 - Minimize re-renders with proper state structure
 - Lazy load components where appropriate
 
 ### Styling Approach
+
 - Will use Tailwind CSS for the redesign
 - Drag-and-drop interface using @dnd-kit/core
 - Modern, responsive design
@@ -69,6 +72,7 @@ src/
 ## Dependencies
 
 Core dependencies (installed):
+
 - `@dnd-kit/core` - Core drag-and-drop
 - `@dnd-kit/sortable` - Sortable lists
 - `@dnd-kit/utilities` - DnD helpers
@@ -93,6 +97,14 @@ These rules must be followed on every code change:
 
 3. **Design Reference**: Always reference DESIGN.md before making UI/styling changes to maintain aesthetic consistency.
 
+4. **Comments Explain WHY, Not WHAT**: Code already shows what it does. Comments should explain:
+   - Why this code exists (context, reasoning)
+   - Why this approach was chosen (trade-offs, constraints)
+   - Why this optimization is needed (performance, UX)
+
+   Bad: `// Create a lookup map` (redundant — code shows this)
+   Good: `// Pre-compute lookup maps to avoid O(n) .find() on every render`
+
 ## Commit Guidelines
 
 Use conventional commit format with logical chunks:
@@ -109,6 +121,7 @@ chore: add CV to public folder
 ```
 
 Commit rules:
+
 - Each bug fix should be a separate logical commit
 - Each feature addition should be a separate commit
 - Style changes grouped together
