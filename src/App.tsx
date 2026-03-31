@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 
 // Define the types based on data.json
 interface AgentProfile {
@@ -39,6 +39,31 @@ function App() {
   const [data, setData] = useState<AgentData | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Pre-compute lookup maps to avoid O(n) .find() on every render
+  const profileMap = useMemo(() => {
+    const map: Record<string, (typeof data)['agentProfiles'][number]> = {}
+    data?.agentProfiles.forEach((p) => {
+      map[p.id] = p
+    })
+    return map
+  }, [data?.agentProfiles])
+
+  const skillMap = useMemo(() => {
+    const map: Record<string, (typeof data)['skills'][number]> = {}
+    data?.skills.forEach((s) => {
+      map[s.id] = s
+    })
+    return map
+  }, [data?.skills])
+
+  const layerMap = useMemo(() => {
+    const map: Record<string, (typeof data)['layers'][number]> = {}
+    data?.layers.forEach((l) => {
+      map[l.id] = l
+    })
+    return map
+  }, [data?.layers])
 
   // Selection states
   const [selectedProfile, setSelectedProfile] = useState<string>('')
@@ -320,8 +345,8 @@ function App() {
               <h3 style={{ marginTop: 0 }}>Profile</h3>
               {selectedProfile && data ? (
                 <p>
-                  <strong>{data.agentProfiles.find((p) => p.id === selectedProfile)?.name}</strong>:{' '}
-                  {data.agentProfiles.find((p) => p.id === selectedProfile)?.description}
+                  <strong>{profileMap[selectedProfile]?.name}</strong>:{' '}
+                  {profileMap[selectedProfile]?.description}
                 </p>
               ) : (
                 <p style={{ color: '#888' }}>No profile selected.</p>
@@ -331,7 +356,7 @@ function App() {
               {selectedSkills.length > 0 && data ? (
                 <ul style={{ paddingLeft: '1.5rem' }}>
                   {selectedSkills.map((skillId) => {
-                    const skill = data.skills.find((s) => s.id === skillId)
+                    const skill = skillMap[skillId]
                     return (
                       <li key={skillId} style={{ marginBottom: '0.5rem' }}>
                         {skill?.name}
@@ -355,7 +380,7 @@ function App() {
               {selectedLayers.length > 0 && data ? (
                 <ul style={{ paddingLeft: '1.5rem' }}>
                   {selectedLayers.map((layerId) => {
-                    const layer = data.layers.find((l) => l.id === layerId)
+                    const layer = layerMap[layerId]
                     return (
                       <li key={layerId} style={{ marginBottom: '0.5rem' }}>
                         {layer?.name}
@@ -449,9 +474,7 @@ function App() {
                 >
                   <h3 style={{ marginTop: 0, color: '#006064' }}>{agent.name}</h3>
                   <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
-                    <strong>Profile:</strong>{' '}
-                    {data?.agentProfiles.find((p) => p.id === agent.profileId)?.name ||
-                      'None Selected'}
+                    <strong>Profile:</strong> {profileMap[agent.profileId]?.name || 'None Selected'}
                   </p>
                   <p style={{ margin: '0.5rem 0', fontSize: '0.9rem' }}>
                     <strong>Skills:</strong> {agent.skillIds?.length || 0} included
