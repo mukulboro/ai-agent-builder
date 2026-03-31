@@ -1,158 +1,371 @@
----
-name: design-system
-description: Figma annotation reference for AI Agent Builder UI implementation
-type: project
----
+# AI Agent Builder — STRICT DESIGN SPEC (v0.2)
 
-# AI Agent Builder - Design Reference
+## Core Principle
 
-## Design Source
+This UI is **NOT terminal-themed**.
 
-Figma annotation layer: `ai_agent_builder v0.1`
-Screenshot reference: `/home/limon/Pictures/screenshot-2026-03-29_10-41-08.png`
+It is:
 
----
+- Warm neutral
+- Low-noise
+- Soft contrast
+- Minimal + structured
 
-## Layout Architecture
+The "dev/terminal vibe" is achieved ONLY through:
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  HEADER                                                     │
-├────────────────┬─────────────────────┬──────────────────────┤
-│  COMPONENT     │   ASSEMBLY CANVAS   │   AGENT PREVIEW      │
-│  LIBRARY       │   (motherboard)     │   (live output)      │
-│  (left panel)  │   (center panel)    │   (right panel)      │
-├────────────────┴─────────────────────┴──────────────────────┤
-│  SAVED AGENTS GALLERY                                       │
-└─────────────────────────────────────────────────────────────┘
-```
+- copy text (e.g. `[ SAVE_AGENT ]`)
+- monospace font (light usage)
 
-**Desktop-first**: 3-panel layout requires min ~900px. Stacks vertically below 768px. Mobile not prioritized.
+❌ DO NOT use dark backgrounds
+❌ DO NOT use glow effects
+❌ DO NOT use neon colors
 
 ---
 
-## Component Library (Left Panel)
+## Color System (LOCKED)
 
-### 1. Draggable Chip Sources
-Each chip is a dnd-kit `<Draggable>`. Source for all drag operations.
+### Neutrals
 
-### 2. Color Encoding
-Color = component type. Consistent across library + canvas:
-
-| Component | Color | CSS Class |
-|-----------|-------|-----------|
-| Profiles | Blue | `.chip-profile` |
-| Skills | Teal | `.chip-skill` |
-| Layers | Purple | `.chip-layer` |
-
-### 3. Provider as Select
-Only one provider active at a time — dropdown, NOT draggable chip.
-
----
-
-## Assembly Canvas (Center Panel)
-
-### 4. Dot-grid Background
-Signals "workspace" to user. Implementation:
 ```css
-background-image: radial-gradient(circle, rgba(0,0,0,0.1) 1px, transparent 1px);
+--bg-main: #e7e5e0;
+--bg-panel: #f3f2ee;
+--bg-card: #eceae5;
+
+--border: #c2beb8;
+--border-strong: #a8a39c;
+
+--text-primary: #1f1f1f;
+--text-secondary: #4f4b45;
+--text-muted: #6b665f;
+```
+
+### Semantic Colors
+
+#### Profiles (Blue)
+
+```css
+--blue: #5c84c9;
+--blue-bg: #e3edfb;
+--blue-border: #4a6fb1;
+```
+
+#### Skills (Green)
+
+```css
+--green: #5f8f4e;
+--green-bg: #e6f2df;
+--green-border: #4c773d;
+```
+
+#### Layers (Purple)
+
+```css
+--purple: #7e6fd1;
+--purple-bg: #ece8fb;
+--purple-border: #6b5bc2;
+```
+
+#### Provider (Orange)
+
+```css
+--orange: #c97a1f;
+--orange-bg: #f6e7d2;
+```
+
+---
+
+## Typography
+
+```css
+font-family: Inter, system-ui, sans-serif;
+```
+
+### Monospace (LIMITED USE ONLY)
+
+```css
+font-family: 'IBM Plex Mono', monospace;
+```
+
+Use monospace ONLY for:
+
+- Agent preview panel
+- `[ SAVE_AGENT ]` button
+- small metadata text
+
+❌ Never use monospace for full UI
+
+---
+
+## Layout
+
+### Structure
+
+- 3-column desktop layout
+- Fixed proportions:
+
+| Panel  | Width |
+| ------ | ----- |
+| Left   | 260px |
+| Center | auto  |
+| Right  | 300px |
+
+### Spacing Scale
+
+```css
+--space-xs: 6px;
+--space-sm: 10px;
+--space-md: 16px;
+--space-lg: 24px;
+--space-xl: 32px;
+```
+
+---
+
+## Panels
+
+### Left + Right Panels
+
+```css
+background: var(--bg-panel);
+border-right: 1px solid var(--border);
+```
+
+### Center Canvas
+
+```css
+background: var(--bg-main);
+```
+
+---
+
+## Dot Grid (Canvas ONLY)
+
+```css
+background-image: radial-gradient(circle, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
 background-size: 20px 20px;
 ```
-No JavaScript required. Same visual language as Figma/Retool.
 
-### 5. Typed Drop Slots
-- Profile slot = 1 chip max (single slot)
-- Skills slot = multiple chips
-- Layers slot = multiple chips
-- Slots reject wrong type via dnd-kit `data` attribute
-
-### 6. Slot State: Empty vs Filled
-
-| State | Visual |
-|-------|--------|
-| Empty | Dashed border + italic hint text ("Drag profile here") |
-| Filled | Solid border + green dot indicator |
-
-### 7. Chip Removal
-Click × on a chip inside a slot to remove it. Chip returns to library (no delete, no permanent removal).
+Opacity MUST stay subtle.
 
 ---
 
-## Agent Preview (Right Panel)
+## Cards
 
-### 8. Live Read-only Output
-Updates on every drop event via shared Zustand store. No save needed to preview.
+```css
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+```
 
-### 9. Save Button
-Serializes store → appends to saved agents array → triggers gallery update.
+❌ No heavy shadows
+✅ Optional very soft shadow only:
 
-### 10. Terminal Aesthetic
-- Monospace font (VT323 or IBM Plex Mono)
-- `[ SAVE_AGENT ]` button label
-- Dev-tool personality — intentional, not default
-- Dark theme with subtle glow effects
-
----
-
-## Key Interaction States
-
-| State | Behavior |
-|-------|----------|
-| Drag start | Chip lifts, slot highlights as valid target |
-| Hover slot | Slot border brightens, accepts indicator shown |
-| Drop | Chip snaps in, preview panel updates instantly |
-| Wrong type drop | Chip returns to origin, slot shakes |
-| Remove chip | × appears on hover, click returns to library |
-| Save | Button pulses green, card appears in gallery |
-
----
-
-## Design Decisions for PR
-
-### A. Desktop-first
-3-panel layout requires min ~900px. Stacks vertically below 768px but mobile not prioritized.
-
-### B. dnd-kit over React Beautiful DnD
-- Actively maintained
-- React 18+ compatible
-- Better accessibility primitives
-
-### C. Zustand over Prop Drilling
-Preview panel is 3 levels from Canvas — context or Zustand justified.
-
-**State structure**:
-```typescript
-// Zustand store
-selectedProfile: string | null
-selectedSkills: string[]
-selectedLayers: string[]
-selectedProvider: string | null
-agentName: string
-savedAgents: SavedAgent[]
+```css
+box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 ```
 
 ---
 
-## Technology Stack
+## Chips (CRITICAL — defines visual quality)
 
-| Layer | Technology |
-|-------|------------|
-| Library → chips | dnd-kit Draggable |
-| Canvas → slots | dnd-kit DropTarget |
-| Preview → live | Zustand subscription |
-| Gallery → cards | Horizontal scroll |
-| State | Zustand store |
-| DnD | @dnd-kit/core + sortable |
-| Style | Tailwind + CSS variables |
+```css
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 12px;
+  border-radius: 999px;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  border: 1px solid;
+}
+```
+
+### Variants
+
+#### Blue
+
+```css
+background: var(--blue-bg);
+color: var(--blue);
+border-color: var(--blue-border);
+```
+
+#### Green
+
+```css
+background: var(--green-bg);
+color: var(--green);
+border-color: var(--green-border);
+```
+
+#### Purple
+
+```css
+background: var(--purple-bg);
+color: var(--purple);
+border-color: var(--purple-border);
+```
 
 ---
 
-## How to Apply
+## Drop Slots
 
-When implementing UI:
-1. Use color encoding exactly as specified (Blue/Teal/Purple)
-2. Implement dot-grid background with CSS radial-gradient
-3. Typed slots must reject wrong component types
-4. Terminal aesthetic on preview panel (monospace, [ SAVE_AGENT ])
-5. Chip removal returns to library, never deletes
-6. All interaction states from table must be implemented
+### Empty State
+
+```css
+border: 1px dashed var(--border);
+color: var(--text-muted);
+font-style: italic;
+```
+
+### Filled State
+
+```css
+border: 1px solid var(--border);
+background: var(--bg-card);
+```
+
+### Active / Hover
+
+```css
+border-color: var(--border-strong);
+background: #f0eee9;
+```
+
+---
+
+## Indicators
+
+### Status Dot (top-right of cards)
+
+```css
+width: 6px;
+height: 6px;
+background: var(--green);
+border-radius: 50%;
+```
+
+---
+
+## Buttons
+
+### Primary Action (`SAVE_AGENT`)
+
+```css
+.button-primary {
+  font-family: 'IBM Plex Mono', monospace;
+
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  padding: 10px 16px;
+
+  border-radius: 8px;
+}
+```
+
+### Hover
+
+```css
+background: #eae8e2;
+border-color: var(--text-primary);
+```
+
+---
+
+## Interactions
+
+### Hover (GLOBAL RULE)
+
+```css
+transition: all 0.15s ease;
+```
+
+- Slight border darkening
+- Slight background shift
+- NO scaling
+- NO glow
+
+---
+
+### Dragging
+
+- Chip opacity: 0.7
+- Cursor: grabbing
+- NO rotation
+- NO exaggerated animation
+
+---
+
+### Drop Success
+
+- Instant placement
+- No bounce
+- No flashy animation
+
+---
+
+### Wrong Drop
+
+- Quick horizontal shake (150ms)
+- Chip returns to origin
+
+---
+
+## Preview Panel (IMPORTANT)
+
+Preview panel is NOT a full terminal.
+
+```css
+.preview {
+  background: var(--bg-panel);
+  color: var(--text-primary);
+}
+```
+
+### Differences:
+
+- Uses monospace font
+- Slightly denser spacing
+- Feels "output-like"
+
+❌ No dark mode
+❌ No glow
+❌ No neon
+
+---
+
+## Saved Agents (Bottom)
+
+- Horizontal scroll
+- Same card style
+- Slightly smaller padding
+- Muted appearance vs active canvas
+
+---
+
+## Anti-Patterns (DO NOT DO)
+
+❌ Dark theme anywhere
+❌ Glassmorphism
+❌ Heavy shadows
+❌ Bright gradients
+❌ Glow effects
+❌ Over-animation
+❌ Mixed color styles
+
+---
+
+## Final Rule
+
+If something feels "cool" but not "calm and precise" → remove it.
+
+This UI should feel like:
+
+> a professional internal tool, not a marketing site

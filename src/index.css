@@ -1,1 +1,288 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/* AI Agent Builder - Warm neutral design system (DESIGN-v2.md) */
+
+@theme {
+  /* Neutrals */
+  --color-bg-main: #e7e5e0;
+  --color-bg-panel: #f3f2ee;
+  --color-bg-card: #eceae5;
+  --color-border: #c2beb8;
+  --color-border-strong: #a8a39c;
+
+  /* Text */
+  --color-text-primary: #1f1f1f;
+  --color-text-secondary: #4f4b45;
+  --color-text-muted: #6b665f;
+
+  /* Blue (profiles) */
+  --color-blue: #5c84c9;
+  --color-blue-bg: #e3edfb;
+  --color-blue-border: #4a6fb1;
+
+  /* Green (skills) */
+  --color-green: #5f8f4e;
+  --color-green-bg: #e6f2df;
+  --color-green-border: #4c773d;
+
+  /* Purple (layers) */
+  --color-purple: #7e6fd1;
+  --color-purple-bg: #ece8fb;
+  --color-purple-border: #6b5bc2;
+
+  /* Orange (provider) */
+  --color-orange: #c97a1f;
+  --color-orange-bg: #f6e7d2;
+
+  /* Spacing */
+  --spacing-xs: 6px;
+  --spacing-sm: 10px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+}
+
+/* Import fonts - Inter for UI, IBM Plex Mono for limited use */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+/* Base styles - Inter font, warm neutral */
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background-color: var(--color-bg-main);
+  color: var(--color-text-primary);
+}
+
+/* Dot-grid background for canvas ONLY */
+.dot-grid {
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Chips - critical visual quality */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid;
+}
+
+.chip-profile {
+  background-color: var(--color-blue-bg);
+  color: var(--color-blue);
+  border-color: var(--color-blue-border);
+}
+
+.chip-skill {
+  background-color: var(--color-green-bg);
+  color: var(--color-green);
+  border-color: var(--color-green-border);
+}
+
+.chip-layer {
+  background-color: var(--color-purple-bg);
+  color: var(--color-purple);
+  border-color: var(--color-purple-border);
+}
+
+.chip-provider {
+  background-color: var(--color-orange-bg);
+  color: var(--color-orange);
+}
+
+/* Cards - soft shadow only */
+.card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* Panels */
+.panel {
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+/* Drop slots - empty state */
+.slot-empty {
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* Drop slots - filled state */
+.slot-filled {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+}
+
+/* Drop slots - active/hover */
+.slot-active {
+  border-color: var(--color-border-strong);
+  background: #f0eee9;
+}
+
+/* Preview panel - monospace, denser spacing */
+.preview-panel {
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--color-bg-panel);
+  color: var(--color-text-primary);
+}
+
+/* Status dot */
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-green);
+  border-radius: 50%;
+}
+
+/* Primary button (SAVE_AGENT) */
+.button-primary {
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-strong);
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+
+.button-primary:hover {
+  background: #eae8e2;
+  border-color: var(--color-text-primary);
+}
+
+/* Focus state for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+/* Global hover transition */
+* {
+  transition: all 0.15s ease;
+}
+
+/* Animations - subtle only */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.15s ease-in-out;
+}
+
+/* Dragging state */
+.dragging {
+  opacity: 0.7;
+  cursor: grabbing;
+}
+
+/* Scrollbar styling */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: var(--color-bg-panel);
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+/* Spacing utilities */
+.p-xs {
+  padding: var(--spacing-xs);
+}
+.p-sm {
+  padding: var(--spacing-sm);
+}
+.p-md {
+  padding: var(--spacing-md);
+}
+.p-lg {
+  padding: var(--spacing-lg);
+}
+.p-xl {
+  padding: var(--spacing-xl);
+}
+
+.mb-xs {
+  margin-bottom: var(--spacing-xs);
+}
+.mb-sm {
+  margin-bottom: var(--spacing-sm);
+}
+.mb-md {
+  margin-bottom: var(--spacing-md);
+}
+.mb-lg {
+  margin-bottom: var(--spacing-lg);
+}
+.mb-xl {
+  margin-bottom: var(--spacing-xl);
+}
+
+.mt-xs {
+  margin-top: var(--spacing-xs);
+}
+.mt-sm {
+  margin-top: var(--spacing-sm);
+}
+.mt-md {
+  margin-top: var(--spacing-md);
+}
+.mt-lg {
+  margin-top: var(--spacing-lg);
+}
+.mt-xl {
+  margin-top: var(--spacing-xl);
+}
+
+.gap-xs {
+  gap: var(--spacing-xs);
+}
+.gap-sm {
+  gap: var(--spacing-sm);
+}
+.gap-md {
+  gap: var(--spacing-md);
+}
+.gap-lg {
+  gap: var(--spacing-lg);
+}
+.gap-xl {
+  gap: var(--spacing-xl);
+}
+
+.space-y-xs > * + * {
+  margin-top: var(--spacing-xs);
+}
+.space-y-sm > * + * {
+  margin-top: var(--spacing-sm);
+}
+.space-y-md > * + * {
+  margin-top: var(--spacing-md);
+}
+.space-y-lg > * + * {
+  margin-top: var(--spacing-lg);
+}
+.space-y-xl > * + * {
+  margin-top: var(--spacing-xl);
+}
