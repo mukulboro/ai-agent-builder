@@ -18,7 +18,6 @@ const NAV_ITEMS = [
   { id: "preview", label: "Preview", path: "/preview", icon: "◈" },
   { id: "saved", label: "Saved", path: "/saved", icon: "◉" },
 ];
-
 function Sidebar() {
   return (
     <aside className="hidden lg:flex flex-col w-52 shrink-0 border-r border-slate-800/60 bg-[#0a0c10] sticky top-0 h-screen">
@@ -50,6 +49,18 @@ function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      {/* Resume download */}
+      <div className="px-2 pb-3">
+        <a
+          href="/Resume_ SHAH MD RAFIUL KADIR Latest.pdf"
+          download
+          className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-[11px] tracking-widest uppercase transition-colors text-slate-500 hover:text-slate-300 hover:bg-slate-800/40"
+        >
+          <span className="text-base leading-none">↓</span>
+          Resume
+        </a>
+      </div>
 
       {/* Footer */}
       <div className="px-5 py-4 border-t border-slate-800/60">
