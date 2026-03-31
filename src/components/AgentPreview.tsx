@@ -7,10 +7,9 @@ export function AgentPreview() {
     selectedProfile,
     selectedSkills,
     selectedLayers,
-    selectedProvider,
+    saveAgent,
     agentName,
     setAgentName,
-    saveAgent,
   } = useAgentStore()
   const [saveSuccess, setSaveSuccess] = useState(false)
 
@@ -21,100 +20,99 @@ export function AgentPreview() {
   const handleSave = () => {
     if (saveAgent()) {
       setSaveSuccess(true)
-      setTimeout(() => setSaveSuccess(false), 1500)
+      setTimeout(() => setSaveSuccess(false), 600)
     } else {
       alert('Please enter a name for your agent.')
     }
   }
 
   return (
-    <section className="panel preview-panel p-4 h-full">
-      <h2 className="text-lg font-semibold text-text-primary mb-4">Agent Preview</h2>
+    <section className="h-full bg-bg-primary border-l border-border-tertiary p-4 overflow-y-auto flex flex-col">
+      <h2 className="text-xs font-medium tracking-widest uppercase text-text-tertiary mb-4">
+        AGENT PREVIEW
+      </h2>
 
-      <div className="space-y-4">
+      <div className="flex flex-col gap-3 flex-1">
+        {/* Name input */}
+        <div className="border border-border-tertiary rounded-lg p-3">
+          <div className="flex items-baseline gap-2">
+            <span className="text-xs tracking-wider uppercase text-text-tertiary min-w-[60px]">
+              NAME
+            </span>
+            <input
+              type="text"
+              value={agentName}
+              onChange={(e) => setAgentName(e.target.value)}
+              placeholder="enter name..."
+              className="text-xs text-text-primary bg-transparent outline-none flex-1 placeholder:italic placeholder:text-text-tertiary"
+            />
+          </div>
+        </div>
+
         {/* Profile */}
-        <div>
-          <div className="text-xs font-medium text-text-muted mb-1">PROFILE</div>
+        <div className="border border-border-tertiary rounded-lg p-3">
+          <span className="text-xs tracking-wider uppercase text-text-tertiary">PROFILE</span>
           {profile ? (
-            <div className="chip chip-profile">
-              {profile.name}: {profile.description}
+            <div className="flex items-center gap-3 mt-2">
+              <div className="w-7 h-7 rounded-full bg-profile-bg border border-profile-border flex items-center justify-center text-xs font-medium text-profile-text">
+                {profile.name.slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <div className="text-xs font-medium text-text-primary">{profile.name}</div>
+                <div className="text-xs text-text-tertiary">{profile.description}</div>
+              </div>
             </div>
           ) : (
-            <div className="text-sm text-text-muted italic">No profile selected</div>
+            <span className="text-xs italic text-text-tertiary mt-1 block">None</span>
           )}
         </div>
 
         {/* Skills */}
-        <div>
-          <div className="text-xs font-medium text-text-muted mb-1">SKILLS</div>
-          {skills.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {skills.map(
-                (skill) =>
-                  skill && (
-                    <div key={skill.id} className="chip chip-skill">
-                      {skill.name}
-                    </div>
-                  )
-              )}
+        <div className="border border-border-tertiary rounded-lg p-3">
+          <span className="text-xs tracking-wider uppercase text-text-tertiary">SKILLS</span>
+          {skills.filter(Boolean).length > 0 ? (
+            <div className="flex flex-wrap gap-1 mt-2">
+              {skills.filter(Boolean).map((s) => (
+                <span
+                  key={s!.id}
+                  className="text-xs px-2 py-0.5 rounded-full bg-skill-bg text-skill-text border border-skill-border"
+                >
+                  {s!.name}
+                </span>
+              ))}
             </div>
           ) : (
-            <div className="text-sm text-text-muted italic">No skills added</div>
+            <span className="text-xs italic text-text-tertiary mt-1 block">None</span>
           )}
         </div>
 
         {/* Layers */}
-        <div>
-          <div className="text-xs font-medium text-text-muted mb-1">LAYERS</div>
-          {layers.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {layers.map(
-                (layer) =>
-                  layer && (
-                    <div key={layer.id} className="chip chip-layer">
-                      {layer.name}
-                    </div>
-                  )
-              )}
+        <div className="border border-border-tertiary rounded-lg p-3">
+          <span className="text-xs tracking-wider uppercase text-text-tertiary">LAYERS</span>
+          {layers.filter(Boolean).length > 0 ? (
+            <div className="flex flex-wrap gap-1 mt-2">
+              {layers.filter(Boolean).map((l) => (
+                <span
+                  key={l!.id}
+                  className="text-xs px-2 py-0.5 rounded-full bg-layer-bg text-layer-text border border-layer-border"
+                >
+                  {l!.name}
+                </span>
+              ))}
             </div>
           ) : (
-            <div className="text-sm text-text-muted italic">No layers added</div>
+            <span className="text-xs italic text-text-tertiary mt-1 block">None</span>
           )}
-        </div>
-
-        {/* Provider */}
-        <div>
-          <div className="text-xs font-medium text-text-muted mb-1">PROVIDER</div>
-          {selectedProvider ? (
-            <div className="chip chip-provider inline-flex items-center gap-2">
-              <span className="status-dot bg-orange" />
-              {selectedProvider}
-            </div>
-          ) : (
-            <div className="text-sm text-text-muted italic">No provider selected</div>
-          )}
-        </div>
-
-        {/* Save section */}
-        <div className="mt-6 pt-4 border-t border-border">
-          <div className="text-xs font-medium text-text-muted mb-2">SAVE AGENT</div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              placeholder="Enter agent name..."
-              value={agentName}
-              onChange={(e) => setAgentName(e.target.value)}
-              className="flex-1 px-3 py-2 bg-bg-panel border border-border rounded-lg text-sm"
-            />
-            <button
-              onClick={handleSave}
-              className={`button-primary text-sm ${saveSuccess ? 'bg-green-bg border-green' : ''}`}
-            >
-              [ SAVE_AGENT ]
-            </button>
-          </div>
         </div>
       </div>
+
+      {/* Save button */}
+      <button
+        onClick={handleSave}
+        className={`text-xs tracking-wider py-2.5 w-full border rounded-lg cursor-pointer transition-opacity bg-save-bg text-save-text border-save-border hover:opacity-85 active:scale-[0.98] ${saveSuccess ? 'animate-save-pulse' : ''}`}
+      >
+        [ SAVE_AGENT ]
+      </button>
     </section>
   )
 }

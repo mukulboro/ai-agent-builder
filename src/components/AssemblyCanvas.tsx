@@ -6,34 +6,43 @@ export function AssemblyCanvas() {
     selectedProfile,
     selectedSkills,
     selectedLayers,
+    selectedProvider,
     removeSkill,
     removeLayer,
     setSelectedProfile,
   } = useAgentStore()
 
   return (
-    <section className="panel p-md h-full dot-grid">
-      <h2 className="text-lg font-semibold text-text-primary mb-md">Assembly Canvas</h2>
-
-      <div className="space-y-md">
-        {/* Profile slot - single item */}
+    <section className="h-full bg-bg-tertiary dot-grid p-4 overflow-y-auto relative">
+      <div className="relative z-10 flex flex-col gap-3">
         <DropSlot
           type="profile"
-          label="Profile"
+          label="PROFILE"
           items={selectedProfile ? [selectedProfile] : []}
           onRemove={() => setSelectedProfile('')}
         />
+        <DropSlot type="skill" label="SKILLS" items={selectedSkills} onRemove={removeSkill} />
+        <DropSlot type="layer" label="LAYERS" items={selectedLayers} onRemove={removeLayer} />
 
-        {/* Skills slot - multiple items */}
-        <DropSlot type="skill" label="Skills" items={selectedSkills} onRemove={removeSkill} />
-
-        {/* Layers slot - multiple items */}
-        <DropSlot
-          type="layer"
-          label="Personality Layers"
-          items={selectedLayers}
-          onRemove={removeLayer}
-        />
+        {/* Provider display - mirrors what shows in preview */}
+        <div
+          className={`rounded-lg p-4 bg-bg-primary transition-all min-h-[80px] ${selectedProvider ? 'border border-dashed border-border-secondary' : 'border border-dashed border-border-tertiary'}`}
+        >
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs font-medium tracking-widest uppercase text-text-tertiary">
+              PROVIDER
+            </span>
+            {selectedProvider && <span className="w-2 h-2 rounded-full bg-[#639922]" />}
+          </div>
+          {selectedProvider ? (
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-sm bg-[#EF9F27]" />
+              <span className="text-xs text-text-primary">{selectedProvider}</span>
+            </div>
+          ) : (
+            <span className="text-xs italic text-text-tertiary">select from left panel</span>
+          )}
+        </div>
       </div>
     </section>
   )

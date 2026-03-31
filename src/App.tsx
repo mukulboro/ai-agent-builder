@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { DndContext, DragOverlay, type DragEndEvent } from '@dnd-kit/core'
+import { useEffect, useState } from 'react'
+import { DndContext, DragOverlay, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { useAgentStore } from './store'
 import { Header } from './components/Header'
 import { ComponentLibrary } from './components/ComponentLibrary'
@@ -19,120 +19,112 @@ function App() {
     addLayer,
   } = useAgentStore()
 
-  // Session timer
+  const [activeItem, setActiveItem] = useState<{
+    id: string
+    name: string
+    type: 'profile' | 'skill' | 'layer'
+  } | null>(null)
+
   useEffect(() => {
     const interval = setInterval(incrementSessionTime, 1000)
     return () => clearInterval(interval)
   }, [incrementSessionTime])
 
-  // Analytics heartbeat — uses getState() to avoid stale closure
   useEffect(() => {
     const analyticsInterval = setInterval(() => {
       const currentName = useAgentStore.getState().agentName
-      if (currentName !== '') {
-        console.log(`[Analytics Heartbeat] User is working on agent named: "${currentName}"`)
-      } else {
-        console.log('[Analytics Heartbeat] User is working on an unnamed agent draft...')
-      }
+      console.log(`[Analytics] Agent: "${currentName || 'unnamed'}"`)
     }, 8000)
     return () => clearInterval(analyticsInterval)
   }, [])
 
-  // Fetch data on initial mount
   useEffect(() => {
     fetchAPI()
   }, [fetchAPI])
 
-  // Handle drag end — update store based on dropped item
+  const handleDragStart = (event: DragStartEvent) => {
+    const { active } = event
+    setActiveItem({
+      id: active.id as string,
+      name: active.data.current?.name as string,
+      type: active.data.current?.type as 'profile' | 'skill' | 'layer',
+    })
+  }
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
+    setActiveItem(null)
+
     if (!over) return
 
     const itemType = active.data.current?.type
     const itemId = active.data.current?.id
     const slotType = over.data.current?.type
 
-    // Reject wrong type drops
     if (itemType !== slotType) return
 
-    // Update store based on type
-    if (itemType === 'profile') {
-      setSelectedProfile(itemId)
-    } else if (itemType === 'skill') {
-      addSkill(itemId)
-    } else if (itemType === 'layer') {
-      addLayer(itemId)
-    }
+    if (itemType === 'profile') setSelectedProfile(itemId)
+    else if (itemType === 'skill') addSkill(itemId)
+    else if (itemType === 'layer') addLayer(itemId)
   }
 
-  // Loading state
   if (loading) {
     return (
-      <div className="min-h-screen p-lg bg-bg-main">
+      <div className="min-h-screen bg-bg-tertiary grid grid-rows-[auto_1fr]">
         <Header />
-        <div className="panel p-xl text-center">
-          <p className="text-text-secondary">Fetching configuration data... (1-3 seconds)</p>
-        </div>
+        <main className="flex items-center justify-center">
+          <p className="text-text-secondary text-base">Loading...</p>
+        </main>
       </div>
     )
   }
 
-  // Error state
   if (error) {
     return (
-      <div className="min-h-screen p-lg bg-bg-main">
+      <div className="min-h-screen bg-bg-tertiary grid grid-rows-[auto_1fr]">
         <Header />
-        <div className="panel p-xl text-center text-red-500">Error: {error}</div>
+        <main className="flex items-center justify-center">
+          <p className="text-[#E24B4A] text-base">Error: {error}</p>
+        </main>
       </div>
     )
   }
 
-  // No data state
-  if (!data) {
-    return (
-      <div className="min-h-screen p-lg bg-bg-main">
-        <Header />
-        <div className="panel p-xl text-center">
-          <p className="text-text-muted">No data loaded.</p>
-        </div>
-      </div>
-    )
+  if (!data) return null
+
+  // Chip color classes for drag overlay
+  const chipColors: Record<string, string> = {
+    profile: 'bg-profile-bg text-profile-text border-profile-border',
+    skill: 'bg-skill-bg text-skill-text border-skill-border',
+    layer: 'bg-layer-bg text-layer-text border-layer-border',
   }
 
   return (
-    <div className="min-h-screen p-lg bg-bg-main">
-      <Header />
+    <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+      <div className="h-screen bg-bg-tertiary grid grid-rows-[auto_1fr_auto] overflow-hidden">
+        <Header />
 
-      <DndContext onDragEnd={handleDragEnd}>
-        <main className="flex flex-col gap-lg">
-          {/* 3-panel layout - fixed widths as per DESIGN-v2.md */}
-          <div className="flex gap-md min-h-[400px]">
-            {/* Left panel - 260px fixed */}
-            <div className="w-[260px] flex-shrink-0">
-              <ComponentLibrary />
+        {/* Responsive grid */}
+        <div className="layout-grid">
+          <ComponentLibrary />
+          <AssemblyCanvas />
+          <AgentPreview />
+        </div>
+
+        <SavedAgentsGallery />
+
+        {/* Drag overlay shows the dragged chip */}
+        <DragOverlay>
+          {activeItem && (
+            <div
+              className={`inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border shadow-lg cursor-grabbing ${chipColors[activeItem.type]}`}
+            >
+              {activeItem.name}
             </div>
-
-            {/* Center panel - auto width */}
-            <div className="flex-1">
-              <AssemblyCanvas />
-            </div>
-
-            {/* Right panel - 300px fixed */}
-            <div className="w-[300px] flex-shrink-0">
-              <AgentPreview />
-            </div>
-          </div>
-
-          {/* Saved agents gallery */}
-          <SavedAgentsGallery />
-
-          {/* Drag overlay */}
-          <DragOverlay>
-            <div className="opacity-70" />
-          </DragOverlay>
-        </main>
-      </DndContext>
-    </div>
+          )}
+        </DragOverlay>
+      </div>
+    </DndContext>
   )
 }
 
