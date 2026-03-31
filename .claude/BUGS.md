@@ -17,6 +17,7 @@ The original codebase contains intentional React anti-patterns and performance i
 **Location**: `src/App.tsx:121-123`
 
 **Code**:
+
 ```tsx
 const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
   const layerId = e.target.value;
@@ -31,10 +32,11 @@ const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
 **Problem**: Directly mutating the state array with `.push()` violates React's immutability principle. The state reference is unchanged, so React may not detect the change and re-render.
 
 **Fix**:
+
 ```tsx
 setSelectedLayers([...selectedLayers, layerId])
 // OR
-setSelectedLayers(prev => [...prev, layerId])
+setSelectedLayers((prev) => [...prev, layerId])
 ```
 
 ---
@@ -44,6 +46,7 @@ setSelectedLayers(prev => [...prev, layerId])
 **Location**: `src/App.tsx:126, 137, 209`
 
 **Code**:
+
 ```tsx
 onChange={handleLayerSelect}  // calls fetchAPI() at end
 onChange={handleSkillSelect}  // calls fetchAPI() at end
@@ -51,6 +54,7 @@ onChange={(e) => { setSelectedProfile(e.target.value); fetchAPI() }}
 ```
 
 **Problem**: `fetchAPI()` is called after every selection change. The data in `data.json` is static and never changes. This causes:
+
 - Unnecessary network requests
 - 1-3 second simulated delays on every interaction
 - Poor user experience
@@ -65,6 +69,7 @@ onChange={(e) => { setSelectedProfile(e.target.value); fetchAPI() }}
 **Location**: `src/App.tsx:80-90`
 
 **Code**:
+
 ```tsx
 useEffect(() => {
   const analyticsInterval = setInterval(() => {
@@ -76,12 +81,13 @@ useEffect(() => {
   }, 8000)
 
   return () => clearInterval(analyticsInterval)
-}, [])  // ❌ Empty dependency array
+}, []) // ❌ Empty dependency array
 ```
 
 **Problem**: The effect captures `agentName` at mount time (empty string). Even if the user types a name, the interval logs the stale initial value forever. The heartbeat will always say "unnamed agent draft".
 
 **Fix**: Use a ref to track current value, or restructure:
+
 ```tsx
 const agentNameRef = useRef(agentName)
 agentNameRef.current = agentName
@@ -94,7 +100,7 @@ useEffect(() => {
     }
   }, 8000)
   return () => clearInterval(analyticsInterval)
-}, [])  // Now correctly captures ref
+}, []) // Now correctly captures ref
 ```
 
 ---
@@ -106,6 +112,7 @@ useEffect(() => {
 **Problem**: ESLint react-hooks plugin would flag these as warnings. Effects that read state must include that state in dependencies, or use refs/workarounds.
 
 **Affected Effects**:
+
 - Analytics heartbeat (reads `agentName`, has `[]`)
 - Session timer (correct - intentionally runs once)
 
@@ -118,6 +125,7 @@ useEffect(() => {
 **Location**: `src/App.tsx:274-277, 286-290, 306-310`
 
 **Code**:
+
 ```tsx
 {selectedProfile && data ? (
   <p>
@@ -130,9 +138,10 @@ useEffect(() => {
 **Problem**: Same `.find()` called twice in same render. For selected skills/layers, find is called for each item in a loop. This is inefficient for larger lists.
 
 **Fix**: Create lookup maps or memoize selections:
+
 ```tsx
-const selectedProfileData = useMemo(() =>
-  data?.agentProfiles.find(p => p.id === selectedProfile),
+const selectedProfileData = useMemo(
+  () => data?.agentProfiles.find((p) => p.id === selectedProfile),
   [data, selectedProfile]
 )
 ```
@@ -149,16 +158,19 @@ const selectedProfileData = useMemo(() =>
 
 ## Summary of Fixes Required
 
-| Priority | Bug | Impact |
-|----------|-----|--------|
-| **Critical** | #1 State Mutation | Can cause renders to fail |
-| **Critical** | #2 Unnecessary Refetch | Severely impacts UX |
-| **High** | #3 Stale Closure | Incorrect analytics data |
-| **Medium** | #5 Inefficient Finds | Performance degradation |
+| Priority     | Bug                     | Impact                    | Status                       |
+| ------------ | ----------------------- | ------------------------- | ---------------------------- |
+| **Critical** | #1 State Mutation       | Can cause renders to fail | ✅ Fixed                     |
+| **Critical** | #2 Unnecessary Refetch  | Severely impacts UX       | ✅ Fixed                     |
+| **High**     | #3 Stale Closure        | Incorrect analytics data  | ✅ Fixed                     |
+| **Medium**   | #4 Missing Dependencies | ESLint warnings           | ✅ Fixed (via Bug #3 useRef) |
+| **Medium**   | #5 Inefficient Finds    | Performance degradation   | ✅ Fixed                     |
+| N/A          | #6 Session Timer        | Not a bug                 | —                            |
 
 ## How to Apply
 
 When fixing bugs:
+
 1. Fix in order of priority (Critical first)
 2. Make minimal, targeted changes
 3. Verify fix with testing
