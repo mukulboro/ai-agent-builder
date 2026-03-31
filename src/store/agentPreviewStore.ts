@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 export type TAgentState = {
+  agentName?: string;
   selectedProfile: string;
   selectedSkills: string[];
   selectedLayers: string[];

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import SectionHeading from "../components/SectionHeading";
 import { providerColors } from "../shared/providerColors";
@@ -10,14 +10,29 @@ const PreviewView: React.FC = () => {
   const { agentState, setAgentState } = useAgentPreviewStore();
   const { agentFetchData } = useAgentFetchDataStore();
   const { addSavedAgent } = useSavedAgentStore();
+
   const navigate = useNavigate();
 
-  const [agentName, setAgentName] = React.useState("");
+  const [agentName, setAgentName] = React.useState(agentState?.agentName ?? "");
   const [nameError, setNameError] = React.useState(false);
 
+  const [isClickHandleSaveAgent, setIsClickHandleSaveAgent] =
+    useState<boolean>(false);
+
+  const isDirty =
+    agentState &&
+    (!!agentState.selectedProfile ||
+      agentState.selectedSkills.length > 0 ||
+      agentState.selectedLayers.length > 0 ||
+      !!agentState.selectedProvider);
+
+  const handleClearAll = () => {
+    setAgentState(null);
+  };
+
   useEffect(() => {
-    if (!agentState) navigate("/");
-  }, [agentState, navigate]);
+    if (!agentState && !isClickHandleSaveAgent) navigate("/");
+  }, [agentState, isClickHandleSaveAgent, navigate]);
 
   const handleSaveAgent = useCallback(() => {
     if (!agentState) return;
@@ -27,6 +42,8 @@ const PreviewView: React.FC = () => {
       return;
     }
 
+    setIsClickHandleSaveAgent(true);
+
     addSavedAgent({
       name: agentName.trim(),
       profileId: agentState.selectedProfile,
@@ -35,13 +52,7 @@ const PreviewView: React.FC = () => {
       provider: agentState.selectedProvider,
     });
 
-    setAgentState({
-      selectedLayers: [],
-      selectedProfile: "",
-      selectedSkills: [],
-      selectedProvider: "",
-    });
-
+    setAgentState(null);
     navigate("/saved");
   }, [agentState, agentName, addSavedAgent, setAgentState, navigate]);
 
@@ -49,6 +60,22 @@ const PreviewView: React.FC = () => {
     return (
       <div className="flex flex-col gap-5">
         <SectionHeading num="02" label="Agent Preview" />
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => navigate("/")}
+            className="text-[10px] tracking-widest uppercase text-slate-500 hover:text-slate-300 transition-colors"
+          >
+            ← Edit Configuration
+          </button>
+          {isDirty && (
+            <button
+              onClick={handleClearAll}
+              className="text-[10px] tracking-widest uppercase text-slate-600 hover:text-red-400 transition-colors"
+            >
+              ✕ Clear all
+            </button>
+          )}
+        </div>
         <div className="bg-[#0d1117] border border-slate-800 rounded-xl p-5 flex flex-col gap-5">
           {/* Profile */}
           <div>
@@ -98,14 +125,15 @@ const PreviewView: React.FC = () => {
                     >
                       {s?.name}
                       <button
-                        onClick={() =>
-                          setAgentState({
-                            ...agentState,
-                            selectedSkills: agentState.selectedSkills.filter(
-                              (x) => x !== id,
-                            ),
-                          })
-                        }
+                        onClick={() => {
+                          if (agentState.selectedSkills.length > 1)
+                            setAgentState({
+                              ...agentState,
+                              selectedSkills: agentState.selectedSkills.filter(
+                                (x) => x !== id,
+                              ),
+                            });
+                        }}
                         className="text-cyan-600 hover:text-red-400 transition-colors leading-none"
                       >
                         ×
@@ -138,14 +166,15 @@ const PreviewView: React.FC = () => {
                     >
                       {l?.name}
                       <button
-                        onClick={() =>
-                          setAgentState({
-                            ...agentState,
-                            selectedLayers: agentState.selectedLayers.filter(
-                              (x) => x !== id,
-                            ),
-                          })
-                        }
+                        onClick={() => {
+                          if (agentState.selectedLayers.length > 1)
+                            setAgentState({
+                              ...agentState,
+                              selectedLayers: agentState.selectedLayers.filter(
+                                (x) => x !== id,
+                              ),
+                            });
+                        }}
                         className="text-emerald-600 hover:text-red-400 transition-colors leading-none"
                       >
                         ×

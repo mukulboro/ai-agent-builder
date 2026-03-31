@@ -90,6 +90,7 @@ const SavedView: React.FC = () => {
                     <button
                       onClick={() => {
                         setAgentState({
+                          agentName: agent.name,
                           selectedLayers: agent.layerIds,
                           selectedProfile: agent.profileId,
                           selectedSkills: agent.skillIds,

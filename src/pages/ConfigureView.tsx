@@ -60,7 +60,7 @@ const ConfigureView: React.FC = () => {
 
   const handlePreview = () => {
     if (!validate()) return;
-    setAgentState(agent);
+    setAgentState({ ...agent, agentName: agentState?.agentName ?? "" });
     navigate("preview");
   };
 
