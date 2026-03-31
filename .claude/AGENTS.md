@@ -50,23 +50,22 @@ This is an AI Agent Profile Builder - a React application that allows users to c
 
 ```
 src/
-├── components/          # Reusable UI components
+├── components/               # Reusable UI components
 │   ├── ComponentLibrary.tsx  # Draggable chip sources
 │   ├── DraggableChip.tsx     # Individual draggable item
 │   ├── AssemblyCanvas.tsx    # Drop slots with dot-grid
 │   ├── DropSlot.tsx          # Typed drop zones
+│   ├── DropPlaceholder.tsx   # "+ drop here" placeholder
 │   ├── AgentPreview.tsx      # Live read-only output
-│   ├── SavedAgentsGallery.tsx # Horizontal scroll cards
+│   ├── SavedAgentsGallery.tsx # Collapsible saved agents
 │   └── Header.tsx            # Terminal-style header
-├── hooks/               # Custom React hooks
-│   └── useAgentData.ts  # Data fetching hook
-├── store/               # Zustand state management
-│   └── index.ts         # Agent store
-├── types/               # TypeScript type definitions
-│   └ index.ts           # Centralized interfaces
-├── utils/               # Helper functions
-├── App.tsx              # Main app entry
-└── index.css            # Global styles (Tailwind)
+├── store/                    # Zustand state management
+│   └── index.ts              # Agent store with persist
+├── types/                    # TypeScript type definitions
+│   └── index.ts              # Centralized interfaces
+├── App.tsx                   # Main app with DndContext
+├── main.tsx                  # Entry point
+└── index.css                 # Global styles (Tailwind)
 ```
 
 ## Dependencies

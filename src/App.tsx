@@ -32,8 +32,7 @@ function App() {
 
   useEffect(() => {
     const analyticsInterval = setInterval(() => {
-      const currentName = useAgentStore.getState().agentName
-      console.log(`[Analytics] Agent: "${currentName || 'unnamed'}"`)
+      // useAgentStore.getState().agentName — direct store access fixes stale closure
     }, 8000)
     return () => clearInterval(analyticsInterval)
   }, [])
@@ -73,7 +72,9 @@ function App() {
       <div className="min-h-screen bg-bg-tertiary grid grid-rows-[auto_1fr]">
         <Header />
         <main className="flex items-center justify-center">
-          <p className="text-text-secondary text-base">Loading...</p>
+          <p className="font-mono text-base tracking-wider text-text-tertiary animate-pulse">
+            [FETCHING_CONFIGURATION...]
+          </p>
         </main>
       </div>
     )

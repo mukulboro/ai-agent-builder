@@ -59,7 +59,7 @@ export function DropSlot({ type, label, items, onRemove }: DropSlotProps) {
     >
       {/* Header */}
       <div className="flex justify-between items-center mb-1.5">
-        <span className="text-[9px] font-medium tracking-[0.13em] uppercase text-text-tertiary">
+        <span className="text-xs font-medium tracking-[0.13em] uppercase text-text-tertiary">
           {label}
         </span>
         {isFilled && <span className="w-1.5 h-1.5 rounded-full bg-[#639922]" />}
@@ -72,12 +72,12 @@ export function DropSlot({ type, label, items, onRemove }: DropSlotProps) {
           onClick={() => onRemove(items[0])}
           aria-label={`Remove ${getItemName(items[0])}`}
         >
-          <div className="w-7 h-7 rounded-full bg-profile-bg border border-profile-border flex items-center justify-center text-[10px] font-medium text-profile-text">
+          <div className="w-7 h-7 rounded-full bg-profile-bg border border-profile-border flex items-center justify-center text-xs font-medium text-profile-text">
             {getItemName(items[0])?.slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <div className="text-[10px] font-medium text-text-primary">{getItemName(items[0])}</div>
-            <div className="text-[9px] text-text-tertiary">{getItemDescription(items[0])}</div>
+            <div className="text-xs font-medium text-text-primary">{getItemName(items[0])}</div>
+            <div className="text-xs text-text-tertiary">{getItemDescription(items[0])}</div>
           </div>
         </div>
       )}
@@ -91,7 +91,7 @@ export function DropSlot({ type, label, items, onRemove }: DropSlotProps) {
           {items.map((itemId) => (
             <div
               key={itemId}
-              className={`inline-flex items-center text-[10px] px-[9px] py-[3px] rounded-[20px] border cursor-pointer transition-all duration-150 hover:opacity-75 ${chipColors[type]}`}
+              className={`inline-flex items-center text-xs px-2.5 py-1 rounded-[20px] border cursor-pointer transition-all duration-150 hover:opacity-75 ${chipColors[type]}`}
               onClick={() => onRemove(itemId)}
               aria-label={`Remove ${getItemName(itemId)}`}
             >

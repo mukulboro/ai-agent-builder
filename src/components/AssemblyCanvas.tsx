@@ -27,7 +27,7 @@ export function AssemblyCanvas() {
         {/* Provider display - simple row with amber dot */}
         <div className="rounded-lg p-2.5 px-3 bg-bg-primary border border-dashed border-border-tertiary min-h-[60px]">
           <div className="flex justify-between items-center mb-1">
-            <span className="text-[9px] font-medium tracking-[0.13em] uppercase text-text-tertiary">
+            <span className="text-xs font-medium tracking-[0.13em] uppercase text-text-tertiary">
               PROVIDER
             </span>
             {selectedProvider && <span className="w-1.5 h-1.5 rounded-full bg-[#639922]" />}
@@ -35,10 +35,10 @@ export function AssemblyCanvas() {
           {selectedProvider ? (
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-sm bg-[#EF9F27]" />
-              <span className="text-[10px] text-text-primary">{selectedProvider}</span>
+              <span className="text-xs text-text-primary">{selectedProvider}</span>
             </div>
           ) : (
-            <span className="text-[10px] italic text-text-tertiary">select from left panel</span>
+            <span className="text-xs italic text-text-tertiary">select from left panel</span>
           )}
         </div>
       </div>

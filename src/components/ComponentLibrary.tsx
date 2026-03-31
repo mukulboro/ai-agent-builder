@@ -22,7 +22,7 @@ export function ComponentLibrary() {
     <section className="h-full bg-bg-primary border-r border-border-tertiary p-3.5 px-3 overflow-y-auto">
       {/* Profiles */}
       <div className="mb-4.5">
-        <h3 className="text-[9px] font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
+        <h3 className="text-xs font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
           PROFILES
         </h3>
         <div className="flex flex-wrap gap-1.25">
@@ -34,7 +34,7 @@ export function ComponentLibrary() {
 
       {/* Skills */}
       <div className="mb-4.5">
-        <h3 className="text-[9px] font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
+        <h3 className="text-xs font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
           SKILLS
         </h3>
         <div className="flex flex-wrap gap-1.25">
@@ -52,7 +52,7 @@ export function ComponentLibrary() {
 
       {/* Layers */}
       <div className="mb-4.5">
-        <h3 className="text-[9px] font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
+        <h3 className="text-xs font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
           LAYERS
         </h3>
         <div className="flex flex-wrap gap-1.25">
@@ -70,13 +70,13 @@ export function ComponentLibrary() {
 
       {/* Provider dropdown */}
       <div>
-        <h3 className="text-[9px] font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
+        <h3 className="text-xs font-medium tracking-[0.14em] uppercase text-text-tertiary mb-1.5">
           PROVIDER
         </h3>
         <select
           value={selectedProvider}
           onChange={(e) => setSelectedProvider(e.target.value)}
-          className="w-full text-[10px] px-2 py-1.5 border border-border-secondary rounded-lg bg-bg-secondary text-text-primary"
+          className="w-full text-xs px-2 py-1.5 border border-border-secondary rounded-lg bg-bg-secondary text-text-primary"
         >
           <option value="">Select Provider</option>
           {['Gemini', 'ChatGPT', 'Kimi', 'Claude', 'DeepSeek'].map((p) => (
