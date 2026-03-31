@@ -1,48 +1,37 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
-
-// Define the types based on data.json
-interface AgentProfile {
-  id: string
-  name: string
-  description: string
-}
-
-interface Skill {
-  id: string
-  name: string
-  category: string
-  description: string
-}
-
-interface Layer {
-  id: string
-  name: string
-  type: string
-  description: string
-}
-
-interface AgentData {
-  agentProfiles: AgentProfile[]
-  skills: Skill[]
-  layers: Layer[]
-}
-
-interface SavedAgent {
-  name: string
-  profileId: string
-  skillIds: string[]
-  layerIds: string[]
-  provider?: string
-}
+import { useEffect, useMemo } from 'react'
+import { useAgentStore } from './store'
+import type { AgentProfile, Skill, Layer } from './types'
 
 function App() {
-  const [data, setData] = useState<AgentData | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const {
+    data,
+    loading,
+    error,
+    fetchAPI,
+    sessionTime,
+    incrementSessionTime,
+    selectedProfile,
+    setSelectedProfile,
+    selectedSkills,
+    addSkill,
+    removeSkill,
+    selectedLayers,
+    addLayer,
+    removeLayer,
+    selectedProvider,
+    setSelectedProvider,
+    agentName,
+    setAgentName,
+    savedAgents,
+    saveAgent,
+    loadAgent,
+    deleteAgent,
+    clearAllAgents,
+  } = useAgentStore()
 
   // Pre-compute lookup maps to avoid O(n) .find() on every render
   const profileMap = useMemo(() => {
-    const map: Record<string, (typeof data)['agentProfiles'][number]> = {}
+    const map: Record<string, AgentProfile> = {}
     data?.agentProfiles.forEach((p) => {
       map[p.id] = p
     })
@@ -50,7 +39,7 @@ function App() {
   }, [data?.agentProfiles])
 
   const skillMap = useMemo(() => {
-    const map: Record<string, (typeof data)['skills'][number]> = {}
+    const map: Record<string, Skill> = {}
     data?.skills.forEach((s) => {
       map[s.id] = s
     })
@@ -58,136 +47,62 @@ function App() {
   }, [data?.skills])
 
   const layerMap = useMemo(() => {
-    const map: Record<string, (typeof data)['layers'][number]> = {}
+    const map: Record<string, Layer> = {}
     data?.layers.forEach((l) => {
       map[l.id] = l
     })
     return map
   }, [data?.layers])
 
-  // Selection states
-  const [selectedProfile, setSelectedProfile] = useState<string>('')
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([])
-  const [selectedLayers, setSelectedLayers] = useState<string[]>([])
-
-  // Saving states
-  const [agentName, setAgentName] = useState('')
-  const agentNameRef = useRef(agentName)
-  agentNameRef.current = agentName // Sync ref with state
-  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
-  const [selectedProvider, setSelectedProvider] = useState<string>('')
-
-  const handleDeleteAgent = (indexToRemove: number) => {
-    const updatedAgents = savedAgents.filter((_, index) => index !== indexToRemove)
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-  }
-
-  const [sessionTime, setSessionTime] = useState(0)
-
+  // Session timer
   useEffect(() => {
-    const interval = setInterval(() => {
-      setSessionTime((prev) => prev + 1)
-    }, 1000)
+    const interval = setInterval(incrementSessionTime, 1000)
     return () => clearInterval(interval)
-  }, [])
+  }, [incrementSessionTime])
 
-  useEffect(() => {
-    // Load saved agents from local storage on component mount
-    const saved = localStorage.getItem('savedAgents')
-    if (saved) {
-      try {
-        setSavedAgents(JSON.parse(saved))
-      } catch (e) {
-        console.error('Failed to parse saved agents', e)
-      }
-    }
-  }, [])
-
+  // Analytics heartbeat — uses getState() to avoid stale closure
   useEffect(() => {
     const analyticsInterval = setInterval(() => {
-      const currentName = agentNameRef.current
+      const currentName = useAgentStore.getState().agentName
       if (currentName !== '') {
         console.log(`[Analytics Heartbeat] User is working on agent named: "${currentName}"`)
       } else {
-        console.log(`[Analytics Heartbeat] User is working on an unnamed agent draft...`)
+        console.log('[Analytics Heartbeat] User is working on an unnamed agent draft...')
       }
     }, 8000)
-
     return () => clearInterval(analyticsInterval)
   }, [])
 
-  const fetchAPI = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      // Simulate network delay and randomness (1 to 3 seconds)
-      const delay = Math.floor(Math.random() * 2000) + 1000
-      await new Promise((resolve) => setTimeout(resolve, delay))
-
-      const response = await fetch('/data.json')
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const jsonData: AgentData = await response.json()
-      setData(jsonData)
-    } catch (err: unknown) {
-      console.error('Error fetching data:', err)
-      setError(err instanceof Error ? err.message : 'Failed to fetch agent data')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Fetch data on initial component mount
+  // Fetch data on initial mount
   useEffect(() => {
     fetchAPI()
-  }, [])
+  }, [fetchAPI])
 
   const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const layerId = e.target.value
-    if (layerId && !selectedLayers.includes(layerId)) {
-      setSelectedLayers((prev) => [...prev, layerId])
+    if (layerId) {
+      addLayer(layerId)
     }
-    e.target.value = '' // Reset dropdown
+    e.target.value = ''
   }
 
   const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const skillId = e.target.value
-    if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills((prev) => [...prev, skillId])
+    if (skillId) {
+      addSkill(skillId)
     }
-    e.target.value = '' // Reset dropdown
+    e.target.value = ''
   }
 
   const handleSaveAgent = () => {
-    if (!agentName.trim()) {
+    if (saveAgent()) {
+      alert(`Agent "${agentName}" saved successfully!`)
+    } else {
       alert('Please enter a name for your agent.')
-      return
     }
-
-    const newAgent: SavedAgent = {
-      name: agentName,
-      profileId: selectedProfile,
-      skillIds: selectedSkills,
-      layerIds: selectedLayers,
-      provider: selectedProvider,
-    }
-
-    const updatedAgents = [...savedAgents, newAgent]
-    setSavedAgents(updatedAgents)
-    localStorage.setItem('savedAgents', JSON.stringify(updatedAgents))
-    setAgentName('')
-    alert(`Agent "${newAgent.name}" saved successfully!`)
   }
 
-  const handleLoadAgent = (agent: SavedAgent) => {
-    setSelectedProfile(agent.profileId || '')
-    setSelectedSkills(agent.skillIds || [])
-    setSelectedLayers([...(agent.layerIds || [])])
-    setAgentName(agent.name)
-    setSelectedProvider(agent.provider || '')
-  }
+  // handleLoadAgent uses store's loadAgent directly in JSX
 
   return (
     <div
@@ -361,9 +276,7 @@ function App() {
                       <li key={skillId} style={{ marginBottom: '0.5rem' }}>
                         {skill?.name}
                         <button
-                          onClick={() =>
-                            setSelectedSkills(selectedSkills.filter((id) => id !== skillId))
-                          }
+                          onClick={() => removeSkill(skillId)}
                           style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
                         >
                           Remove
@@ -385,9 +298,7 @@ function App() {
                       <li key={layerId} style={{ marginBottom: '0.5rem' }}>
                         {layer?.name}
                         <button
-                          onClick={() =>
-                            setSelectedLayers(selectedLayers.filter((id) => id !== layerId))
-                          }
+                          onClick={() => removeLayer(layerId)}
                           style={{ marginLeft: '1rem', fontSize: '0.8rem', cursor: 'pointer' }}
                         >
                           Remove
@@ -443,8 +354,7 @@ function App() {
               <button
                 onClick={() => {
                   if (confirm('Are you sure you want to clear all saved agents?')) {
-                    setSavedAgents([])
-                    localStorage.removeItem('savedAgents')
+                    clearAllAgents()
                   }
                 }}
                 style={{
@@ -487,7 +397,7 @@ function App() {
                   </p>
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
                     <button
-                      onClick={() => handleLoadAgent(agent)}
+                      onClick={() => loadAgent(agent)}
                       style={{
                         flex: 1,
                         padding: '0.5rem',
@@ -501,7 +411,7 @@ function App() {
                       Load
                     </button>
                     <button
-                      onClick={() => handleDeleteAgent(index)}
+                      onClick={() => deleteAgent(index)}
                       style={{
                         padding: '0.5rem',
                         background: '#d32f2f',
