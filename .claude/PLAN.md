@@ -21,21 +21,21 @@ Transform a buggy, unstyled React scaffold into a polished, performant, drag-and
 
 ---
 
-## Phase 2: Bug Fixes (CURRENT)
+## Phase 2: Bug Fixes ✅ COMPLETE
 
-**Status**: In Progress
+**Status**: Complete
 
 Fix each documented bug systematically:
 
-- [ ] #1 - State Mutation (`src/App.tsx:121-123`) — Direct mutation of selectedLayers array
-- [ ] #2 - Unnecessary Refetch (`src/App.tsx:126,137,209`) — fetchAPI() called on every selection
-- [ ] #3 - Stale Closure (`src/App.tsx:80-90`) — Analytics interval captures stale agentName
-- [ ] #4 - Missing Dependencies — useEffect dependency arrays incorrect
-- [ ] #5 - Inefficient Finds — Multiple .find() calls for same item
+- [x] #1 - State Mutation (`src/App.tsx:121-123`) — Direct mutation of selectedLayers array
+- [x] #2 - Unnecessary Refetch (`src/App.tsx:126,137,209`) — fetchAPI() called on every selection
+- [x] #3 - Stale Closure (`src/App.tsx:80-90`) — Analytics interval captures stale agentName
+- [x] #4 - Missing Dependencies — useEffect dependency arrays incorrect (fixed via useRef)
+- [x] #5 - Inefficient Finds — Multiple .find() calls for same item
 
 ---
 
-## Phase 3: Architecture Refactor
+## Phase 3: Architecture Refactor (CURRENT)
 
 **Status**: Pending
 
@@ -63,14 +63,15 @@ Extract components and establish proper file structure:
 
 ### Design Decisions (from Figma annotations)
 
-| Decision | Choice | Reason |
-|----------|--------|--------|
-| Layout | Desktop-first 3-panel | Requires min ~900px, stacks below 768px |
-| DnD Library | dnd-kit over RBD | Actively maintained, React 18+, better a11y |
-| State | Zustand over prop drilling | Preview is 3 levels deep from Canvas |
-| Provider | Dropdown, not chip | Only one provider active at a time |
+| Decision    | Choice                     | Reason                                      |
+| ----------- | -------------------------- | ------------------------------------------- |
+| Layout      | Desktop-first 3-panel      | Requires min ~900px, stacks below 768px     |
+| DnD Library | dnd-kit over RBD           | Actively maintained, React 18+, better a11y |
+| State       | Zustand over prop drilling | Preview is 3 levels deep from Canvas        |
+| Provider    | Dropdown, not chip         | Only one provider active at a time          |
 
 ### Color Encoding
+
 - **Blue** = Profiles
 - **Teal** = Skills
 - **Purple** = Layers
@@ -86,6 +87,7 @@ Extract components and establish proper file structure:
 - [ ] Create `src/components/Header.tsx` — Terminal-style header
 
 ### Interaction States to Implement
+
 - [ ] Drag start — Chip lifts, slot highlights
 - [ ] Hover slot — Border brightens, accept indicator
 - [ ] Drop — Chip snaps in, preview updates instantly
@@ -126,6 +128,7 @@ Follow conventional commit format in this order:
 ## How to Apply
 
 When working on this project:
+
 1. Reference BUGS.md before making code changes
 2. Reference DESIGN.md for UI/styling decisions
 3. Update checkboxes in this plan after completing tasks
