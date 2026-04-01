@@ -34,7 +34,7 @@ export function AssemblyCanvas() {
           </div>
           {selectedProvider ? (
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-sm bg-[#EF9F27]" />
+              <span className="w-2 h-2 rounded-[1px] bg-[#EF9F27] shrink-0" />
               <span className="text-xs text-text-primary">{selectedProvider}</span>
             </div>
           ) : (

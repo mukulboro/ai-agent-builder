@@ -110,11 +110,11 @@ export function AgentPreview() {
       <button
         onClick={handleSave}
         disabled={!canSave}
-        className={`text-sm tracking-[0.10em] py-2 w-full rounded-lg transition-opacity border border-border-secondary active:scale-[0.98] ${
+        className={`text-sm tracking-[0.10em] py-2 w-full border transition-all active:scale-[0.98] ${
           canSave
-            ? 'cursor-pointer text-text-primary hover:opacity-85'
-            : 'cursor-not-allowed text-text-tertiary opacity-50'
-        } ${saveSuccess ? 'animate-save-pulse border-[#639922]' : ''}`}
+            ? 'cursor-pointer bg-save-bg text-save-text border-save-border hover:opacity-85'
+            : 'cursor-not-allowed text-text-tertiary border-border-tertiary opacity-50'
+        } ${saveSuccess ? 'animate-save-pulse' : ''}`}
       >
         [ SAVE_AGENT ]
       </button>

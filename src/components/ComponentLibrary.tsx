@@ -87,7 +87,7 @@ export function ComponentLibrary() {
         <select
           value={selectedProvider}
           onChange={(e) => setSelectedProvider(e.target.value)}
-          className="w-full text-xs px-2 py-1.5 border border-border-secondary rounded-lg bg-bg-secondary text-text-primary"
+          className="w-full text-xs px-2 py-1.5 border border-border-secondary rounded-lg bg-bg-secondary text-text-primary focus:outline-none focus:border-border-primary transition-colors"
         >
           <option value="">Select Provider</option>
           {['Gemini', 'ChatGPT', 'Kimi', 'Claude', 'DeepSeek'].map((p) => (
