@@ -1,0 +1,179 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+@import 'tailwindcss';
+
+/* AI Agent Builder - Terminal-meets-motherboard design (DESIGN.md) */
+/* Color system only - use Tailwind classes in components */
+
+@theme {
+  /* Base palette - Light Mode */
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f5f4f0;
+  --color-bg-tertiary: #eeede8;
+  --color-bg-canvas: #eeede8;
+
+  /* Text hierarchy */
+  --color-text-primary: #1a1a18;
+  --color-text-secondary: #5f5e5a;
+  --color-text-tertiary: #888780;
+
+  /* Border hierarchy */
+  --color-border-tertiary: rgba(0, 0, 0, 0.1);
+  --color-border-secondary: rgba(0, 0, 0, 0.18);
+  --color-border-primary: rgba(0, 0, 0, 0.28);
+
+  /* Profiles - Blue */
+  --color-profile-bg: #e6f1fb;
+  --color-profile-border: #85b7eb;
+  --color-profile-text: #0c447c;
+
+  /* Skills - Teal */
+  --color-skill-bg: #e1f5ee;
+  --color-skill-border: #5dcaa5;
+  --color-skill-text: #085041;
+
+  /* Layers - Purple */
+  --color-layer-bg: #eeedfe;
+  --color-layer-border: #afa9ec;
+  --color-layer-text: #3c3489;
+
+  /* Provider - Amber */
+  --color-provider: #ef9f27;
+
+  /* Save/Status - Green */
+  --color-save-bg: #eaf3de;
+  --color-save-border: #639922;
+  --color-save-text: #27500a;
+  --color-status-green: #639922;
+
+  /* Reject - Red */
+  --color-status-red: #e24b4a;
+}
+
+/* Base font - JetBrains Mono everywhere */
+body {
+  font-family: 'JetBrains Mono', monospace;
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+/* Dot-grid background for canvas */
+.dot-grid {
+  background-image: radial-gradient(circle, var(--color-border-tertiary) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Animations - CSS-only, respect reduced motion */
+@keyframes slot-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes save-pulse {
+  0%,
+  100% {
+    border-color: var(--color-save-border);
+  }
+  50% {
+    border-color: #97c459;
+  }
+}
+
+@keyframes card-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-shake {
+  animation: slot-shake 200ms ease-in-out;
+}
+.animate-save-pulse {
+  animation: save-pulse 600ms ease-in-out;
+}
+.animate-slide-in {
+  animation: card-slide-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+/* Focus ring for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-status-green);
+  outline-offset: 2px;
+}
+
+/* Scrollbar - minimal */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Responsive layout grid (DESIGN.md breakpoints) */
+.layout-grid {
+  display: grid;
+  overflow-y: auto;
+}
+
+/* lg (≥960px): 3-panel horizontal */
+@media (min-width: 960px) {
+  .layout-grid {
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-rows: 1fr;
+    grid-template-areas: 'library canvas preview';
+    overflow: hidden;
+    height: 100%;
+  }
+  .layout-grid > *:nth-child(1) {
+    grid-area: library;
+  }
+  .layout-grid > *:nth-child(2) {
+    grid-area: canvas;
+  }
+  .layout-grid > *:nth-child(3) {
+    grid-area: preview;
+  }
+}
+
+/* md and sm (<960px): Stack vertically, single scroll */
+@media (max-width: 959px) {
+  .layout-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      'library'
+      'canvas'
+      'preview';
+  }
+  .layout-grid > *:nth-child(1) {
+    grid-area: library;
+  }
+  .layout-grid > *:nth-child(2) {
+    grid-area: canvas;
+  }
+  .layout-grid > *:nth-child(3) {
+    grid-area: preview;
+  }
+}
