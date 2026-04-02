@@ -4,18 +4,18 @@ interface ToastProps {
   toast: ToastMessage | null;
 }
 
-const toastColors: Record<ToastMessage['type'], string> = {
-  success: 'bg-cyan-700',
-  error: 'bg-red-600',
-  info: 'bg-blue-600',
+const toastStyles: Record<ToastMessage['type'], string> = {
+  success: 'bg-emerald-600/90 border-emerald-500/50',
+  error: 'bg-rose-600/90 border-rose-500/50',
+  info: 'bg-violet-600/90 border-violet-500/50',
 };
 
-export function Toast({ toast }: ToastProps) {
+export default function Toast({ toast }: ToastProps) {
   if (!toast) return null;
 
   return (
     <div
-      className={`fixed top-4 right-4 z-50 rounded-lg px-6 py-4 font-bold text-white ${toastColors[toast.type]}`}
+      className={`fixed top-4 right-4 z-50 rounded-xl border px-5 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-sm transition-all duration-300 ${toastStyles[toast.type]}`}
     >
       {toast.message}
     </div>
