@@ -1,14 +1,29 @@
-import React from "react";
+import React, { useState } from "react";
 
-interface ProfileSelectorProps {
+interface SkillsSelectorProps {
   skills: Skill[];
-  handleSkillSelect: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  selectedSkills: string[];
+  setSelectedSkills: React.Dispatch<string[]>;
+  refetch: () => void;
 }
 
-const SkillsSelector: React.FC<ProfileSelectorProps> = ({
+const SkillsSelector: React.FC<SkillsSelectorProps> = ({
   skills,
-  handleSkillSelect,
+  selectedSkills,
+  setSelectedSkills,
+  refetch,
 }) => {
+  const [skillsDropdownValue, setSkillsDropdownValue] = useState("");
+
+  const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const skillId = e.target.value;
+    if (skillId && !selectedSkills.includes(skillId)) {
+      setSelectedSkills([...selectedSkills, skillId]);
+    }
+    setSkillsDropdownValue(""); // Reset dropdown
+
+    refetch();
+  };
   return (
     <div>
       <label
@@ -24,7 +39,7 @@ const SkillsSelector: React.FC<ProfileSelectorProps> = ({
       <select
         id="skill-select"
         onChange={handleSkillSelect}
-        defaultValue=""
+        value={skillsDropdownValue}
         style={{ width: "100%", padding: "0.5rem" }}
       >
         <option value="" disabled>

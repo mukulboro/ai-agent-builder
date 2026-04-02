@@ -3,7 +3,7 @@ import React from "react";
 interface ProfileSelectorProps {
   profiles: { id: string; name: string }[];
   selectedProfile: string;
-  setSelectedProfile: (id: string) => void;
+  setSelectedProfile: React.Dispatch<string>;
   refetch: () => void;
 }
 

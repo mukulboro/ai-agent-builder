@@ -35,26 +35,7 @@ export default function ConfigurationOption({
 }) {
   const { data, loading, error, refetch } = useFetch();
 
-  const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const layerId = e.target.value;
-    if (layerId && !selectedLayers.includes(layerId)) {
-      selectedLayers.push(layerId);
-      setSelectedLayers(selectedLayers);
-    }
-    e.target.value = ""; // Reset dropdown
 
-    refetch();
-  };
-
-  const handleSkillSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const skillId = e.target.value;
-    if (skillId && !selectedSkills.includes(skillId)) {
-      setSelectedSkills([...selectedSkills, skillId]);
-    }
-    e.target.value = ""; // Reset dropdown
-
-    refetch();
-  };
   const handleSaveAgent = () => {
     if (!agentName.trim()) {
       alert("Please enter a name for your agent.");
@@ -122,12 +103,16 @@ export default function ConfigurationOption({
 
             <SkillsSelector
               skills={data.skills}
-              handleSkillSelect={handleSkillSelect}
+              selectedSkills={selectedSkills}
+              setSelectedSkills={setSelectedSkills}
+              refetch={refetch}
             />
 
             <LayersSelector
               Layers={data.layers}
-              handleLayerselect={handleLayerSelect}
+              selectedLayers={selectedLayers}
+              setSelectedLayers={setSelectedLayers}
+              refetch={refetch}
             />
 
             <ProvidersSelector

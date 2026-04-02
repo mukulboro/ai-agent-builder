@@ -1,14 +1,31 @@
-import React from "react";
+import React, { useState } from "react";
 
 interface LayerSelectorProps {
   Layers: Layer[];
-  handleLayerselect: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  selectedLayers: string[];
+  setSelectedLayers: React.Dispatch<string[]>;
+  refetch: () => void;
 }
 
 const LayersSelector: React.FC<LayerSelectorProps> = ({
   Layers,
-  handleLayerselect,
+  selectedLayers,
+  setSelectedLayers,
+  refetch,
 }) => {
+  const [layerDropdownValue, setLayerDropdownValue] = useState("");
+
+  const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const layerId = e.target.value;
+    if (layerId && !selectedLayers.includes(layerId)) {
+      selectedLayers.push(layerId);
+      setSelectedLayers(selectedLayers);
+    }
+    setLayerDropdownValue(""); // Reset dropdown
+
+    refetch();
+  };
+
   return (
     <div>
       <label
@@ -23,8 +40,8 @@ const LayersSelector: React.FC<LayerSelectorProps> = ({
       </label>
       <select
         id="layer-select"
-        onChange={handleLayerselect}
-        defaultValue=""
+        onChange={handleLayerSelect}
+        value={layerDropdownValue}
         style={{ width: "100%", padding: "0.5rem" }}
       >
         <option value="" disabled>
