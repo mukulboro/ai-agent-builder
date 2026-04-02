@@ -1,60 +1,82 @@
-# AI Agent Profile Builder 
+# AI Agent Profile Builder
 
--Live Preview: https://ai-agent-builder-murex.vercel.app/
+Live Preview: https://ai-agent-builder-murex.vercel.app/
 
 ## Summary
 
-This PR transforms the initial scaffold into a production-ready AI Agent Builder with improved React architecture, drag-and-drop capability ordering, responsive UX, and persistent blueprint management.
+This PR upgrades the initial scaffold into a polished, responsive AI Agent Builder with improved React state handling, drag-and-drop prioritization, safer persistence logic, and stronger UX feedback.
 
-## What I Fixed (React bugs and anti-patterns)
+## Bugs and Anti-Patterns Fixed
 
-1. Removed state mutation patterns and switched to immutable updates for selection changes.
-2. Refactored data loading into a dedicated hook and avoided unnecessary repeated fetches tied to every field interaction.
-3. Split monolithic logic into focused components and hooks to reduce render complexity and improve maintainability.
-4. Added explicit validation flow for required fields before saving a blueprint.
-5. Added safe handling for local storage parsing and synchronized persistence for saved blueprints.
-6. Added unsaved-change detection and confirmation flow before destructive actions (load/unload switching).
+1. Fixed direct state mutation issue.
+   Before: list updates relied on mutation-style patterns (for example push + set same array reference).
+   After: all list updates use immutable patterns (spread, filter, arrayMove), which guarantees React detects changes reliably.
 
-## Architecture and Code Quality Improvements
+2. Fixed unnecessary repeated data fetch behavior.
+   Before: API-like loading was being triggered from interaction handlers that should only update local UI state.
+   After: data fetching is isolated in useAgentData and runs once at mount, reducing redundant network calls and improving responsiveness.
 
-1. Extracted data and persistence logic:
-   - src/hooks/useAgentData.ts
-   - src/hooks/useSavedAgents.ts
-2. Modularized UI into reusable components:
-   - src/components/DragDropBuilder.tsx
-   - src/components/PreviewPanel.tsx
-   - src/components/SavedAgentsPanel.tsx
-   - src/components/NavigationBar.tsx
-   - src/components/AppLayout.tsx
-   - src/components/Toast.tsx
-3. Added typed domain models in src/types.ts.
-4. Kept lint/build pipeline clean and passing.
+3. Fixed monolithic component anti-pattern.
+   Before: data loading, storage, rendering, and interaction logic were tightly coupled.
+   After: responsibilities are split into focused hooks and components, improving readability, testability, and maintenance.
 
-## UI/UX Enhancements
+4. Fixed weak form validation flow.
+   Before: save actions could proceed with missing required fields.
+   After: save is validated for agent name, profile, and provider, with inline user feedback.
 
-1. Implemented drag-and-drop ordering with dnd-kit for selected skills and layers.
-2. Added live preview panel with quick remove actions.
-3. Added responsive navigation and section-based movement for mobile and desktop.
-4. Introduced polished visual system (cards, gradients, utility classes, motion) with Tailwind and custom CSS tokens.
-5. Added session status and blueprint state visibility (loaded/dirty indicators).
+5. Fixed unsafe persisted state bootstrap risk.
+   Before: corrupted local storage payloads could break saved state initialization.
+   After: guarded JSON parsing with fallback behavior prevents runtime crash on malformed storage values.
 
-## Testing and Validation
+6. Fixed destructive action UX risk.
+   Before: users could lose edits while switching loaded blueprints.
+   After: unsaved-change detection and confirmation dialog protect against accidental state loss.
 
-1. npm run lint -> pass
-2. npm run build -> pass
-3. npm run dev -> pass
+## Architecture Improvements
 
-## AI Tools Used
+1. Data fetching extracted to src/hooks/useAgentData.ts.
+2. Saved blueprint persistence extracted to src/hooks/useSavedAgents.ts.
+3. Main flows decomposed into reusable components:
+   src/components/DragDropBuilder.tsx
+   src/components/PreviewPanel.tsx
+   src/components/SavedAgentsPanel.tsx
+   src/components/NavigationBar.tsx
+   src/components/AboutMeSection.tsx
+   src/components/AppLayout.tsx
+   src/components/Toast.tsx
+4. Types centralized in src/types.ts for safer contracts.
 
-1. GitHub Copilot for refactoring assistance and implementation acceleration.
-2. LLM support for architecture review, validation checklisting, and PR drafting.
+## UI and UX Enhancements
+
+1. Implemented drag-and-drop ordering using dnd-kit for skills and layers.
+2. Added colorful badges for skill category and layer type to improve scanability.
+3. Added live preview with quick remove actions.
+4. Added responsive top navigation with section scrolling.
+5. Added session runtime and saved blueprint counters.
+6. Added About Me section with portfolio links, CV preview, and CV download.
+7. Added confirmation modal and toast feedback for key actions.
+
+## Validation
+
+1. npm run lint passed.
+2. npm run build passed.
+3. npm run dev passed.
+
+## AI Tool Usage
+
+1. GitHub Copilot: refactoring support, component extraction, TypeScript-safe edits.
+2. LLM assistance: review checklisting, requirement mapping, PR wording.
+
+## Required Challenge Artifacts
+
+1. CV PDF added in public/cv.pdf.
+2. Live preview link included above.
 
 ## Checklist
 
-- Fixed intentional React bugs and anti-patterns
-- Implemented drag-and-drop based builder experience
-- Improved code structure and readability
-- Responsive and modern UI/UX
-- Lint and build passing
-- Added CV PDF inside public folder (required)
-- Added/updated Live Preview Link above
+1. React bugs and anti-patterns fixed.
+2. Drag-and-drop builder implemented.
+3. Code structure and readability improved.
+4. Responsive and modern UI delivered.
+5. Lint and build passing.
+6. CV included in public folder.
