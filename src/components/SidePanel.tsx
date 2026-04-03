@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Brain,
   Zap,
@@ -6,7 +5,8 @@ import {
   Bot,
   X,
 } from 'lucide-react';
-import DraggableItem  from './DraggableItem';
+import DraggableItem from './DraggableItem';
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from './ui/accordion';
 import type { AgentData } from '../types';
 
 interface SidePanelProps {
@@ -55,58 +55,112 @@ export default function SidePanel({
       )}
 
       {data && !loading && (
-        <>
-          <Section title="Profiles" icon={Brain} count={data.agentProfiles.length}>
-            {data.agentProfiles.map((p) => (
-              <DraggableItem
-                key={p.id}
-                id={p.id}
-                name={p.name}
-                subtitle={p.description}
-                type="profile"
-                onSelect={() => onAddItem?.('profile', p.id)}
-              />
-            ))}
-          </Section>
+        <Accordion type="single" collapsible defaultValue="profile">
+          <AccordionItem value="profile">
+            <AccordionTrigger>
+              <div className="flex items-center justify-between w-full">
+                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <Brain className="h-3.5 w-3.5" />
+                  Profiles
+                </span>
 
-          <Section title="Skills" icon={Zap} count={data.skills.length}>
-            {data.skills.map((s) => (
-              <DraggableItem
-                key={s.id}
-                id={s.id}
-                name={s.name}
-                subtitle={s.category}
-                type="skill"
-                onSelect={() => onAddItem?.('skill', s.id)}
-              />
-            ))}
-          </Section>
+                <span className="mr-1.5 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-500">
+                  {data.agentProfiles.length}
+                </span>
 
-          <Section title="Layers" icon={Layers} count={data.layers.length}>
-            {data.layers.map((l) => (
-              <DraggableItem
-                key={l.id}
-                id={l.id}
-                name={l.name}
-                subtitle={l.type}
-                type="layer"
-                onSelect={() => onAddItem?.('layer', l.id)}
-              />
-            ))}
-          </Section>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent>
+              {data.agentProfiles.map((p) => (
+                <DraggableItem
+                  key={p.id}
+                  id={p.id}
+                  name={p.name}
+                  subtitle={p.description}
+                  type="profile"
+                  onSelect={() => onAddItem?.('profile', p.id)}
+                />
+              ))}
+            </AccordionContent>
+          </AccordionItem>
 
-          <Section title="Providers" icon={Bot} count={providers.length}>
-            {providers.map((p) => (
-              <DraggableItem
-                key={p}
-                id={p}
-                name={p}
-                type="provider"
-                onSelect={() => onAddItem?.('provider', p)}
-              />
-            ))}
-          </Section>
-        </>
+          <AccordionItem value="skill">
+            <AccordionTrigger>
+              <div className="flex items-center justify-between w-full">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <Zap className="h-3.5 w-3.5" />
+                Skills
+              </span>
+              <span className="mr-1.5 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-500">
+                {data.skills.length}
+              </span>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent>
+              {data.skills.map((s) => (
+                <DraggableItem
+                  key={s.id}
+                  id={s.id}
+                  name={s.name}
+                  subtitle={s.category}
+                  type="skill"
+                  onSelect={() => onAddItem?.('skill', s.id)}
+                />
+              ))}
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="layer">
+            <AccordionTrigger>
+              <div className="flex items-center justify-between w-full">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <Layers className="h-3.5 w-3.5" />
+                Layers
+              </span>
+              <span className="mr-1 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-500">
+                {data.layers.length}
+              </span>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent>
+              {data.layers.map((l) => (
+                <DraggableItem
+                  key={l.id}
+                  id={l.id}
+                  name={l.name}
+                  subtitle={l.type}
+                  type="layer"
+                  onSelect={() => onAddItem?.('layer', l.id)}
+                />
+              ))}
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="provider">
+            <AccordionTrigger>
+              <div className="flex items-center justify-between w-full">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <Bot className="h-3.5 w-3.5" />
+                Providers
+              </span>
+              <span className="mr-1 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-500">
+                {providers.length}
+              </span>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent>
+              {providers.map((p) => (
+                <DraggableItem
+                  key={p}
+                  id={p}
+                  name={p}
+                  type="provider"
+                  onSelect={() => onAddItem?.('provider', p)}
+                />
+              ))}
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       )}
     </>
   );
@@ -118,7 +172,7 @@ export default function SidePanel({
         {content}
       </aside>
 
-      {/* Mobile drawer */}
+      {/* Mobile device */}
       {open && (
         <>
           <div
@@ -142,37 +196,5 @@ export default function SidePanel({
         </>
       )}
     </>
-  );
-}
-
-function Section({
-  title,
-  icon: Icon,
-  count,
-  children,
-}: {
-  title: string;
-  icon: React.ComponentType<{ className?: string }>;
-  count: number;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(true);
-
-  return (
-    <div className="border-b border-slate-800/50">
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-slate-800/30"
-      >
-        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          <Icon className="h-3.5 w-3.5" />
-          {title}
-        </span>
-        <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-500">
-          {count}
-        </span>
-      </button>
-      {open && <div className="flex flex-col gap-1.5 px-3 pb-3">{children}</div>}
-    </div>
   );
 }

@@ -20,8 +20,6 @@ const typeConfig = {
 
 export default function AgentCard({ id, type, name, subtitle, onRemove }: AgentCardProps) {
   const {
-    attributes,
-    listeners,
     setNodeRef,
     transform,
     transition,
@@ -47,14 +45,7 @@ export default function AgentCard({ id, type, name, subtitle, onRemove }: AgentC
         isDragging && `z-50 scale-105 shadow-xl ring-2 ${config.ring}`,
       )}
     >
-      <button
-        {...attributes}
-        {...listeners}
-        className="cursor-grab active:cursor-grabbing"
-      >
-        <GripVertical className="h-4 w-4 shrink-0 text-slate-600 group-hover:text-slate-400" />
-      </button>
-
+      <GripVertical className="h-4 w-4 shrink-0 text-slate-600 group-hover:text-slate-400" />
       <Icon className={cn('h-4 w-4 shrink-0 lg:h-5 lg:w-5', config.color)} />
 
       <div className="min-w-0 flex-1">
@@ -69,7 +60,7 @@ export default function AgentCard({ id, type, name, subtitle, onRemove }: AgentC
           e.stopPropagation();
           onRemove();
         }}
-        className="shrink-0 rounded-md p-1 text-slate-600 transition-colors hover:bg-slate-700 hover:text-slate-300"
+        className="shrink-0 rounded-md p-1 text-slate-600 transition-colors cursor-pointer hover:bg-slate-700 hover:text-slate-300"
       >
         <X size={14}  />
       </button>

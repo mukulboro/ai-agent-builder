@@ -1,4 +1,4 @@
-import { useState, useCallback, forwardRef, useImperativeHandle } from 'react';
+import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import type { DragEndEvent } from '@dnd-kit/core';
 import {
@@ -20,12 +20,14 @@ interface CanvasProps {
     skills: Skill[];
     layers: Layer[];
   } | null;
+  hasSavedAgents?: boolean;
 }
 
 export interface CanvasHandle {
   loadAgent: (agent: SavedAgent) => void;
   addItem: (type: string, id: string) => void;
   handleDragEnd: (event: DragEndEvent) => void;
+  clearCanvas: () => void;
 }
 
 export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
@@ -131,6 +133,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
     },
     addItem: handleAddItem,
     handleDragEnd,
+    clearCanvas,
   }));
 
   const handleSaveAgent = useCallback(() => {
@@ -180,6 +183,12 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
   const skillIds = selectedSkills.map((id) => `skill-card:${id}`);
   const layerIds = selectedLayers.map((id) => `layer-card:${id}`);
 
+ useEffect(() => {
+  if (hasItems && profile) {
+    setAgentName(`${profile.name} Agent`);
+  }
+}, [profile, hasItems]);
+
   return (
     <>
       <Toast toast={toast} />
@@ -212,9 +221,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
         ref={setNodeRef}
         className={cn(
           'flex flex-col overflow-y-auto rounded-2xl border-2 border-dashed p-3 transition-all duration-300 w-full lg:flex-1 lg:p-5',
-          hasItems
-            ? 'h-[35vh] lg:h-auto'
-            : 'h-[40vh] lg:h-auto lg:flex-1',
+          hasItems && 'h-auto flex-1',
           isOver
             ? 'border-violet-500/60 bg-violet-500/5 shadow-lg shadow-violet-500/10'
             : hasItems

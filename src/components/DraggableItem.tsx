@@ -12,16 +12,17 @@ interface DraggableItemProps {
 }
 
 const typeConfig = {
-  profile: { icon: Brain, color: 'text-violet-400', bg: 'bg-violet-500/10', hover: 'hover:bg-violet-500/25', border: 'border-violet-500/20' },
-  skill: { icon: Zap, color: 'text-cyan-400', bg: 'bg-cyan-500/10', hover: 'hover:bg-cyan-500/25', border: 'border-cyan-500/20' },
-  layer: { icon: Layers, color: 'text-amber-400', bg: 'bg-amber-500/10', hover: 'hover:bg-amber-500/25', border: 'border-amber-500/20' },
-  provider: { icon: Bot, color: 'text-emerald-400', bg: 'bg-emerald-500/10', hover: 'hover:bg-emerald-500/25', border: 'border-emerald-500/20' },
+  profile: { icon: Brain, color: 'text-violet-400', bg: 'bg-violet-500/10', hover: 'hover:bg-violet-500/25', border: 'border-violet-500/20', shadow: 'shadow-violet-500/20' },
+  skill: { icon: Zap, color: 'text-cyan-400', bg: 'bg-cyan-500/10', hover: 'hover:bg-cyan-500/25', border: 'border-cyan-500/20', shadow: 'shadow-cyan-500/20' },
+  layer: { icon: Layers, color: 'text-amber-400', bg: 'bg-amber-500/10', hover: 'hover:bg-amber-500/25', border: 'border-amber-500/20', shadow: 'shadow-amber-500/20' },
+  provider: { icon: Bot, color: 'text-emerald-400', bg: 'bg-emerald-500/10', hover: 'hover:bg-emerald-500/25', border: 'border-emerald-500/20', shadow: 'shadow-emerald-500/20' },
 };
 
 export default function DraggableItem({ id, name, subtitle, type, onSelect }: DraggableItemProps) {
   const isMobile = useIsMobile();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `${type}:${id}`,
+    data: { name, subtitle, type },
   });
 
   const config = typeConfig[type];
@@ -63,7 +64,7 @@ export default function DraggableItem({ id, name, subtitle, type, onSelect }: Dr
         'group flex cursor-grab items-center gap-3 rounded-lg border p-2.5 transition-all duration-150 active:cursor-grabbing',
         config.border,
         isDragging
-          ? 'z-50 scale-105 opacity-90 shadow-lg shadow-violet-500/20'
+          ? `z-50 scale-105 opacity-90 shadow-lg ${config.shadow}`
           : `${config.bg} ${config.hover}`,
       )}
     >

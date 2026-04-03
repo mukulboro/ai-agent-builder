@@ -15,7 +15,7 @@ export default function Toast({ toast }: ToastProps) {
 
   return (
     <div
-      className={`fixed top-4 right-4 z-50 rounded-xl border px-5 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-sm transition-all duration-300 ${toastStyles[toast.type]}`}
+      className={`fixed bottom-4 right-4 z-50 rounded-lg border px-6 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-sm transition-all duration-300 ${toastStyles[toast.type]}`}
     >
       {toast.message}
     </div>
