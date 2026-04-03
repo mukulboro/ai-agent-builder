@@ -78,6 +78,11 @@ const InlineRow = styled.div`
   align-items: center;
 `
 
+const FieldLabel = styled.label`
+  font-size: 0.86rem;
+  color: ${({ theme }) => theme.colors.mutedText};
+`
+
 export function BuilderCanvas({
   draft,
   selectedProfile,
@@ -112,7 +117,12 @@ export function BuilderCanvas({
                 <CardTitle>{selectedProfile.name}</CardTitle>
                 <CardSubtitle>{selectedProfile.description}</CardSubtitle>
                 <div>
-                  <Button type="button" $variant="neutral" onClick={onClearProfile}>
+                  <Button
+                    type="button"
+                    $variant="neutral"
+                    onClick={onClearProfile}
+                    aria-label={`Remove profile ${selectedProfile.name}`}
+                  >
                     Remove
                   </Button>
                 </div>
@@ -134,7 +144,12 @@ export function BuilderCanvas({
                 <CardTitle>{providerLabel}</CardTitle>
                 <CardSubtitle>Inference provider</CardSubtitle>
                 <div>
-                  <Button type="button" $variant="neutral" onClick={onClearProvider}>
+                  <Button
+                    type="button"
+                    $variant="neutral"
+                    onClick={onClearProvider}
+                    aria-label={`Remove provider ${providerLabel}`}
+                  >
                     Remove
                   </Button>
                 </div>
@@ -205,8 +220,10 @@ export function BuilderCanvas({
       <Surface>
         <StickyBar>
           <SectionTitle>Save Configuration</SectionTitle>
+          <FieldLabel htmlFor="agent-name-input">Agent name</FieldLabel>
           <InlineRow>
             <TextInput
+              id="agent-name-input"
               value={draft.name}
               onChange={(event) => onNameChange(event.target.value)}
               placeholder="Give your agent a name"

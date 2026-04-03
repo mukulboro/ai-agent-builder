@@ -29,6 +29,11 @@ const CardButton = styled.button<{ $selected: boolean; $dragging: boolean }>`
   &:hover {
     transform: translateY(-1px);
   }
+
+  &:focus-visible {
+    outline: 3px solid ${({ theme }) => theme.colors.info};
+    outline-offset: 2px;
+  }
 `
 
 const Title = styled.p`
@@ -56,6 +61,15 @@ export function DraggableSourceItem({
     data: meta,
   })
 
+  const actionLabel =
+    type === 'profile'
+      ? 'Select profile'
+      : type === 'provider'
+        ? 'Select provider'
+        : type === 'skill'
+          ? 'Add skill'
+          : 'Add personality layer'
+
   return (
     <CardButton
       ref={setNodeRef}
@@ -63,6 +77,7 @@ export function DraggableSourceItem({
       onClick={onClick}
       $selected={selected}
       $dragging={isDragging}
+      aria-label={`${actionLabel}: ${title}`}
       style={{ transform: CSS.Translate.toString(transform) }}
       {...listeners}
       {...attributes}

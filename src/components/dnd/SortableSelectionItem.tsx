@@ -29,10 +29,19 @@ const Row = styled.div`
   align-items: flex-start;
 `
 
-const DragHandle = styled.span`
+const DragHandle = styled.button`
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.panelSolid};
+  border-radius: ${({ theme }) => theme.radius.sm};
+  padding: 0.2rem 0.4rem;
   color: ${({ theme }) => theme.colors.mutedText};
   cursor: grab;
   user-select: none;
+
+  &:focus-visible {
+    outline: 3px solid ${({ theme }) => theme.colors.info};
+    outline-offset: 2px;
+  }
 `
 
 const Title = styled.p`
@@ -71,12 +80,22 @@ export function SortableSelectionItem({
           <Title>{title}</Title>
           <Subtitle>{subtitle}</Subtitle>
         </div>
-        <DragHandle {...attributes} {...listeners} aria-label="Drag item">
+        <DragHandle
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`Reorder ${title}`}
+        >
           :::
         </DragHandle>
       </Row>
       <div>
-        <Button type="button" $variant="neutral" onClick={onRemove}>
+        <Button
+          type="button"
+          $variant="neutral"
+          onClick={onRemove}
+          aria-label={`Remove ${title}`}
+        >
           Remove
         </Button>
       </div>

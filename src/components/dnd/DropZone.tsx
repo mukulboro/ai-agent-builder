@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
 import styled from 'styled-components'
-import type { PropsWithChildren } from 'react'
+import { useId, type PropsWithChildren } from 'react'
 
 interface DropZoneProps extends PropsWithChildren {
   id: string
@@ -33,12 +33,20 @@ const Hint = styled.p`
 
 export function DropZone({ id, title, hint, children }: DropZoneProps) {
   const { isOver, setNodeRef } = useDroppable({ id })
+  const titleId = useId()
+  const hintId = useId()
 
   return (
-    <Wrapper ref={setNodeRef} $isOver={isOver}>
+    <Wrapper
+      ref={setNodeRef}
+      $isOver={isOver}
+      role="region"
+      aria-labelledby={titleId}
+      aria-describedby={hintId}
+    >
       <div>
-        <Title>{title}</Title>
-        <Hint>{hint}</Hint>
+        <Title id={titleId}>{title}</Title>
+        <Hint id={hintId}>{hint}</Hint>
       </div>
       {children}
     </Wrapper>

@@ -115,6 +115,23 @@ const OverlayCard = styled.div`
   font-weight: 700;
 `
 
+const HelperLine = styled.p`
+  margin: 0.3rem 0 0;
+  color: ${({ theme }) => theme.colors.mutedText};
+  font-size: 0.85rem;
+`
+
+const LiveRegion = styled.p`
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+`
+
 function isDragMeta(value: unknown): value is DragMeta {
   if (!value || typeof value !== 'object') {
     return false
@@ -147,6 +164,9 @@ function App() {
     [],
   )
   const [activeDrag, setActiveDrag] = useState<DragMeta | null>(null)
+  const [liveMessage, setLiveMessage] = useState(
+    'Builder ready. Drag cards into the drop zones or use keyboard controls.',
+  )
 
   const latestAgentNameRef = useRef(draft.name)
 
@@ -202,6 +222,22 @@ function App() {
   const selectedLayers = useMemo(
     () => draft.layerIds.map((id) => layerById.get(id)).filter(isDefined),
     [draft.layerIds, layerById],
+  )
+
+  const labelFromMeta = useCallback(
+    (meta: DragMeta) => {
+      if (meta.type === 'profile') {
+        return profileById.get(meta.itemId)?.name ?? meta.itemId
+      }
+      if (meta.type === 'skill') {
+        return skillById.get(meta.itemId)?.name ?? meta.itemId
+      }
+      if (meta.type === 'layer') {
+        return layerById.get(meta.itemId)?.name ?? meta.itemId
+      }
+      return meta.itemId
+    },
+    [layerById, profileById, skillById],
   )
 
   const setProfile = useCallback((profileId: string) => {
@@ -299,33 +335,44 @@ function App() {
 
   const dropInZone = useCallback(
     (meta: DragMeta, zoneId: string) => {
+      const itemLabel = labelFromMeta(meta)
       if (zoneId === 'zone-profile' && meta.type === 'profile') {
         setProfile(meta.itemId)
+        setLiveMessage(`Added ${itemLabel} to Base Profile.`)
         return
       }
 
       if (zoneId === 'zone-provider' && meta.type === 'provider') {
         setProvider(meta.itemId)
+        setLiveMessage(`Set provider to ${itemLabel}.`)
         return
       }
 
       if (zoneId === 'zone-skills' && meta.type === 'skill') {
         addSkill(meta.itemId)
+        setLiveMessage(`Added ${itemLabel} to Skills.`)
         return
       }
 
       if (zoneId === 'zone-layers' && meta.type === 'layer') {
         addLayer(meta.itemId)
+        setLiveMessage(`Added ${itemLabel} to Personality Layers.`)
       }
     },
-    [addLayer, addSkill, setProfile, setProvider],
+    [addLayer, addSkill, labelFromMeta, setProfile, setProvider],
   )
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
     const maybeMeta = event.active.data.current
     if (isDragMeta(maybeMeta)) {
       setActiveDrag(maybeMeta)
+      setLiveMessage(`Picked up ${labelFromMeta(maybeMeta)}.`)
     }
+  }, [labelFromMeta])
+
+  const handleDragCancel = useCallback(() => {
+    setActiveDrag(null)
+    setLiveMessage('Drag cancelled.')
   }, [])
 
   const handleDragEnd = useCallback(
@@ -358,35 +405,37 @@ function App() {
         activeMeta.type === overMeta.type
       ) {
         if (activeMeta.type === 'skill') {
-          setDraft((prev) => {
-            const fromIndex = prev.skillIds.indexOf(activeMeta.itemId)
-            const toIndex = prev.skillIds.indexOf(overMeta.itemId)
-            if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) {
-              return prev
-            }
-            return {
-              ...prev,
-              skillIds: arrayMove(prev.skillIds, fromIndex, toIndex),
-            }
-          })
+          const fromIndex = draft.skillIds.indexOf(activeMeta.itemId)
+          const toIndex = draft.skillIds.indexOf(overMeta.itemId)
+          if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) {
+            return
+          }
+          setDraft((prev) => ({
+            ...prev,
+            skillIds: arrayMove(prev.skillIds, fromIndex, toIndex),
+          }))
+          setLiveMessage(
+            `Moved ${labelFromMeta(activeMeta)} to position ${toIndex + 1} in Skills.`,
+          )
         }
 
         if (activeMeta.type === 'layer') {
-          setDraft((prev) => {
-            const fromIndex = prev.layerIds.indexOf(activeMeta.itemId)
-            const toIndex = prev.layerIds.indexOf(overMeta.itemId)
-            if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) {
-              return prev
-            }
-            return {
-              ...prev,
-              layerIds: arrayMove(prev.layerIds, fromIndex, toIndex),
-            }
-          })
+          const fromIndex = draft.layerIds.indexOf(activeMeta.itemId)
+          const toIndex = draft.layerIds.indexOf(overMeta.itemId)
+          if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) {
+            return
+          }
+          setDraft((prev) => ({
+            ...prev,
+            layerIds: arrayMove(prev.layerIds, fromIndex, toIndex),
+          }))
+          setLiveMessage(
+            `Moved ${labelFromMeta(activeMeta)} to position ${toIndex + 1} in Personality Layers.`,
+          )
         }
       }
     },
-    [dropInZone],
+    [draft.layerIds, draft.skillIds, dropInZone, labelFromMeta],
   )
 
   const overlayLabel = useMemo(() => {
@@ -414,6 +463,10 @@ function App() {
           <Subtitle>
             Compose agents with drag and drop, then save reusable presets.
           </Subtitle>
+          <HelperLine>
+            Keyboard tip: focus a draggable item and use Space to pick up, arrow keys to
+            move, then Space again to drop.
+          </HelperLine>
         </TitleWrap>
         <MetaRow>
           <Button type="button" $variant="neutral" onClick={() => void refresh()}>
@@ -428,6 +481,7 @@ function App() {
           <DndContext
             sensors={sensors}
             onDragStart={handleDragStart}
+            onDragCancel={handleDragCancel}
             onDragEnd={handleDragEnd}
           >
             <PaletteColumn
@@ -471,6 +525,10 @@ function App() {
             <DragOverlay>
               {overlayLabel ? <OverlayCard>{overlayLabel}</OverlayCard> : null}
             </DragOverlay>
+
+            <LiveRegion aria-live="polite" aria-atomic="true">
+              {liveMessage}
+            </LiveRegion>
           </DndContext>
         ) : (
           <Surface>
