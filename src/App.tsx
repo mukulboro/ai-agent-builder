@@ -12,6 +12,8 @@ import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { BuilderCanvas } from './components/BuilderCanvas'
+import { AppFooter } from './components/layout/AppFooter'
+import { AppHeader } from './components/layout/AppHeader'
 import { PaletteColumn } from './components/PaletteColumn'
 import { SavedAgentsSection } from './components/SavedAgentsSection'
 import { Button } from './components/shared/Button'
@@ -51,31 +53,42 @@ const Header = styled.header`
   margin: 0 auto 1rem;
   width: min(1200px, 100%);
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  justify-content: flex-end;
+  align-items: center;
   gap: 1rem;
+  padding: 0.55rem 0.25rem 0;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
-    flex-direction: column;
-    align-items: stretch;
+    justify-content: flex-start;
   }
 `
 
-const TitleWrap = styled.div`
+const HelperStrip = styled.div`
+  margin: 0 auto 0.8rem;
+  width: min(1200px, 100%);
+  padding: 0 0.25rem;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.18rem;
 `
 
-const Title = styled.h1`
-  margin: 0;
+const HelperTitle = styled.h1`
+  margin: 0 0 0.2rem;
   font-family: 'Sora', 'Manrope', sans-serif;
-  font-size: clamp(1.45rem, 3vw, 2.3rem);
+  font-size: clamp(1.15rem, 2.1vw, 1.45rem);
   letter-spacing: -0.02em;
+  color: ${({ theme }) => theme.colors.text};
 `
 
-const Subtitle = styled.p`
+const HelperPrimary = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.mutedText};
+  font-size: 0.94rem;
+`
+
+const HelperSecondary = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.mutedText};
+  font-size: 0.84rem;
 `
 
 const MetaRow = styled.div`
@@ -114,12 +127,6 @@ const OverlayCard = styled.div`
   border-radius: ${({ theme }) => theme.radius.md};
   box-shadow: ${({ theme }) => theme.shadow.md};
   font-weight: 700;
-`
-
-const HelperLine = styled.p`
-  margin: 0.3rem 0 0;
-  color: ${({ theme }) => theme.colors.mutedText};
-  font-size: 0.85rem;
 `
 
 const LiveRegion = styled.p`
@@ -500,17 +507,14 @@ function App() {
 
   return (
     <Shell>
+      <AppHeader
+        initials="BA"
+        name="Bhuwan Adhikari"
+        portfolioUrl="https://bhuwanadhikari54.com.np"
+        resumeUrl="/resume.pdf"
+      />
+
       <Header>
-        <TitleWrap>
-          <Title>AI Agent Profile Builder</Title>
-          <Subtitle>
-            Compose agents with drag and drop, then save reusable presets.
-          </Subtitle>
-          <HelperLine>
-            Keyboard tip: focus a draggable item and use Space to pick up, arrow keys to
-            move, then Space again to drop.
-          </HelperLine>
-        </TitleWrap>
         <MetaRow>
           <Button type="button" $variant="neutral" onClick={() => void refresh()}>
             {loading ? 'Refreshing...' : 'Reload Data'}
@@ -518,6 +522,17 @@ function App() {
           <Status>Session: {formatSession(sessionSeconds)}</Status>
         </MetaRow>
       </Header>
+
+      <HelperStrip>
+        <HelperTitle>AI Agent Profile Builder</HelperTitle>
+        <HelperPrimary>
+          Compose agents with drag and drop, then save reusable presets.
+        </HelperPrimary>
+        <HelperSecondary>
+          Keyboard tip: focus a draggable item and use Space to pick up, arrow keys to
+          move, then Space again to drop.
+        </HelperSecondary>
+      </HelperStrip>
 
       <MainGrid>
         {data ? (
@@ -595,6 +610,8 @@ function App() {
           onCancel={() => setConfirmState(null)}
         />
       )}
+
+      <AppFooter />
     </Shell>
   )
 }
