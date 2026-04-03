@@ -24,15 +24,17 @@ const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 0.85rem;
+  margin-top: 0.5rem;
+  padding-top: 0.15rem;
 `
 
 const AgentCard = styled.article`
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radius.md};
   background: ${({ theme }) => theme.colors.panelSolid};
-  padding: 0.8rem;
+  padding: 1rem;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.6rem;
 `
 
 const Name = styled.h3`
@@ -48,6 +50,7 @@ const Meta = styled.p`
 const Actions = styled.div`
   display: flex;
   gap: 0.45rem;
+  margin-top: 0.2rem;
 `
 
 function resolveNames(ids: string[], dictionary: Map<string, { name: string }>): string {
