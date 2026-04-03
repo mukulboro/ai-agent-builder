@@ -29,8 +29,10 @@ const PaletteLayout = styled.div`
 const ItemGrid = styled.div`
   display: grid;
   gap: 0.55rem;
+  margin-top: 0.45rem;
   max-height: 265px;
   overflow: auto;
+  padding-top: 0.2rem;
   padding-right: 0.35rem;
 `
 

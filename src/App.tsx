@@ -15,6 +15,7 @@ import { BuilderCanvas } from './components/BuilderCanvas'
 import { PaletteColumn } from './components/PaletteColumn'
 import { SavedAgentsSection } from './components/SavedAgentsSection'
 import { Button } from './components/shared/Button'
+import { PopConfirmDialog } from './components/shared/PopConfirmDialog'
 import { Surface } from './components/shared/Surface'
 import { AI_PROVIDERS } from './constants/providers'
 import { useAgentData } from './hooks/useAgentData'
@@ -155,6 +156,16 @@ function isDefined<T>(value: T | undefined): value is T {
   return value !== undefined
 }
 
+type ConfirmState = {
+  title: string
+  description: string
+  confirmLabel?: string
+  cancelLabel?: string
+  showCancel?: boolean
+  confirmVariant?: 'primary' | 'neutral' | 'danger'
+  onConfirm: () => void
+}
+
 function App() {
   const { data, loading, error, refresh } = useAgentData()
   const sessionSeconds = useSessionTimer()
@@ -164,6 +175,7 @@ function App() {
     [],
   )
   const [activeDrag, setActiveDrag] = useState<DragMeta | null>(null)
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null)
   const [liveMessage, setLiveMessage] = useState(
     'Builder ready. Drag cards into the drop zones or use keyboard controls.',
   )
@@ -290,10 +302,22 @@ function App() {
     setDraft((prev) => ({ ...prev, provider: '' }))
   }, [])
 
+  const openNotice = useCallback((title: string, description: string) => {
+    setConfirmState({
+      title,
+      description,
+      confirmLabel: 'OK',
+      showCancel: false,
+      confirmVariant: 'neutral',
+      onConfirm: () => setConfirmState(null),
+    })
+  }, [])
+
   const saveAgent = useCallback(() => {
     const trimmedName = draft.name.trim()
     if (!trimmedName) {
-      window.alert('Please provide a name before saving.')
+      openNotice('Validation', 'Please provide a name before saving.')
+      setLiveMessage('Please provide a name before saving.')
       return
     }
 
@@ -306,7 +330,9 @@ function App() {
 
     setSavedAgents((prev) => [newAgent, ...prev])
     setDraft((prev) => ({ ...prev, name: '' }))
-  }, [draft, setSavedAgents])
+    openNotice('Agent saved', `${newAgent.name} has been saved.`)
+    setLiveMessage(`Saved ${newAgent.name}.`)
+  }, [draft, openNotice, setSavedAgents])
 
   const loadAgent = useCallback((agent: SavedAgent) => {
     setDraft({
@@ -320,18 +346,35 @@ function App() {
 
   const deleteAgent = useCallback(
     (agentId: string) => {
-      setSavedAgents((prev) => prev.filter((agent) => agent.id !== agentId))
+      const targetAgent = savedAgents.find((agent) => agent.id === agentId)
+      setConfirmState({
+        title: 'Delete saved agent?',
+        description: `This will remove ${targetAgent?.name ?? 'this agent'} from saved agents.`,
+        confirmLabel: 'Delete',
+        confirmVariant: 'danger',
+        onConfirm: () => {
+          setSavedAgents((prev) => prev.filter((agent) => agent.id !== agentId))
+          openNotice('Agent deleted', 'Saved agent deleted.')
+          setLiveMessage('Saved agent deleted.')
+        },
+      })
     },
-    [setSavedAgents],
+    [openNotice, savedAgents, setSavedAgents],
   )
 
   const clearAllAgents = useCallback(() => {
-    const approved = window.confirm('Delete all saved agents?')
-    if (!approved) {
-      return
-    }
-    setSavedAgents([])
-  }, [setSavedAgents])
+    setConfirmState({
+      title: 'Clear all saved agents?',
+      description: 'This action cannot be undone.',
+      confirmLabel: 'Clear All',
+      confirmVariant: 'danger',
+      onConfirm: () => {
+        setSavedAgents([])
+        openNotice('Cleared', 'All saved agents cleared.')
+        setLiveMessage('All saved agents cleared.')
+      },
+    })
+  }, [openNotice, setSavedAgents])
 
   const dropInZone = useCallback(
     (meta: DragMeta, zoneId: string) => {
@@ -537,6 +580,21 @@ function App() {
           </Surface>
         )}
       </MainGrid>
+
+      {confirmState && (
+        <PopConfirmDialog
+          open={Boolean(confirmState)}
+          title={confirmState.title}
+          description={confirmState.description}
+          confirmLabel={confirmState.confirmLabel}
+          cancelLabel={confirmState.cancelLabel}
+          showCancel={confirmState.showCancel}
+          confirmVariant={confirmState.confirmVariant}
+          position="top-right"
+          onConfirm={confirmState.onConfirm}
+          onCancel={() => setConfirmState(null)}
+        />
+      )}
     </Shell>
   )
 }
