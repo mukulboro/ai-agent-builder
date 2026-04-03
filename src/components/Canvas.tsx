@@ -220,8 +220,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
       <div
         ref={setNodeRef}
         className={cn(
-          'flex flex-col overflow-y-auto rounded-2xl border-2 border-dashed p-3 transition-all duration-300 w-full lg:flex-1 lg:p-5',
-          hasItems && 'h-auto flex-1',
+          'flex flex-1 flex-col overflow-y-auto rounded-2xl border-2 border-dashed p-3 transition-all duration-300 w-full lg:flex-1 lg:p-5',
+          hasItems && 'h-auto flex-1' ,
           isOver
             ? 'border-violet-500/60 bg-violet-500/5 shadow-lg shadow-violet-500/10'
             : hasItems
