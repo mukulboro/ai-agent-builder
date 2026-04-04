@@ -1,0 +1,310 @@
+.profile-modal {
+  width: 90vw;
+  max-width: 600px;
+  height: 85vh;
+  padding: var(--space-xl);
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--space-lg);
+  overflow: hidden;
+  position: relative;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 40px rgba(0, 212, 255, 0.15);
+  animation: scaleIn var(--transition-base) ease-out;
+}
+
+.modal-close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  z-index: 10;
+}
+
+.modal-close:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-active);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-sm);
+}
+
+.profile-avatar-large {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(135deg, var(--accent-cyan-dim), var(--accent-purple-dim));
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.profile-avatar-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Career Evolution Banner ── */
+
+.career-banner {
+  width: 100%;
+  margin-top: var(--space-xl);
+  padding: var(--space-md) var(--space-lg);
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(187, 134, 252, 0.1));
+  border: 1px solid var(--accent-cyan-dim);
+  border-left: 4px solid var(--accent-cyan);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  animation: pulse-glow 3s infinite ease-in-out;
+}
+
+.banner-icon {
+  font-size: 1.5rem;
+}
+
+.banner-content h4 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 2px;
+}
+
+.banner-content p {
+  font-size: var(--font-xs);
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { border-color: var(--accent-cyan-dim); box-shadow: 0 0 5px rgba(0, 212, 255, 0.1); }
+  50% { border-color: var(--accent-cyan); box-shadow: 0 0 15px rgba(0, 212, 255, 0.2); }
+}
+
+.profile-name {
+  font-size: var(--font-xl);
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.profile-title {
+  color: var(--text-secondary);
+  font-size: var(--font-base);
+}
+
+.profile-nav {
+  display: flex;
+  background: var(--bg-surface);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  gap: 4px;
+}
+
+.nav-item {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  padding: var(--space-sm) var(--space-xs);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all var(--transition-fast);
+}
+
+.nav-item.active {
+  background: var(--bg-surface-active);
+  color: var(--accent-cyan);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.nav-icon {
+  font-size: 1.2rem;
+}
+
+.profile-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-sm) 0;
+  mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
+}
+
+.profile-section h3 {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  margin-bottom: var(--space-md);
+  color: var(--text-primary);
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.stat-card {
+  background: var(--bg-surface);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-value {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+.stat-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+}
+
+.skill-category h4 {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.skill-tags span {
+  padding: 4px 10px;
+  background: var(--bg-surface-active);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  font-size: var(--font-xs);
+  color: var(--text-primary);
+}
+
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.project-card {
+  background: var(--bg-surface);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  transition: all var(--transition-fast);
+}
+
+.project-card:hover {
+  border-color: var(--accent-purple);
+  transform: translateX(4px);
+}
+
+.project-card h4 {
+  font-size: var(--font-base);
+  margin-bottom: 4px;
+  color: var(--accent-purple);
+}
+
+.project-card p {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.decisions-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.decisions-list li {
+  background: var(--bg-surface);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--accent-cyan);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.decisions-list li strong {
+  display: block;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.animate-in {
+  animation: slideInRight 0.4s ease-out forwards;
+}
+
+.profile-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-md);
+}
+
+.download-cv {
+  width: 100%;
+  justify-content: center;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  .about-stats {
+    grid-template-columns: 1fr;
+  }
+  .nav-label {
+    display: none;
+  }
+}

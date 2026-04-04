@@ -1,0 +1,150 @@
+/* ── Draggable Card ── */
+
+.draggable-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  cursor: grab;
+  transition: all var(--transition-fast);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+.draggable-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  border-radius: 3px 0 0 3px;
+  opacity: 0.6;
+  transition: opacity var(--transition-fast);
+}
+.draggable-card:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-active);
+  transform: translateX(2px);
+  box-shadow: var(--shadow-sm);
+}
+.draggable-card:hover::before {
+  opacity: 1;
+}
+.draggable-card:active {
+  cursor: grabbing;
+}
+.draggable-card.is-dragging {
+  opacity: 0.35;
+  transform: scale(0.97);
+}
+.draggable-card.is-selected {
+  border-color: var(--accent-cyan);
+  background: var(--accent-cyan-dim);
+}
+
+/* Category accent bars */
+.draggable-card[data-accent="cyan"]::before { background: var(--accent-cyan); }
+.draggable-card[data-accent="purple"]::before { background: var(--accent-purple); }
+.draggable-card[data-accent="pink"]::before { background: var(--accent-pink); }
+.draggable-card[data-accent="green"]::before { background: var(--accent-green); }
+.draggable-card[data-accent="orange"]::before { background: var(--accent-orange); }
+.draggable-card[data-accent="yellow"]::before { background: var(--accent-yellow); }
+
+.card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-lg);
+  flex-shrink: 0;
+}
+.card-icon[data-accent="cyan"] { background: var(--accent-cyan-dim); color: var(--accent-cyan); }
+.card-icon[data-accent="purple"] { background: var(--accent-purple-dim); color: var(--accent-purple); }
+.card-icon[data-accent="pink"] { background: var(--accent-pink-dim); color: var(--accent-pink); }
+.card-icon[data-accent="green"] { background: var(--accent-green-dim); color: var(--accent-green); }
+.card-icon[data-accent="orange"] { background: var(--accent-orange-dim); color: var(--accent-orange); }
+.card-icon[data-accent="yellow"] { background: var(--accent-yellow-dim); color: var(--accent-yellow); }
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.card-name {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-desc {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-badge {
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+.card-badge[data-accent="cyan"] { background: var(--accent-cyan-dim); color: var(--accent-cyan); }
+.card-badge[data-accent="purple"] { background: var(--accent-purple-dim); color: var(--accent-purple); }
+.card-badge[data-accent="pink"] { background: var(--accent-pink-dim); color: var(--accent-pink); }
+.card-badge[data-accent="green"] { background: var(--accent-green-dim); color: var(--accent-green); }
+.card-badge[data-accent="orange"] { background: var(--accent-orange-dim); color: var(--accent-orange); }
+.card-badge[data-accent="yellow"] { background: var(--accent-yellow-dim); color: var(--accent-yellow); }
+
+/* ── Card Accessibililty Add Button ── */
+.card-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-default);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  padding: 0;
+  flex-shrink: 0;
+}
+.card-add-btn:hover {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: var(--bg-primary);
+  transform: scale(1.1);
+}
+.card-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-green-dim);
+  color: var(--accent-green);
+  font-size: 14px;
+  flex-shrink: 0;
+}

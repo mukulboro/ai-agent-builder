@@ -1,0 +1,239 @@
+.interactive-cv-section {
+  margin-top: var(--space-3xl);
+  padding: var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  animation: fadeInUp var(--transition-slow) ease-out;
+  border-color: var(--accent-purple-dim);
+  background: var(--glass-bg);
+  min-height: 300px;
+  justify-content: center;
+}
+
+/* ── CTA Card ── */
+
+.cv-cta-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-lg);
+  max-width: 500px;
+  margin: 0 auto;
+  padding: var(--space-2xl);
+}
+
+.cta-icon {
+  font-size: 3rem;
+  margin-bottom: var(--space-sm);
+  filter: drop-shadow(0 0 10px var(--accent-cyan-dim));
+  animation: float 3s ease-in-out infinite;
+}
+
+.cta-title {
+  font-size: var(--font-xl);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cta-text {
+  font-size: var(--font-base);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.btn-lg {
+  padding: var(--space-md) var(--space-3xl);
+  font-size: var(--font-md);
+  border-radius: var(--radius-lg);
+}
+
+/* ── Header ── */
+
+.cv-header {
+  text-align: left;
+  margin-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: var(--space-md);
+}
+
+.cv-title {
+  font-size: var(--font-lg);
+  font-weight: 800;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.cv-subtitle {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+}
+
+/* ── Layout ── */
+
+.cv-builder-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: var(--space-xl);
+  min-height: 600px;
+}
+
+/* ── Library (Left) ── */
+
+.cv-library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+}
+
+.cv-lib-title {
+  font-size: var(--font-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.cv-lib-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.cv-lib-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.cv-lib-label {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cv-lib-items {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+}
+
+/* ── Canvas (Right) ── */
+
+.cv-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  flex: 1;
+}
+
+.cv-canvas-zones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  flex: 1;
+}
+
+.cv-builder-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cv-feedback {
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+  font-size: var(--font-base);
+  line-height: 1.5;
+  animation: scaleIn var(--transition-base) ease-out;
+  text-align: center;
+  transition: all var(--transition-fast);
+}
+
+.cv-feedback.success {
+  background: var(--accent-green-dim);
+  border: 1px solid var(--accent-green);
+  color: var(--accent-green);
+  box-shadow: 0 4px 15px rgba(0, 230, 118, 0.1);
+}
+
+.cv-feedback.failure {
+  background: var(--accent-pink-dim);
+  border: 1px solid var(--accent-pink);
+  color: var(--accent-pink);
+  box-shadow: 0 4px 15px rgba(255, 61, 113, 0.1);
+}
+
+.cv-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.progress-text {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+
+.progress-bar-bg {
+  height: 10px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--accent-cyan), var(--accent-green));
+  border-radius: var(--radius-full);
+  transition: width 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+}
+
+.cv-success-banner {
+  background: linear-gradient(135deg, var(--accent-cyan-dim), var(--accent-purple-dim));
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--accent-cyan);
+  text-align: center;
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: var(--space-xl);
+  box-shadow: var(--shadow-glow-cyan);
+  animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .cv-builder-layout {
+    grid-template-columns: 1fr;
+  }
+  .cv-library {
+    max-height: 400px;
+  }
+  .cv-lib-items {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+}

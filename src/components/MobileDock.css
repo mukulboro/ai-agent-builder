@@ -1,0 +1,94 @@
+/* ── Mobile Dock (Hidden by default) ── */
+
+.mobile-dock {
+  display: none;
+}
+
+/* ── Responsive Mobile Dock ── */
+
+@media (max-width: 900px) {
+  /* Show mobile dock */
+  .mobile-dock {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    bottom: max(var(--space-md), env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - var(--space-xl));
+    max-width: 400px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--border-active);
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-xl);
+    padding: var(--space-sm) var(--space-lg);
+    z-index: 1000;
+    cursor: pointer;
+    animation: fadeInUp var(--transition-base) ease-out;
+  }
+  
+  .mobile-dock:active {
+    transform: translateX(-50%) scale(0.98);
+  }
+  
+  .mobile-dock-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  
+  .dock-title {
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  
+  .dock-badge {
+    background: var(--accent-cyan);
+    color: var(--bg-primary);
+    font-size: 10px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    font-weight: 800;
+  }
+  
+  .dock-icons {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+  
+  .dock-icon {
+    font-size: var(--font-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .dock-count {
+    font-size: var(--font-xs);
+    color: var(--text-secondary);
+    background: var(--bg-surface-active);
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    gap: 4px;
+  }
+  
+  .dock-arrow {
+    background: var(--accent-cyan-dim);
+    color: var(--accent-cyan);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+}
