@@ -108,11 +108,11 @@ const DeveloperProfileModal: React.FC<DeveloperProfileModalProps> = ({ isOpen, o
                 </div>
                 <div className="project-card">
                   <h4>Attendance Tracker</h4>
-                  <p>A comprehensive system for tracking attendance with requesting leave requests.</p>
+                  <p>A full-stack tracking system with automated leave workflows and role-based access control.</p>
                 </div>
                 <div className="project-card">
-                  <h4>ETC Movies Movie Streaming App</h4>
-                  <p>A comprehensive system for streaming movies with real-time availability and notifications.</p>
+                  <h4>ETC Movies Streaming App</h4>
+                  <p>Developed a high-performance streaming interface with real-time content synchronization and lazy-loaded assets.</p>
                 </div>
               </div>
             </section>
@@ -133,9 +133,10 @@ const DeveloperProfileModal: React.FC<DeveloperProfileModalProps> = ({ isOpen, o
                 <li>
                   <strong>State Management Choice</strong> 
                   Using React Hooks (useState/useReducer) for local state and Context API for global state to keep the footprint small and performant.
-                </li> <li>
-                  <strong>MVVM model Architecture</strong> 
-                  Using MVVM model Architecture to keep the footprint small and performant.
+                </li>
+                <li>
+                  <strong>MVVM Architecture</strong> 
+                  Implementing Model-View-ViewModel patterns to cleanly separate business logic from UI presentation.
                 </li>
               </ul>
             </section>

@@ -17,6 +17,7 @@ import ToastContainer from './components/ToastContainer'
 import MobileDock from './components/MobileDock'
 import DeveloperProfileModal from './components/DeveloperProfileModal'
 import InteractiveCV from './components/InteractiveCV'
+import AboutProjectModal from './components/AboutProjectModal'
 
 // ─── Types & Constants ───
 import type { SavedAgent, DragItem } from './types'
@@ -53,6 +54,7 @@ function App() {
   const [agentName, setAgentName] = useState('')
   const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false)
 
   // ─── Search state ──────────────────────────────────
   const [searchQuery, setSearchQuery] = useState('')
@@ -318,6 +320,9 @@ function App() {
             </div>
             <button className="btn btn-sm" onClick={toggleTheme} title="Toggle Theme" style={{ width: '36px', padding: 0 }}>
               {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+            <button className="btn btn-icon" onClick={() => setIsAboutModalOpen(true)} title="About Project">
+              ℹ️
             </button>
             <button className="btn btn-primary" onClick={() => setIsProfileModalOpen(true)}>
               👤 Profile
@@ -642,6 +647,12 @@ function App() {
       <DeveloperProfileModal 
         isOpen={isProfileModalOpen} 
         onClose={() => setIsProfileModalOpen(false)} 
+      />
+
+      {/* ── About Project Modal ── */}
+      <AboutProjectModal
+        isOpen={isAboutModalOpen}
+        onClose={() => setIsAboutModalOpen(false)}
       />
 
       {/* ── Drag Overlay ── */}
