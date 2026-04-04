@@ -103,26 +103,58 @@ function getLayerIcon(type: string): string {
   return icons[type] ?? '✨'
 }
 
+// ─── Drop Zone States ─────────────────────────────────────────────────────────
+// 'idle'    → nothing being dragged
+// 'valid'   → correct item type is being dragged over this zone  → glow green
+// 'invalid' → wrong item type is being dragged → dim + show "Not compatible"
+
+type DropZoneState = 'idle' | 'valid' | 'invalid'
+
 // ─── Empty Drop Zone ─────────────────────────────────────────────────────────
 
-function EmptyDropZone({ id, label }: { id: string; label: string }) {
-  const { setNodeRef, isOver } = useDroppable({ id })
+function EmptyDropZone({
+  id,
+  label,
+  dragState = 'idle',
+}: {
+  id: string
+  label: string
+  dragState?: DropZoneState
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id, disabled: dragState === 'invalid' })
+
+  const stateStyles = {
+    idle:    'border-slate-200 text-slate-400 bg-slate-50/50',
+    valid:   isOver
+               ? 'border-indigo-500 bg-indigo-50 text-indigo-600 scale-[1.01]'
+               : 'border-indigo-300 bg-indigo-50/40 text-indigo-500',
+    invalid: 'border-red-100 bg-red-50/40 text-red-300 opacity-50 cursor-not-allowed',
+  }
+
   return (
     <div
       ref={setNodeRef}
       className={`
         flex flex-col items-center justify-center gap-2 py-8 rounded-xl border-2 border-dashed
-        transition-all duration-200 text-sm
-        ${isOver
-          ? 'border-indigo-400 bg-indigo-50 text-indigo-600'
-          : 'border-slate-200 text-slate-400 bg-slate-50/50'}
+        transition-all duration-200 text-sm select-none
+        ${stateStyles[dragState]}
       `}
     >
-      <svg className="w-6 h-6 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-          d="M12 4v16m8-8H4" />
-      </svg>
-      <span>{label}</span>
+      {dragState === 'invalid' ? (
+        /* Red X icon when incompatible */
+        <svg className="w-6 h-6 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+            d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+        </svg>
+      ) : (
+        <svg className="w-6 h-6 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+            d="M12 4v16m8-8H4" />
+        </svg>
+      )}
+      <span className="text-xs font-medium">
+        {dragState === 'invalid' ? 'Not compatible' : label}
+      </span>
     </div>
   )
 }
@@ -170,6 +202,8 @@ function App() {
   const [agentName, setAgentName] = useState('')
   const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([])
   const [justSaved, setJustSaved] = useState(false)
+  // null = creating new agent | string = ID of agent being edited
+  const [editingAgentId, setEditingAgentId] = useState<string | null>(null)
 
   // ── UI State ──
   const [showResume, setShowResume] = useState(false)
@@ -301,45 +335,85 @@ function App() {
     }
   }, [data, selectedSkills, selectedLayers])
 
-  // ── Save / Load / Delete ──
+  // ── Save / Edit / Delete ──
+
   const handleSaveAgent = useCallback(() => {
     if (!agentName.trim()) {
       alert('Please enter a name for your agent.')
       return
     }
-    // Bug 4 Fix: unique ID via crypto.randomUUID() — never use array index as key
-    const newAgent: SavedAgent = {
-      id: crypto.randomUUID(),
-      name: agentName.trim(),
-      profileId: selectedProfile,
-      skillIds: [...selectedSkills],
-      layerIds: [...selectedLayers],
-      provider: selectedProvider,
+
+    if (editingAgentId) {
+      // ── UPDATE existing agent ──
+      setSavedAgents(prev => {
+        const updated = prev.map(a =>
+          a.id === editingAgentId
+            ? {
+                ...a,
+                name: agentName.trim(),
+                profileId: selectedProfile,
+                skillIds: [...selectedSkills],
+                layerIds: [...selectedLayers],
+                provider: selectedProvider,
+              }
+            : a
+        )
+        localStorage.setItem('savedAgents', JSON.stringify(updated))
+        return updated
+      })
+      setEditingAgentId(null)
+    } else {
+      // ── CREATE new agent (Bug 4 Fix: unique UUID, never array index) ──
+      const newAgent: SavedAgent = {
+        id: crypto.randomUUID(),
+        name: agentName.trim(),
+        profileId: selectedProfile,
+        skillIds: [...selectedSkills],
+        layerIds: [...selectedLayers],
+        provider: selectedProvider,
+      }
+      setSavedAgents(prev => {
+        const updated = [...prev, newAgent]
+        localStorage.setItem('savedAgents', JSON.stringify(updated))
+        return updated
+      })
     }
-    setSavedAgents(prev => {
-      const updated = [...prev, newAgent]
-      localStorage.setItem('savedAgents', JSON.stringify(updated))
-      return updated
-    })
+
     setAgentName('')
     setJustSaved(true)
     setTimeout(() => setJustSaved(false), 2000)
-  }, [agentName, selectedProfile, selectedSkills, selectedLayers, selectedProvider])
+  }, [agentName, editingAgentId, selectedProfile, selectedSkills, selectedLayers, selectedProvider])
 
-  const handleDeleteAgent = useCallback((id: string) => {
-    setSavedAgents(prev => {
-      const updated = prev.filter(a => a.id !== id)
-      localStorage.setItem('savedAgents', JSON.stringify(updated))
-      return updated
-    })
-  }, [])
-
-  const handleLoadAgent = useCallback((agent: SavedAgent) => {
+  // Load agent config into canvas and enter edit mode
+  const handleEditAgent = useCallback((agent: SavedAgent) => {
     setSelectedProfile(agent.profileId || '')
     setSelectedSkills(agent.skillIds || [])
     setSelectedLayers(agent.layerIds || [])
     setSelectedProvider(agent.provider || '')
     setAgentName(agent.name)
+    setEditingAgentId(agent.id)
+    // Scroll canvas into view
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
+  // Cancel edit — clear canvas and exit edit mode
+  const handleCancelEdit = useCallback(() => {
+    setEditingAgentId(null)
+    setAgentName('')
+    setSelectedProfile('')
+    setSelectedSkills([])
+    setSelectedLayers([])
+    setSelectedProvider('')
+  }, [])
+
+  const handleDeleteAgent = useCallback((id: string) => {
+    // If currently editing this agent, also cancel edit mode
+    setEditingAgentId(prev => (prev === id ? null : prev))
+    setSavedAgents(prev => {
+      const updated = prev.filter(a => a.id !== id)
+      localStorage.setItem('savedAgents', JSON.stringify(updated))
+      return updated
+    })
   }, [])
 
   const handleClearAll = useCallback(() => {
@@ -357,6 +431,15 @@ function App() {
       data.layers.find(l => l.id === activeId) ||
       null
     )
+  }, [activeId, data])
+
+  // ── What type of item is currently being dragged? ──
+  // Used to show valid/invalid visual state on drop zones
+  const dragType = useMemo((): 'skill' | 'layer' | null => {
+    if (!activeId || !data) return null
+    if (data.skills.some(s => s.id === activeId)) return 'skill'
+    if (data.layers.some(l => l.id === activeId)) return 'layer'
+    return null
   }, [activeId, data])
 
   // ── Canvas completion score ──
@@ -394,8 +477,20 @@ function App() {
 
             <button
               onClick={() => setShowResume(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-indigo-600
-                border border-indigo-200 rounded-lg hover:bg-indigo-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white
+                rounded-lg transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+              style={{
+                background: 'linear-gradient(135deg, #6B1F1F 0%, #8B2E2E 100%)',
+                boxShadow: '0 1px 6px rgba(107,31,31,0.35)',
+              }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLButtonElement).style.background =
+                  'linear-gradient(135deg, #7D2424 0%, #9E3535 100%)'
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLButtonElement).style.background =
+                  'linear-gradient(135deg, #6B1F1F 0%, #8B2E2E 100%)'
+              }}
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -652,14 +747,26 @@ function App() {
             </div>
 
             {/* Canvas card */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex-1">
+            <div className={`bg-white rounded-2xl shadow-sm overflow-hidden flex-1 border transition-colors duration-300
+              ${editingAgentId ? 'border-amber-300' : 'border-slate-200'}`}>
               <div className="px-5 py-4 border-b border-slate-100"
-                style={{ background: 'linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%)' }}>
+                style={{
+                  background: editingAgentId
+                    ? 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)'
+                    : 'linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%)',
+                }}>
                 <h2 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                  <span className="w-5 h-5 bg-white rounded-md flex items-center justify-center text-xs shadow-sm">🖼️</span>
-                  Agent Canvas
+                  <span className={`w-5 h-5 rounded-md flex items-center justify-center text-xs shadow-sm
+                    ${editingAgentId ? 'bg-amber-100' : 'bg-white'}`}>
+                    {editingAgentId ? '✏️' : '🖼️'}
+                  </span>
+                  {editingAgentId ? 'Edit Agent' : 'Agent Canvas'}
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">Drop components here • Drag to reorder</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  {editingAgentId
+                    ? 'Modify the configuration below, then click Update'
+                    : 'Drop components here • Drag to reorder'}
+                </p>
               </div>
 
               <div className="p-5 flex flex-col gap-5">
@@ -704,34 +811,59 @@ function App() {
                     )}
                   </h3>
                   {selectedSkills.length === 0 ? (
-                    <EmptyDropZone id="skill-dropzone" label="Drag skills here" />
+                    <EmptyDropZone
+                      id="skill-dropzone"
+                      label="Drag skills here"
+                      dragState={
+                        dragType === 'skill' ? 'valid'
+                        : dragType === 'layer' ? 'invalid'
+                        : 'idle'
+                      }
+                    />
                   ) : (
-                    <SortableContext
-                      id="skill-sortable"
-                      items={selectedSkills}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      <div className="flex flex-col gap-2">
-                        {selectedSkills.map(skillId => {
-                          const skill = data?.skills.find(s => s.id === skillId)
-                          if (!skill) return null
-                          const badge = getSkillBadge(skill.category)
-                          return (
-                            <SortableCanvasItem
-                              key={skillId}
-                              id={skillId}
-                              label={skill.name}
-                              badge={badge.text}
-                              badgeColor={badge.cls}
-                              icon={getSkillIcon(skill.category)}
-                              onRemove={() =>
-                                setSelectedSkills(prev => prev.filter(id => id !== skillId))
-                              }
-                            />
-                          )
-                        })}
-                      </div>
-                    </SortableContext>
+                    /* Non-empty zone: wrap with visual feedback overlay */
+                    <div className={`rounded-xl border-2 border-dashed transition-all duration-200 p-2
+                      ${dragType === 'skill'
+                        ? 'border-indigo-300 bg-indigo-50/30'
+                        : dragType === 'layer'
+                          ? 'border-red-100 bg-red-50/30 opacity-50'
+                          : 'border-transparent'}`}>
+                      {dragType === 'layer' && (
+                        <p className="text-xs text-red-400 font-medium text-center mb-2 flex items-center justify-center gap-1">
+                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                              d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                          </svg>
+                          Layers cannot be dropped here
+                        </p>
+                      )}
+                      <SortableContext
+                        id="skill-sortable"
+                        items={selectedSkills}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        <div className="flex flex-col gap-2">
+                          {selectedSkills.map(skillId => {
+                            const skill = data?.skills.find(s => s.id === skillId)
+                            if (!skill) return null
+                            const badge = getSkillBadge(skill.category)
+                            return (
+                              <SortableCanvasItem
+                                key={skillId}
+                                id={skillId}
+                                label={skill.name}
+                                badge={badge.text}
+                                badgeColor={badge.cls}
+                                icon={getSkillIcon(skill.category)}
+                                onRemove={() =>
+                                  setSelectedSkills(prev => prev.filter(id => id !== skillId))
+                                }
+                              />
+                            )
+                          })}
+                        </div>
+                      </SortableContext>
+                    </div>
                   )}
                 </div>
 
@@ -746,34 +878,59 @@ function App() {
                     )}
                   </h3>
                   {selectedLayers.length === 0 ? (
-                    <EmptyDropZone id="layer-dropzone" label="Drag layers here" />
+                    <EmptyDropZone
+                      id="layer-dropzone"
+                      label="Drag layers here"
+                      dragState={
+                        dragType === 'layer' ? 'valid'
+                        : dragType === 'skill' ? 'invalid'
+                        : 'idle'
+                      }
+                    />
                   ) : (
-                    <SortableContext
-                      id="layer-sortable"
-                      items={selectedLayers}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      <div className="flex flex-col gap-2">
-                        {selectedLayers.map(layerId => {
-                          const layer = data?.layers.find(l => l.id === layerId)
-                          if (!layer) return null
-                          const badge = getLayerBadge(layer.type)
-                          return (
-                            <SortableCanvasItem
-                              key={layerId}
-                              id={layerId}
-                              label={layer.name}
-                              badge={badge.text}
-                              badgeColor={badge.cls}
-                              icon={getLayerIcon(layer.type)}
-                              onRemove={() =>
-                                setSelectedLayers(prev => prev.filter(id => id !== layerId))
-                              }
-                            />
-                          )
-                        })}
-                      </div>
-                    </SortableContext>
+                    /* Non-empty zone: wrap with visual feedback overlay */
+                    <div className={`rounded-xl border-2 border-dashed transition-all duration-200 p-2
+                      ${dragType === 'layer'
+                        ? 'border-pink-300 bg-pink-50/30'
+                        : dragType === 'skill'
+                          ? 'border-red-100 bg-red-50/30 opacity-50'
+                          : 'border-transparent'}`}>
+                      {dragType === 'skill' && (
+                        <p className="text-xs text-red-400 font-medium text-center mb-2 flex items-center justify-center gap-1">
+                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                              d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                          </svg>
+                          Skills cannot be dropped here
+                        </p>
+                      )}
+                      <SortableContext
+                        id="layer-sortable"
+                        items={selectedLayers}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        <div className="flex flex-col gap-2">
+                          {selectedLayers.map(layerId => {
+                            const layer = data?.layers.find(l => l.id === layerId)
+                            if (!layer) return null
+                            const badge = getLayerBadge(layer.type)
+                            return (
+                              <SortableCanvasItem
+                                key={layerId}
+                                id={layerId}
+                                label={layer.name}
+                                badge={badge.text}
+                                badgeColor={badge.cls}
+                                icon={getLayerIcon(layer.type)}
+                                onRemove={() =>
+                                  setSelectedLayers(prev => prev.filter(id => id !== layerId))
+                                }
+                              />
+                            )
+                          })}
+                        </div>
+                      </SortableContext>
+                    </div>
                   )}
                 </div>
 
@@ -794,9 +951,35 @@ function App() {
                   </div>
                 )}
 
-                {/* Save form */}
+                {/* Save / Update form */}
                 <div className="border-t border-slate-100 pt-4 mt-auto">
-                  <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Save Agent</h3>
+                  {/* Edit mode banner */}
+                  {editingAgentId && (
+                    <div className="flex items-center gap-2 mb-3 px-3 py-2 bg-amber-50
+                      border border-amber-200 rounded-lg">
+                      <svg className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5
+                             m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      <span className="text-xs text-amber-700 font-medium">
+                        Editing agent
+                      </span>
+                      <button
+                        onClick={handleCancelEdit}
+                        className="ml-auto text-xs text-amber-600 hover:text-amber-800
+                          font-semibold underline transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+
+                  <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+                    {editingAgentId ? 'Update Agent' : 'Save Agent'}
+                  </h3>
+
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -804,23 +987,32 @@ function App() {
                       value={agentName}
                       onChange={e => setAgentName(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && handleSaveAgent()}
-                      className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg
-                        focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-300
-                        placeholder-slate-300 text-slate-800 transition"
+                      className={`flex-1 px-3 py-2 text-sm border rounded-lg transition
+                        focus:outline-none focus:ring-2 focus:border-transparent
+                        placeholder-slate-300 text-slate-800
+                        ${editingAgentId
+                          ? 'border-amber-300 focus:ring-amber-300'
+                          : 'border-slate-200 focus:ring-indigo-300'}`}
                     />
                     <button
                       onClick={handleSaveAgent}
                       disabled={!agentName.trim()}
                       className={`
-                        px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200
+                        px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap
                         ${justSaved
                           ? 'bg-emerald-500 text-white'
-                          : agentName.trim()
-                            ? 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95'
-                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'}
+                          : !agentName.trim()
+                            ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                            : editingAgentId
+                              ? 'bg-amber-500 text-white hover:bg-amber-600 active:scale-95'
+                              : 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95'}
                       `}
                     >
-                      {justSaved ? '✓ Saved!' : 'Save'}
+                      {justSaved
+                        ? '✓ Done!'
+                        : editingAgentId
+                          ? 'Update'
+                          : 'Save'}
                     </button>
                   </div>
                 </div>
@@ -860,10 +1052,22 @@ function App() {
               {savedAgents.map(agent => {
                 const profile = data?.agentProfiles.find(p => p.id === agent.profileId)
                 const provider = PROVIDERS.find(p => p.id === agent.provider)
+                const isBeingEdited = editingAgentId === agent.id
                 return (
                   <div key={agent.id}
-                    className="border border-slate-200 rounded-xl p-4 hover:border-indigo-200
-                      hover:shadow-md transition-all duration-200 flex flex-col gap-3">
+                    className={`rounded-xl p-4 transition-all duration-200 flex flex-col gap-3 border
+                      ${isBeingEdited
+                        ? 'border-amber-400 bg-amber-50 shadow-md ring-1 ring-amber-300'
+                        : 'border-slate-200 hover:border-indigo-200 hover:shadow-md'}`}>
+
+                    {/* Being edited indicator */}
+                    {isBeingEdited && (
+                      <div className="flex items-center gap-1.5 -mt-1 -mx-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                        <span className="text-xs text-amber-600 font-semibold">Currently editing</span>
+                      </div>
+                    )}
+
                     <div>
                       <h3 className="text-sm font-bold text-slate-800 truncate">{agent.name}</h3>
                       {profile && (
@@ -893,13 +1097,31 @@ function App() {
                     </div>
 
                     <div className="flex gap-2 pt-1 border-t border-slate-100 mt-auto">
-                      <button
-                        onClick={() => handleLoadAgent(agent)}
-                        className="flex-1 py-1.5 text-xs font-semibold bg-indigo-600 text-white
-                          rounded-lg hover:bg-indigo-700 transition-colors"
-                      >
-                        Load
-                      </button>
+                      {isBeingEdited ? (
+                        /* Cancel button shown when this agent is being edited */
+                        <button
+                          onClick={handleCancelEdit}
+                          className="flex-1 py-1.5 text-xs font-semibold text-amber-700
+                            border border-amber-300 rounded-lg hover:bg-amber-100 transition-colors"
+                        >
+                          Cancel Edit
+                        </button>
+                      ) : (
+                        /* Edit button — enters edit mode for this agent */
+                        <button
+                          onClick={() => handleEditAgent(agent)}
+                          className="flex-1 py-1.5 text-xs font-semibold flex items-center
+                            justify-center gap-1.5 bg-indigo-600 text-white rounded-lg
+                            hover:bg-indigo-700 transition-colors"
+                        >
+                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5}
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5
+                                 m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                          Edit
+                        </button>
+                      )}
                       <button
                         onClick={() => handleDeleteAgent(agent.id)}
                         className="px-3 py-1.5 text-xs font-semibold text-red-500 border border-red-200
@@ -918,10 +1140,11 @@ function App() {
 
       {/* Footer */}
       <footer className="border-t border-slate-100 bg-white px-6 py-4 text-center text-xs text-slate-400">
-        Built by <span className="font-semibold text-slate-600">Shahadath</span> · AI Agent Builder Challenge
+        Built by <span className="font-semibold text-slate-600">Tahazzee</span> · AI Agent Builder Challenge
         <button
           onClick={() => setShowResume(true)}
-          className="ml-3 text-indigo-500 hover:text-indigo-700 underline font-medium transition-colors"
+          className="ml-3 underline font-semibold transition-colors"
+          style={{ color: '#8B2E2E' }}
         >
           View Resume →
         </button>
