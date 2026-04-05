@@ -18,8 +18,10 @@ const LayersSelector: React.FC<LayerSelectorProps> = ({
   const handleLayerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const layerId = e.target.value;
     if (layerId && !selectedLayers.includes(layerId)) {
-      selectedLayers.push(layerId);
-      setSelectedLayers(selectedLayers);
+      // selectedLayers.push(layerId);
+      // setSelectedLayers(selectedLayers);
+      // instead of mutating state directly, create a new array
+      setSelectedLayers([...selectedLayers, layerId]);
     }
     setLayerDropdownValue(""); // Reset dropdown
 
