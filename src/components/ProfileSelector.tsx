@@ -1,6 +1,5 @@
 import React from "react";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -20,14 +19,14 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({
   selectedProfile,
   setSelectedProfile,
 }) => {
-  const selectedProfileObj = profiles.find((p) => p.id === selectedProfile);
+  // const selectedProfileObj = profiles.find((p) => p.id === selectedProfile);
 
   const handleProfileselect = (profileId: string) => {
     setSelectedProfile(profileId);
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <Field className="w-full">
         <FieldLabel className="text-base font-semibold">
           Base Profile
@@ -53,7 +52,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({
         </div>
       </Field>
 
-      {selectedProfileObj && (
+      {/* {selectedProfileObj && (
         <div className="mt-4 p-3 bg-secondary/30 rounded-lg border border-secondary/50 space-y-2">
           <div className="flex items-center justify-between">
             <Badge variant="secondary" className="text-xs font-medium">
@@ -66,7 +65,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({
             </p>
           )}
         </div>
-      )}
+      )} */}
     </div>
   );
 };

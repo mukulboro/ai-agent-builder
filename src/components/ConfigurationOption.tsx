@@ -6,6 +6,7 @@ import LayersSelector from "./LayerSelector";
 import ProvidersSelector from "./ProviderSelector";
 import SelectedConfigurationPreview from "./SelectedConfigurationPreview";
 import { Separator } from "@/components/ui/separator";
+import { toast } from "sonner";
 
 export default function ConfigurationOption({
   savedAgents,
@@ -38,7 +39,7 @@ export default function ConfigurationOption({
 
   const handleSaveAgent = () => {
     if (!agentName.trim()) {
-      alert("Please enter a name for your agent.");
+      toast.error("Agent name cannot be empty.");
       return;
     }
 
@@ -54,7 +55,7 @@ export default function ConfigurationOption({
     setSavedAgents(updatedAgents);
     localStorage.setItem("savedAgents", JSON.stringify(updatedAgents));
     setAgentName("");
-    alert(`Agent "${newAgent.name}" saved successfully!`);
+    toast.success(`Agent "${newAgent.name}" saved successfully!`);
   };
 
   return (
@@ -97,7 +98,7 @@ export default function ConfigurationOption({
 
         {/* Selectors */}
         {data && !loading && (
-          <div className="space-y-8">
+          <div className="space-y-4">
             <ProfileSelector
               profiles={data.agentProfiles}
               selectedProfile={selectedProfile}

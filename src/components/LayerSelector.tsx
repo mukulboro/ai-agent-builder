@@ -53,7 +53,7 @@ const LayersSelector: React.FC<LayerSelectorProps> = ({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <Field className="w-full">
         <FieldLabel className="text-base font-semibold">
           Personality Layers

@@ -1,6 +1,5 @@
 import React from "react";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -32,12 +31,12 @@ const ProvidersSelector: React.FC<ProvidersSelectorProps> = ({
   selectedProvider,
   setSelectedProvider,
 }) => {
-  const selectedProviderInfo = selectedProvider
-    ? PROVIDERS[selectedProvider]
-    : null;
+  // const selectedProviderInfo = selectedProvider
+  //   ? PROVIDERS[selectedProvider]
+  //   : null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <Field className="w-full">
         <FieldLabel className="text-base font-semibold">AI Provider</FieldLabel>
         <FieldDescription>
@@ -64,7 +63,7 @@ const ProvidersSelector: React.FC<ProvidersSelectorProps> = ({
         </div>
       </Field>
 
-      {selectedProviderInfo && (
+      {/* {selectedProviderInfo && (
         <div className="mt-4 p-3 bg-accent/10 rounded-lg border border-accent/30 flex items-center justify-between">
           <span className="text-xs text-muted-foreground uppercase tracking-wide font-semibold">
             Active Provider
@@ -76,7 +75,7 @@ const ProvidersSelector: React.FC<ProvidersSelectorProps> = ({
             {selectedProviderInfo.name}
           </Badge>
         </div>
-      )}
+      )} */}
     </div>
   );
 };
