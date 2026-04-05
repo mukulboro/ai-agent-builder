@@ -1,5 +1,8 @@
 import React from "react";
 import { useFetch } from "../hooks/useFetchAPi";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 export default function SavedAgents({
   savedAgents,
@@ -13,17 +16,21 @@ export default function SavedAgents({
   handleDeleteAgent: (indexToRemove: number) => void;
 }) {
   const { data } = useFetch();
+
   return (
     <div>
-      {/* Bottom Panel: Saved Agents */}
+      {/* Saved Agents Section */}
       {savedAgents.length > 0 && (
-        <section className="p-6 bg-agent-card-bg rounded-lg">
-          <div
-            className="flex justify-between items-center mb-4"
-          
-          >
-            <h2 className="text-xl font-bold m-0">Saved Agents</h2>
-            <button
+        <section className="space-y-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold m-0">Saved Agents</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                {savedAgents.length} agent{savedAgents.length !== 1 ? "s" : ""}{" "}
+                saved
+              </p>
+            </div>
+            <Button
               onClick={() => {
                 if (
                   confirm("Are you sure you want to clear all saved agents?")
@@ -32,53 +39,98 @@ export default function SavedAgents({
                   localStorage.removeItem("savedAgents");
                 }
               }}
-              className="px-4 py-2 bg-red-600 text-white border-none rounded-md cursor-pointer"
-
+              variant="destructive"
             >
               Clear All
-            </button>
+            </Button>
           </div>
-          <div className="flex gap-4 flex-wrap">
+
+          <Separator className="my-4" />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {savedAgents.map((agent, index) => (
               <div
                 key={index}
-                className="p-4 bg-white rounded-lg border border-blue-200 shadow-sm"
-              
+                className="p-4 bg-card rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow space-y-3"
               >
-                <h3 className="text-lg font-semibold mt-0 text-foreground" >
-                  {agent.name}
-                </h3>
-                <p className="my-2 mx-0 font-sm">
-                  <strong>Profile:</strong>{" "}
-                  {data?.agentProfiles.find((p) => p.id === agent.profileId)
-                    ?.name || "None Selected"}
-                </p>
-                <p className="my-2 mx-0 font-sm">
-                  <strong>Skills:</strong> {agent.skillIds?.length || 0}{" "}
-                  included
-                </p>
-                <p className="my-2 mx-0 font-sm">
-                  <strong>Layers:</strong> {agent.layerIds?.length || 0}{" "}
-                  included
-                </p>
-                <p className="my-2 mx-0 font-sm">
-                  <strong>Provider:</strong> {agent.provider || "None"}
-                </p>
-                <div
-                  className="flex gap-2 mt-4"
-                >
-                  <button
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold m-0 text-foreground line-clamp-1">
+                    {agent.name}
+                  </h3>
+                  {data?.agentProfiles.find(
+                    (p) => p.id === agent.profileId,
+                  ) && (
+                    <Badge variant="secondary" className="text-xs w-fit">
+                      {
+                        data.agentProfiles.find((p) => p.id === agent.profileId)
+                          ?.name
+                      }
+                    </Badge>
+                  )}
+                </div>
+
+                <Separator className="my-2" />
+
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Skills:</span>
+                    {agent.skillIds?.map((skillId) => (
+                      <Badge
+                        key={skillId}
+                        variant="outline"
+                        className="text-xs"
+                      >
+                        {data?.skills.find((s) => s.id === skillId)?.name}
+                      </Badge>
+                    ))}
+                    <Badge variant="outline" className="text-xs">
+                      {agent.skillIds?.length || 0}
+                    </Badge>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Layers:</span>
+                    {agent.layerIds?.map((layerId) => (
+                      <Badge
+                        key={layerId}
+                        variant="outline"
+                        className="text-xs"
+                      >
+                        {data?.layers.find((l) => l.id === layerId)?.name}
+                      </Badge>
+                    ))}
+                    <Badge variant="outline" className="text-xs">
+                      {agent.layerIds?.length || 0}
+                    </Badge>
+                  </div>
+                  {agent.provider && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Provider:</span>
+                      <Badge variant="default" className="text-xs">
+                        {agent.provider}
+                      </Badge>
+                    </div>
+                  )}
+                </div>
+
+                <Separator className="my-2" />
+
+                <div className="flex gap-2 pt-2">
+                  <Button
                     onClick={() => handleLoadAgent(agent)}
-                    className="px-4 py-2 bg-blue-600 text-white border-none rounded-md cursor-pointer"
+                    variant="default"
+                    size="sm"
+                    className="flex-1"
                   >
                     Load
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => handleDeleteAgent(index)}
-                    className="px-4 py-2 bg-red-600 text-white border-none rounded-md cursor-pointer"
+                    variant="destructive"
+                    size="sm"
+                    className="flex-1"
                   >
                     Delete
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}

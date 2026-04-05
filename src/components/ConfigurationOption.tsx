@@ -5,6 +5,7 @@ import SkillsSelector from "./SkillsSelector";
 import LayersSelector from "./LayerSelector";
 import ProvidersSelector from "./ProviderSelector";
 import SelectedConfigurationPreview from "./SelectedConfigurationPreview";
+import { Separator } from "@/components/ui/separator";
 
 export default function ConfigurationOption({
   savedAgents,
@@ -55,32 +56,55 @@ export default function ConfigurationOption({
     setAgentName("");
     alert(`Agent "${newAgent.name}" saved successfully!`);
   };
-  return (
-    <div className="flex gap-8">
-      {/* Left pane: Selections */}
-      <section className="shrink grow basis-1/2 border-r border-gray-300 pr-4">
-        <h2>Configuration Options</h2>
-        {error && <div className="text-red mt-4">Error: {error}</div>}
 
-        {/* Show loading state explicitly */}
-        {loading && (
-          <div className="p-8 bg-background border-dashed  border-border mb-4">
-            Fetching simulated API... (this takes 1-3 seconds to test loading
-            states)
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      {/* Left pane: Selections */}
+      <section className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold mb-2">Configuration Options</h2>
+          <p className="text-sm text-muted-foreground">
+            Build and customize your AI agent from the ground up
+          </p>
+        </div>
+
+        {/* Error State */}
+        {error && (
+          <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg flex gap-3 items-start">
+            <span className="text-destructive text-lg font-bold leading-none mt-0.5">
+              ✕
+            </span>
+            <div className="text-sm text-destructive">{error}</div>
           </div>
         )}
 
-        {!data && !loading && !error && <p>No data loaded.</p>}
+        {/* Loading State */}
+        {loading && (
+          <div className="p-4 bg-secondary/10 border border-secondary/30 rounded-lg flex gap-3 items-center">
+            <span className="inline-block w-4 h-4 border-2 border-secondary border-t-transparent rounded-full animate-spin shrink-0"></span>
+            <span className="text-sm text-secondary-foreground">
+              Fetching configuration data... (1-3 seconds)
+            </span>
+          </div>
+        )}
 
-        {data && (
-          <div
-            className="flex flex-col gap-6"
-          >
+        {/* Empty State */}
+        {!data && !loading && !error && (
+          <div className="p-6 bg-muted/50 border border-dashed border-muted-foreground/20 rounded-lg text-center">
+            <p className="text-sm text-muted-foreground">No data loaded yet.</p>
+          </div>
+        )}
+
+        {/* Selectors */}
+        {data && !loading && (
+          <div className="space-y-8">
             <ProfileSelector
               profiles={data.agentProfiles}
               selectedProfile={selectedProfile}
               setSelectedProfile={setSelectedProfile}
             />
+
+            <Separator className="opacity-50" />
 
             <SkillsSelector
               skills={data.skills}
@@ -88,11 +112,15 @@ export default function ConfigurationOption({
               setSelectedSkills={setSelectedSkills}
             />
 
+            <Separator className="opacity-50" />
+
             <LayersSelector
               Layers={data.layers}
               selectedLayers={selectedLayers}
               setSelectedLayers={setSelectedLayers}
             />
+
+            <Separator className="opacity-50" />
 
             <ProvidersSelector
               selectedProvider={selectedProvider}
@@ -102,21 +130,28 @@ export default function ConfigurationOption({
         )}
       </section>
 
+      {/* Divider */}
+      <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-px bg-linear-to-b from-transparent via-border to-transparent translate-x-[-0.5px]"></div>
+
       {/* Right pane: Selected configuration preview */}
-      <SelectedConfigurationPreview
-        data={data!}
-        selectedProfile={selectedProfile}
-        setSelectedProfile={setSelectedProfile}
-        selectedSkills={selectedSkills}
-        setSelectedSkills={setSelectedSkills}
-        selectedLayers={selectedLayers}
-        setSelectedLayers={setSelectedLayers}
-        agentName={agentName}
-        setAgentName={setAgentName}
-        selectedProvider={selectedProvider}
-        setSelectedProvider={setSelectedProvider}
-        handleSaveAgent={handleSaveAgent}
-      />
+      {data && (
+        <section>
+          <SelectedConfigurationPreview
+            data={data}
+            selectedProfile={selectedProfile}
+            setSelectedProfile={setSelectedProfile}
+            selectedSkills={selectedSkills}
+            setSelectedSkills={setSelectedSkills}
+            selectedLayers={selectedLayers}
+            setSelectedLayers={setSelectedLayers}
+            agentName={agentName}
+            setAgentName={setAgentName}
+            selectedProvider={selectedProvider}
+            setSelectedProvider={setSelectedProvider}
+            handleSaveAgent={handleSaveAgent}
+          />
+        </section>
+      )}
     </div>
   );
 }

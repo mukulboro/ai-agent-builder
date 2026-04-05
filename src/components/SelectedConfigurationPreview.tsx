@@ -1,4 +1,7 @@
 import React from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 export default function SelectedConfigurationPreview({
   data,
@@ -25,104 +28,155 @@ export default function SelectedConfigurationPreview({
   setSelectedProvider: React.Dispatch<string>;
   handleSaveAgent: () => void;
 }) {
+  const profileObj = data?.agentProfiles.find((p) => p.id === selectedProfile);
+
   return (
     <section className="shrink grow basis-1/2 pl-4">
-      <h2>Current Agent Configuration</h2>
+      <h2 className="mb-6 text-2xl font-bold">Current Agent Configuration</h2>
 
-      <div className="bg-gray-100 p-4 rounded-lg min-h-[300px]">
-        <h3 className="mt-0">Profile</h3>
-        {selectedProfile && data ? (
-          <p>
-            <strong>
-              {data.agentProfiles.find((p) => p.id === selectedProfile)?.name}
-            </strong>
-            :{" "}
-            {
-              data.agentProfiles.find((p) => p.id === selectedProfile)
-                ?.description
-            }
-          </p>
-        ) : (
-          <p className="text-gray-500">No profile selected.</p>
-        )}
+      <div className="space-y-6">
+        {/* Profile Section */}
+        <div className="p-4 bg-secondary/10 rounded-lg border border-secondary/30 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground m-0">
+              Base Profile
+            </h3>
+            {profileObj && (
+              <Badge variant="secondary" className="text-xs">
+                {profileObj.name}
+              </Badge>
+            )}
+          </div>
+          {profileObj ? (
+            <p className="text-sm leading-relaxed text-foreground m-0">
+              {profileObj.description}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground italic m-0">
+              No profile selected yet
+            </p>
+          )}
+        </div>
 
-        <h3>Selected Skills</h3>
-        {selectedSkills.length > 0 && data ? (
-          <ul className="pl-6">
-            {selectedSkills.map((skillId) => {
-              const skill = data.skills.find((s) => s.id === skillId);
-              return (
-                <li key={skillId} className="mb-2">
-                  {skill?.name}
-                  <button
-                    onClick={() =>
-                      setSelectedSkills(
-                        selectedSkills.filter((id) => id !== skillId),
-                      )
-                    }
-                    className="ml-4 text-sm cursor-pointer hover:text-blue-600"
-                  >
-                    Remove
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-gray-500">No skills added.</p>
-        )}
+        {/* Skills Section */}
+        <div className="p-4 bg-primary/5 rounded-lg border border-primary/20 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground m-0">
+              Skills ({selectedSkills.length})
+            </h3>
+          </div>
+          {selectedSkills.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {selectedSkills.map((skillId) => {
+                const skill = data.skills.find((s) => s.id === skillId);
+                if (!skill) return null;
+                return (
+                  <div key={skillId} className="group">
+                    <Badge
+                      variant="default"
+                      className="text-xs font-medium gap-1 pl-2 pr-1"
+                    >
+                      {skill.name}
+                      <button
+                        onClick={() =>
+                          setSelectedSkills(
+                            selectedSkills.filter((id) => id !== skillId),
+                          )
+                        }
+                        className="ml-1 hover:opacity-70 transition-opacity text-xs font-bold"
+                      >
+                        ✕
+                      </button>
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground italic m-0">
+              No skills selected yet
+            </p>
+          )}
+        </div>
 
-        <h3>Selected Layers</h3>
-        {selectedLayers.length > 0 && data ? (
-          <ul className="pl-6">
-            {selectedLayers.map((layerId) => {
-              const layer = data.layers.find((l) => l.id === layerId);
-              return (
-                <li key={layerId} className="mb-2">
-                  {layer?.name}
-                  <button
-                    onClick={() =>
-                      setSelectedLayers(
-                        selectedLayers.filter((id) => id !== layerId),
-                      )
-                    }
-                    className="ml-4 text-sm cursor-pointer hover:text-blue-600"
-                  >
-                    Remove
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-gray-500">No layers added.</p>
-        )}
+        {/* Layers Section */}
+        <div className="p-4 bg-purple/5 rounded-lg border border-purple/20 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground m-0">
+              Personality Layers ({selectedLayers.length})
+            </h3>
+          </div>
+          {selectedLayers.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {selectedLayers.map((layerId) => {
+                const layer = data.layers.find((l) => l.id === layerId);
+                if (!layer) return null;
+                return (
+                  <div key={layerId} className="group">
+                    <Badge
+                      variant="outline"
+                      className="text-xs font-medium gap-1 pl-2 pr-1"
+                    >
+                      {layer.name}
+                      <button
+                        onClick={() =>
+                          setSelectedLayers(
+                            selectedLayers.filter((id) => id !== layerId),
+                          )
+                        }
+                        className="ml-1 hover:opacity-70 transition-opacity text-xs font-bold"
+                      >
+                        ✕
+                      </button>
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground italic m-0">
+              No layers selected yet
+            </p>
+          )}
+        </div>
 
-        <h3>Selected Provider</h3>
-        {selectedProvider ? (
-          <p>
-            <strong>{selectedProvider}</strong>
-          </p>
-        ) : (
-          <p className="text-gray-500">No provider selected.</p>
-        )}
+        {/* Provider Section */}
+        <div className="p-4 bg-accent/10 rounded-lg border border-accent/30 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground m-0">
+              AI Provider
+            </h3>
+            {selectedProvider && (
+              <Badge variant="default" className="text-xs">
+                {selectedProvider}
+              </Badge>
+            )}
+          </div>
+          {!selectedProvider && (
+            <p className="text-sm text-muted-foreground italic m-0">
+              No provider selected yet
+            </p>
+          )}
+        </div>
 
-        <div className="mt-8 border-t border-gray-300 pt-4">
-          <h3 className="mt-0">Save This Agent</h3>
+        {/* Save Agent Section */}
+        <Separator className="my-4" />
+
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Save This Agent
+          </h3>
           <div className="flex gap-2">
             <input
               type="text"
               placeholder="Enter agent name..."
               value={agentName}
               onChange={(e) => setAgentName(e.target.value)}
-              className="flex-1 p-2 border border-gray-300 rounded"
+              className="flex-1 px-3 py-2 text-sm border border-input rounded-md bg-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             />
-            <button
-              onClick={handleSaveAgent}
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-            >
+            <Button onClick={handleSaveAgent} className="whitespace-nowrap">
               Save Agent
-            </button>
+            </Button>
           </div>
         </div>
       </div>
