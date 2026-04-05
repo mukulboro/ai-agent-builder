@@ -4,14 +4,12 @@ interface LayerSelectorProps {
   Layers: Layer[];
   selectedLayers: string[];
   setSelectedLayers: React.Dispatch<string[]>;
-  refetch: () => void;
 }
 
 const LayersSelector: React.FC<LayerSelectorProps> = ({
   Layers,
   selectedLayers,
   setSelectedLayers,
-  refetch,
 }) => {
   const [layerDropdownValue, setLayerDropdownValue] = useState("");
 
@@ -24,8 +22,6 @@ const LayersSelector: React.FC<LayerSelectorProps> = ({
       setSelectedLayers([...selectedLayers, layerId]);
     }
     setLayerDropdownValue(""); // Reset dropdown
-
-    refetch();
   };
 
   return (

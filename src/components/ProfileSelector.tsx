@@ -4,14 +4,12 @@ interface ProfileSelectorProps {
   profiles: { id: string; name: string }[];
   selectedProfile: string;
   setSelectedProfile: React.Dispatch<string>;
-  refetch: () => void;
 }
 
 const ProfileSelector: React.FC<ProfileSelectorProps> = ({
   profiles,
   selectedProfile,
   setSelectedProfile,
-  refetch,
 }) => {
   return (
     <div>
@@ -26,7 +24,6 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({
         value={selectedProfile}
         onChange={(e) => {
           setSelectedProfile(e.target.value);
-          refetch();
         }}
         style={{ width: "100%", padding: "0.5rem" }}
       >

@@ -4,14 +4,12 @@ interface SkillsSelectorProps {
   skills: Skill[];
   selectedSkills: string[];
   setSelectedSkills: React.Dispatch<string[]>;
-  refetch: () => void;
 }
 
 const SkillsSelector: React.FC<SkillsSelectorProps> = ({
   skills,
   selectedSkills,
   setSelectedSkills,
-  refetch,
 }) => {
   const [skillsDropdownValue, setSkillsDropdownValue] = useState("");
 
@@ -21,8 +19,6 @@ const SkillsSelector: React.FC<SkillsSelectorProps> = ({
       setSelectedSkills([...selectedSkills, skillId]);
     }
     setSkillsDropdownValue(""); // Reset dropdown
-
-    refetch();
   };
   return (
     <div>

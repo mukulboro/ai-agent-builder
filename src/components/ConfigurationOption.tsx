@@ -33,8 +33,7 @@ export default function ConfigurationOption({
   selectedProvider: string;
   setSelectedProvider: React.Dispatch<string>;
 }) {
-  const { data, loading, error, refetch } = useFetch();
-
+  const { data, loading, error } = useFetch();
 
   const handleSaveAgent = () => {
     if (!agentName.trim()) {
@@ -98,21 +97,18 @@ export default function ConfigurationOption({
               profiles={data.agentProfiles}
               selectedProfile={selectedProfile}
               setSelectedProfile={setSelectedProfile}
-              refetch={refetch}
             />
 
             <SkillsSelector
               skills={data.skills}
               selectedSkills={selectedSkills}
               setSelectedSkills={setSelectedSkills}
-              refetch={refetch}
             />
 
             <LayersSelector
               Layers={data.layers}
               selectedLayers={selectedLayers}
               setSelectedLayers={setSelectedLayers}
-              refetch={refetch}
             />
 
             <ProvidersSelector
