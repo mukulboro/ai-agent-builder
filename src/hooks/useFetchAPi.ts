@@ -18,9 +18,9 @@ export function useFetch() {
       }
       const jsonData: AgentData = await response.json();
       setData(jsonData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching data:", err);
-      setError(err.message || "Failed to fetch agent data");
+      setError((err as Error).message || "Failed to fetch agent data");
     } finally {
       setLoading(false);
     }
