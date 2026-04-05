@@ -11,7 +11,18 @@ function App() {
 
   // Saving states
   const [agentName, setAgentName] = useState("");
-  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>([]);
+  const [savedAgents, setSavedAgents] = useState<SavedAgent[]>(() => {
+    const saved = localStorage.getItem("savedAgents");
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse saved agents", e);
+        return [];
+      }
+    }
+    return [];
+  });
   const [selectedProvider, setSelectedProvider] = useState<string>("");
 
   const handleDeleteAgent = (indexToRemove: number) => {
@@ -21,18 +32,6 @@ function App() {
     setSavedAgents(updatedAgents);
     localStorage.setItem("savedAgents", JSON.stringify(updatedAgents));
   };
-
-  useEffect(() => {
-    // Load saved agents from local storage on component mount
-    const saved = localStorage.getItem("savedAgents");
-    if (saved) {
-      try {
-        setSavedAgents(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse saved agents", e);
-      }
-    }
-  }, []);
 
   useEffect(() => {
     const analyticsInterval = setInterval(() => {
