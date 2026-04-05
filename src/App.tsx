@@ -1,40 +1,4 @@
-/**
- * AI Agent Profile Builder — Fully Rebuilt
- *
- * BUG FIXES APPLIED:
- * ----------------------------------------------------------------------------------
- * Bug 1 — Direct State Mutation (handleLayerSelect):
- *   BEFORE: selectedLayers.push(layerId); setSelectedLayers(selectedLayers)
- *   AFTER:  setSelectedLayers(prev => [...prev, layerId])
- *   WHY: Mutating state directly breaks React's immutability contract and may
- *        not trigger re-renders, since the array reference doesn't change.
- *
- * Bug 2 — fetchAPI() called on every selection:
- *   BEFORE: fetchAPI() was called inside handleSkillSelect, handleLayerSelect,
- *           and the profile onChange. Every user interaction triggered a 1-3s
- *           re-fetch, blocking the UI unnecessarily.
- *   AFTER:  fetchAPI() is only called on mount and via the manual Reload button.
- *
- * Bug 3 — Stale Closure in Analytics useEffect:
- *   BEFORE: analyticsInterval useEffect had [] deps but read `agentName`,
- *           so it always logged the initial empty string value.
- *   AFTER:  A ref (agentNameRef) is kept in sync with agentName, and the
- *           interval reads from the ref — no stale closure.
- *
- * Bug 4 — Array Index as React Key:
- *   BEFORE: savedAgents.map((agent, index) => <div key={index}>
- *   AFTER:  SavedAgent now has a unique `id` field (crypto.randomUUID()).
- *           key={agent.id} is used instead.
- *
- * Bug 5 — Duplicate .find() Calls:
- *   BEFORE: data.agentProfiles.find(...) called twice in JSX for same profile.
- *   AFTER:  Computed via useMemo and stored in `selectedProfileData`.
- *
- * Bug 6 — sessionTime re-rendering entire App every second:
- *   BEFORE: sessionTime state lived in App, causing full tree re-render /sec.
- *   AFTER:  Extracted to <SessionTimer /> — only that component re-renders.
- * ----------------------------------------------------------------------------------
- */
+
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import {
