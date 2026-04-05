@@ -13,10 +13,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({
 }) => {
   return (
     <div>
-      <label
-        htmlFor="profile-select"
-        style={{ display: "block", fontWeight: "bold", marginBottom: "0.5rem" }}
-      >
+      <label htmlFor="profile-select" className="block font-bold mb-2">
         Base Profile:
       </label>
       <select
@@ -25,7 +22,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({
         onChange={(e) => {
           setSelectedProfile(e.target.value);
         }}
-        style={{ width: "100%", padding: "0.5rem" }}
+        className="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
         <option value="">-- Select a Profile --</option>
         {profiles.map((p) => (

@@ -58,25 +58,10 @@ function App() {
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        minHeight: "100vh",
-        padding: "1rem",
-        fontFamily: "sans-serif",
-      }}
-    >
+    <div className="flex flex-col min-h-screen p-4 font-sans">
       <Header />
 
-      <main
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "2rem",
-          flex: 1,
-        }}
-      >
+      <main className="flex flex-col gap-8 flex-1">
         <ConfigurationOption
           savedAgents={savedAgents}
           setSavedAgents={setSavedAgents}

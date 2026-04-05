@@ -56,32 +56,15 @@ export default function ConfigurationOption({
     alert(`Agent "${newAgent.name}" saved successfully!`);
   };
   return (
-    <div style={{ display: "flex", gap: "2rem", flexDirection: "row" }}>
+    <div className="flex gap-8">
       {/* Left pane: Selections */}
-      <section
-        style={{
-          flex: "1 1 50%",
-          borderRight: "1px solid #ccc",
-          paddingRight: "1rem",
-        }}
-      >
+      <section className="shrink grow basis-1/2 border-r border-gray-300 pr-4">
         <h2>Configuration Options</h2>
-        {error && (
-          <div style={{ color: "red", marginBottom: "1rem" }}>
-            Error: {error}
-          </div>
-        )}
+        {error && <div className="text-red mt-4">Error: {error}</div>}
 
         {/* Show loading state explicitly */}
         {loading && (
-          <div
-            style={{
-              padding: "2rem",
-              background: "#f0f8ff",
-              border: "1px dashed #0066cc",
-              marginBottom: "1rem",
-            }}
-          >
+          <div className="p-8 bg-background border-dashed  border-border mb-4">
             Fetching simulated API... (this takes 1-3 seconds to test loading
             states)
           </div>
@@ -91,7 +74,7 @@ export default function ConfigurationOption({
 
         {data && (
           <div
-            style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
+            className="flex flex-col gap-6"
           >
             <ProfileSelector
               profiles={data.agentProfiles}

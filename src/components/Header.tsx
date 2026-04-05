@@ -12,14 +12,14 @@ export default function Header() {
   }, []);
   const { refetch, loading } = useFetch();
   return (
-    <header style={{ marginBottom: "2rem" }}>
+    <header className="mb-8">
       <h1>AI Agent Builder</h1>
       <p>Design your custom AI personality and capability set.</p>
-      <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+      <div className="flex gap-4 items-center">
         <button onClick={refetch} disabled={loading}>
           {loading ? "Fetching Configuration..." : "Reload Configuration Data"}
         </button>
-        <span style={{ fontSize: "0.9rem", color: "#666" }}>
+        <span className="text-sm text-muted-foreground">
           Session Active: {sessionTime}s
         </span>
       </div>

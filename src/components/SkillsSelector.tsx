@@ -22,21 +22,14 @@ const SkillsSelector: React.FC<SkillsSelectorProps> = ({
   };
   return (
     <div>
-      <label
-        htmlFor="skill-select"
-        style={{
-          display: "block",
-          fontWeight: "bold",
-          marginBottom: "0.5rem",
-        }}
-      >
+      <label htmlFor="skill-select" className="block font-bold mb-2">
         Add Skill:
       </label>
       <select
         id="skill-select"
         onChange={handleSkillSelect}
         value={skillsDropdownValue}
-        style={{ width: "100%", padding: "0.5rem" }}
+        className="w-full p-2 border border-gray-300 rounded"
       >
         <option value="" disabled>
           -- Select a Skill to Add --

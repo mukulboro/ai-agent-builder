@@ -11,21 +11,14 @@ const ProvidersSelector: React.FC<ProvidersSelectorProps> = ({
 }) => {
   return (
     <div>
-      <label
-        htmlFor="provider-select"
-        style={{
-          display: "block",
-          fontWeight: "bold",
-          marginBottom: "0.5rem",
-        }}
-      >
+      <label htmlFor="provider-select" className="block font-bold mb-2">
         AI Provider:
       </label>
       <select
         id="provider-select"
         value={selectedProvider}
         onChange={(e) => setSelectedProvider(e.target.value)}
-        style={{ width: "100%", padding: "0.5rem" }}
+        className="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
         <option value="">-- Select an AI Provider --</option>
         {["Gemini", "ChatGPT", "Kimi", "Claude", "DeepSeek"].map((provider) => (

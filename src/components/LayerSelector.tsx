@@ -26,21 +26,14 @@ const LayersSelector: React.FC<LayerSelectorProps> = ({
 
   return (
     <div>
-      <label
-        htmlFor="layer-select"
-        style={{
-          display: "block",
-          fontWeight: "bold",
-          marginBottom: "0.5rem",
-        }}
-      >
+      <label htmlFor="layer-select" className="block font-bold mb-2">
         Add Personality Layer:
       </label>
       <select
         id="layer-select"
         onChange={handleLayerSelect}
         value={layerDropdownValue}
-        style={{ width: "100%", padding: "0.5rem" }}
+        className="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
         <option value="" disabled>
           -- Select a Layer to Add --
