@@ -47,7 +47,7 @@ function App() {
     }, 8000);
 
     return () => clearInterval(analyticsInterval);
-  }, []);
+  }, [agentName]);
 
   const handleLoadAgent = (agent: SavedAgent) => {
     setSelectedProfile(agent.profileId || "");
