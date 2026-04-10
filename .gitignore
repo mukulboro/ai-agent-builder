@@ -24,3 +24,16 @@ dist-ssr
 *.sw?
 
 admin.md
+.env
+
+# AI agent/tooling artifacts (not required to run this project)
+.agents/
+.claude/
+.codex
+.codex/
+.omx/
+.remember/
+test-results/
+AGENTS.md
+GEMINI.md
+!CLAUDE.md
